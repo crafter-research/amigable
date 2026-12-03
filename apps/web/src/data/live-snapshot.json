@@ -1,0 +1,3155 @@
+{
+  "generated_at": "2026-12-03T22:49:37.116Z",
+  "as_of_diario": "2026-12-02",
+  "as_of_mensual": "2026-11-30",
+  "counts": {
+    "sectores_nacionales": 30,
+    "pliegos_nacionales": 177,
+    "ejecutoras_nacionales": 399,
+    "pliegos_regionales": 29,
+    "ejecutoras_regionales": 569,
+    "municipalidades": 1892,
+    "mancomunidades": 27,
+    "departamentos": 25,
+    "categorias": 91,
+    "funciones": 25
+  },
+  "total_entities": 3177,
+  "national_diario": {
+    "ok": true,
+    "schemaVersion": "1",
+    "command": "budget.get",
+    "query": {
+      "entity": null,
+      "year": 2026,
+      "by": "nivel",
+      "scope": "todo",
+      "ap": "ActProy",
+      "filters": {},
+      "sort": "-pim",
+      "top": 10
+    },
+    "entity": null,
+    "summary": {
+      "pia": "257561619143.00",
+      "pim": "302989247192.00",
+      "certificacion": "285146328331.40",
+      "comp_anual": "270218570893.27",
+      "comp_mensual": "255243303395.67",
+      "devengado": "244416612911.05",
+      "girado": "240233159255.83",
+      "avance_pct": 80.7,
+      "pct_certificado": 94.1,
+      "pct_comprometido": 89.2,
+      "fases": {
+        "por_certificar": "17842918860.60",
+        "certificado_sin_comprometer": "14927757438.13",
+        "comp_anual_sin_mensual": "14975267497.60",
+        "comprometido_sin_devengar": "10826690484.62",
+        "devengado_sin_girar": "4183453655.22",
+        "saldo_por_devengar": "58572634280.95"
+      },
+      "cuello": "por_certificar",
+      "secuencia_invertida": false
+    },
+    "rows": [
+      {
+        "code": "E",
+        "alias": null,
+        "label": "E: GOBIERNO NACIONAL",
+        "pia": "162305205072.00",
+        "pim": "173794325050.00",
+        "certificacion": "164908660099.85",
+        "comp_anual": "159004869284.25",
+        "comp_mensual": "150092953022.51",
+        "devengado": "145463549325.17",
+        "girado": "143775872366.88",
+        "avance_pct": 83.7,
+        "pct_certificado": 94.9,
+        "pct_comprometido": 91.5,
+        "share_pim_pct": 57.4,
+        "fases": {
+          "por_certificar": "8885664950.15",
+          "certificado_sin_comprometer": "5903790815.60",
+          "comp_anual_sin_mensual": "8911916261.74",
+          "comprometido_sin_devengar": "4629403697.34",
+          "devengado_sin_girar": "1687676958.29",
+          "saldo_por_devengar": "28330775724.83"
+        },
+        "cuello": "por_certificar",
+        "alertas": [],
+        "cui": null,
+        "ssi_url": null
+      },
+      {
+        "code": "R",
+        "alias": null,
+        "label": "R: GOBIERNOS REGIONALES",
+        "pia": "59460754465.00",
+        "pim": "68185342186.00",
+        "certificacion": "64557402118.14",
+        "comp_anual": "62232261059.25",
+        "comp_mensual": "59215163113.39",
+        "devengado": "57565335633.81",
+        "girado": "56511478496.61",
+        "avance_pct": 84.4,
+        "pct_certificado": 94.7,
+        "pct_comprometido": 91.3,
+        "share_pim_pct": 22.5,
+        "fases": {
+          "por_certificar": "3627940067.86",
+          "certificado_sin_comprometer": "2325141058.89",
+          "comp_anual_sin_mensual": "3017097945.86",
+          "comprometido_sin_devengar": "1649827479.58",
+          "devengado_sin_girar": "1053857137.20",
+          "saldo_por_devengar": "10620006552.19"
+        },
+        "cuello": "por_certificar",
+        "alertas": [],
+        "cui": null,
+        "ssi_url": null
+      },
+      {
+        "code": "M",
+        "alias": null,
+        "label": "M: GOBIERNOS LOCALES",
+        "pia": "35795659606.00",
+        "pim": "61009579956.00",
+        "certificacion": "55680266113.41",
+        "comp_anual": "48981440549.77",
+        "comp_mensual": "45935187259.77",
+        "devengado": "41387727952.07",
+        "girado": "39945808392.34",
+        "avance_pct": 67.8,
+        "pct_certificado": 91.3,
+        "pct_comprometido": 80.3,
+        "share_pim_pct": 20.1,
+        "fases": {
+          "por_certificar": "5329313842.59",
+          "certificado_sin_comprometer": "6698825563.64",
+          "comp_anual_sin_mensual": "3046253290.00",
+          "comprometido_sin_devengar": "4547459307.70",
+          "devengado_sin_girar": "1441919559.73",
+          "saldo_por_devengar": "19621852003.93"
+        },
+        "cuello": "certificado_sin_comprometer",
+        "alertas": [
+          "BAJO_PROMEDIO_ENTIDAD"
+        ],
+        "cui": null,
+        "ssi_url": null
+      }
+    ],
+    "compare": null,
+    "page": {
+      "total": 3,
+      "returned": 3,
+      "truncated": false,
+      "rest": null
+    },
+    "warnings": [],
+    "provenance": {
+      "source": "MEF Consulta Amigable (SIAF)",
+      "source_feed": "diario",
+      "label": "calculo_derivado",
+      "unofficial": true,
+      "aviso": "Proyecto independiente y no oficial de Crafter Research. Cifras consultadas en vivo desde MEF Consulta Amigable (SIAF); no sustituyen reportes oficiales del MEF.",
+      "as_of": "2026-12-02",
+      "fetched_at": "2026-12-03T22:49:05.934Z",
+      "url": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&1=&y=2026&ap=ActProy&cpage=1&psize=50&of=col2&od=1",
+      "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=",
+      "page": "Navegar_7.aspx",
+      "body_sha256": "6ef075f332769c95cc00bd08ebd30c1851ee598323a774bc67cfc49d5b5ad2ea",
+      "cache": "miss",
+      "reglas_version": "2026.1",
+      "citation": "MEF Consulta Amigable (diario, SIAF), corte al 2026-12-02. Fuente (no oficial vía amigable): https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1="
+    },
+    "nextSteps": [
+      {
+        "why": "Buscar una entidad específica (ministerio, GORE, municipalidad o ejecutora)",
+        "cli": "amigable entity search \"minsa\"",
+        "mcp": {
+          "tool": "search_entity",
+          "arguments": {
+            "query": "minsa"
+          }
+        }
+      }
+    ]
+  },
+  "national_mensual": {
+    "ok": true,
+    "schemaVersion": "1",
+    "command": "budget.get",
+    "query": {
+      "entity": null,
+      "year": 2026,
+      "by": "nivel",
+      "scope": "todo",
+      "ap": "ActProy",
+      "filters": {},
+      "sort": "-pim",
+      "top": 10
+    },
+    "entity": null,
+    "summary": {
+      "pia": "257561619143.00",
+      "pim": "302597785527.00",
+      "certificacion": "284690266285.79",
+      "comp_anual": "269142158180.40",
+      "comp_mensual": "252860111986.72",
+      "devengado": "241768653864.66",
+      "girado": "237416449798.81",
+      "avance_pct": 79.9,
+      "pct_certificado": 94.1,
+      "pct_comprometido": 88.9,
+      "fases": {
+        "por_certificar": "17907519241.21",
+        "certificado_sin_comprometer": "15548108105.39",
+        "comp_anual_sin_mensual": "16282046193.68",
+        "comprometido_sin_devengar": "11091458122.06",
+        "devengado_sin_girar": "4352204065.85",
+        "saldo_por_devengar": "60829131662.34"
+      },
+      "cuello": "por_certificar",
+      "secuencia_invertida": false
+    },
+    "rows": [
+      {
+        "code": "E",
+        "alias": null,
+        "label": "E: GOBIERNO NACIONAL",
+        "pia": "162305205072.00",
+        "pim": "173579692942.00",
+        "certificacion": "164829566045.02",
+        "comp_anual": "158657481981.79",
+        "comp_mensual": "148375567110.32",
+        "devengado": "143479511208.45",
+        "girado": "141708023310.27",
+        "avance_pct": 82.7,
+        "pct_certificado": 95,
+        "pct_comprometido": 91.4,
+        "share_pim_pct": 57.4,
+        "fases": {
+          "por_certificar": "8750126896.98",
+          "certificado_sin_comprometer": "6172084063.23",
+          "comp_anual_sin_mensual": "10281914871.47",
+          "comprometido_sin_devengar": "4896055901.87",
+          "devengado_sin_girar": "1771487898.18",
+          "saldo_por_devengar": "30100181733.55"
+        },
+        "cuello": "por_certificar",
+        "alertas": [],
+        "cui": null,
+        "ssi_url": null
+      },
+      {
+        "code": "R",
+        "alias": null,
+        "label": "R: GOBIERNOS REGIONALES",
+        "pia": "59460754465.00",
+        "pim": "68100416569.00",
+        "certificacion": "64476529646.64",
+        "comp_anual": "62089071169.64",
+        "comp_mensual": "59019286727.40",
+        "devengado": "57406161939.68",
+        "girado": "56221609734.89",
+        "avance_pct": 84.3,
+        "pct_certificado": 94.7,
+        "pct_comprometido": 91.2,
+        "share_pim_pct": 22.5,
+        "fases": {
+          "por_certificar": "3623886922.36",
+          "certificado_sin_comprometer": "2387458477.00",
+          "comp_anual_sin_mensual": "3069784442.24",
+          "comprometido_sin_devengar": "1613124787.72",
+          "devengado_sin_girar": "1184552204.79",
+          "saldo_por_devengar": "10694254629.32"
+        },
+        "cuello": "por_certificar",
+        "alertas": [],
+        "cui": null,
+        "ssi_url": null
+      },
+      {
+        "code": "M",
+        "alias": null,
+        "label": "M: GOBIERNOS LOCALES",
+        "pia": "35795659606.00",
+        "pim": "60917676016.00",
+        "certificacion": "55384170594.13",
+        "comp_anual": "48395605028.97",
+        "comp_mensual": "45465258149.00",
+        "devengado": "40882980716.53",
+        "girado": "39486816753.65",
+        "avance_pct": 67.1,
+        "pct_certificado": 90.9,
+        "pct_comprometido": 79.4,
+        "share_pim_pct": 20.1,
+        "fases": {
+          "por_certificar": "5533505421.87",
+          "certificado_sin_comprometer": "6988565565.16",
+          "comp_anual_sin_mensual": "2930346879.97",
+          "comprometido_sin_devengar": "4582277432.47",
+          "devengado_sin_girar": "1396163962.88",
+          "saldo_por_devengar": "20034695299.47"
+        },
+        "cuello": "certificado_sin_comprometer",
+        "alertas": [
+          "BAJO_PROMEDIO_ENTIDAD"
+        ],
+        "cui": null,
+        "ssi_url": null
+      }
+    ],
+    "compare": null,
+    "page": {
+      "total": 3,
+      "returned": 3,
+      "truncated": false,
+      "rest": null
+    },
+    "warnings": [],
+    "provenance": {
+      "source": "MEF Consulta Amigable (SIAF)",
+      "source_feed": "mensual",
+      "label": "calculo_derivado",
+      "unofficial": true,
+      "aviso": "Proyecto independiente y no oficial de Crafter Research. Cifras consultadas en vivo desde MEF Consulta Amigable (SIAF); no sustituyen reportes oficiales del MEF.",
+      "as_of": "2026-11-30",
+      "fetched_at": "2026-12-03T22:49:07.315Z",
+      "url": "https://apps5.mineco.gob.pe/transparencia/mensual/Navegar_6.aspx?_uhc=yes&0=&1=&y=2026&ap=ActProy&cpage=1&psize=50&of=col2&od=1",
+      "portal_url": "https://apps5.mineco.gob.pe/transparencia/mensual/default.aspx?y=2026&ap=ActProy&1=",
+      "page": "mensual/Navegar_6.aspx",
+      "body_sha256": "ce45cfdc1c2e6194a854c44be0d01a59d88d37bf8d068713c6363552a7a7f9d5",
+      "cache": "miss",
+      "reglas_version": "2026.1",
+      "citation": "MEF Consulta Amigable (mensual, SIAF), corte al 2026-11-30. Fuente (no oficial vía amigable): https://apps5.mineco.gob.pe/transparencia/mensual/default.aspx?y=2026&ap=ActProy&1="
+    },
+    "nextSteps": [
+      {
+        "why": "Buscar una entidad específica (ministerio, GORE, municipalidad o ejecutora)",
+        "cli": "amigable entity search \"minsa\"",
+        "mcp": {
+          "tool": "search_entity",
+          "arguments": {
+            "query": "minsa"
+          }
+        }
+      }
+    ]
+  },
+  "featured": {
+    "E.11.011": {
+      "ok": true,
+      "schemaVersion": "1",
+      "command": "budget.get",
+      "query": {
+        "entity": "E.11.011",
+        "year": 2026,
+        "by": "generica",
+        "scope": "todo",
+        "ap": "ActProy",
+        "filters": {},
+        "sort": "-pim",
+        "top": 15
+      },
+      "entity": {
+        "id": "E.11.011",
+        "kind": "pliego",
+        "label_mef": "011: M. DE SALUD",
+        "nombre": "M. DE SALUD",
+        "params": {
+          "1": "E",
+          "2": "11",
+          "3": "011"
+        },
+        "resolved_from": "E.11.011",
+        "match": "exact_id"
+      },
+      "summary": {
+        "pia": "11396612777.00",
+        "pim": "11864432368.00",
+        "certificacion": "11439753616.89",
+        "comp_anual": "11214975129.56",
+        "comp_mensual": "10770259072.13",
+        "devengado": "10266340407.88",
+        "girado": "10105179373.52",
+        "avance_pct": 86.5,
+        "pct_certificado": 96.4,
+        "pct_comprometido": 94.5,
+        "fases": {
+          "por_certificar": "424678751.11",
+          "certificado_sin_comprometer": "224778487.33",
+          "comp_anual_sin_mensual": "444716057.43",
+          "comprometido_sin_devengar": "503918664.25",
+          "devengado_sin_girar": "161161034.36",
+          "saldo_por_devengar": "1598091960.12"
+        },
+        "cuello": "comprometido_sin_devengar",
+        "secuencia_invertida": false
+      },
+      "rows": [
+        {
+          "code": "5-2-1",
+          "alias": "2.1",
+          "label": "5-21: PERSONAL Y OBLIGACIONES SOCIALES",
+          "pia": "6334443545.00",
+          "pim": "5250570615.00",
+          "certificacion": "5144775834.72",
+          "comp_anual": "5109221253.46",
+          "comp_mensual": "4709093434.25",
+          "devengado": "4705222136.45",
+          "girado": "4685185620.43",
+          "avance_pct": 89.6,
+          "pct_certificado": 98,
+          "pct_comprometido": 97.3,
+          "share_pim_pct": 44.3,
+          "fases": {
+            "por_certificar": "105794780.28",
+            "certificado_sin_comprometer": "35554581.26",
+            "comp_anual_sin_mensual": "400127819.21",
+            "comprometido_sin_devengar": "3871297.80",
+            "devengado_sin_girar": "20036516.02",
+            "saldo_por_devengar": "545348478.55"
+          },
+          "cuello": "por_certificar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-3",
+          "alias": "2.3",
+          "label": "5-23: BIENES Y SERVICIOS",
+          "pia": "2596098674.00",
+          "pim": "3682643237.00",
+          "certificacion": "3471889241.21",
+          "comp_anual": "3317600484.76",
+          "comp_mensual": "3286626816.38",
+          "devengado": "2865656508.06",
+          "girado": "2786596871.00",
+          "avance_pct": 77.8,
+          "pct_certificado": 94.3,
+          "pct_comprometido": 90.1,
+          "share_pim_pct": 31,
+          "fases": {
+            "por_certificar": "210753995.79",
+            "certificado_sin_comprometer": "154288756.45",
+            "comp_anual_sin_mensual": "30973668.38",
+            "comprometido_sin_devengar": "420970308.32",
+            "devengado_sin_girar": "79059637.06",
+            "saldo_por_devengar": "816986728.94"
+          },
+          "cuello": "comprometido_sin_devengar",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "6-2-6",
+          "alias": "2.6",
+          "label": "6-26: ADQUISICION DE ACTIVOS NO FINANCIEROS",
+          "pia": "1591509920.00",
+          "pim": "1999590211.00",
+          "certificacion": "1946489663.74",
+          "comp_anual": "1914982790.37",
+          "comp_mensual": "1901688243.81",
+          "devengado": "1822882421.51",
+          "girado": "1764604709.61",
+          "avance_pct": 91.2,
+          "pct_certificado": 97.3,
+          "pct_comprometido": 95.8,
+          "share_pim_pct": 16.9,
+          "fases": {
+            "por_certificar": "53100547.26",
+            "certificado_sin_comprometer": "31506873.37",
+            "comp_anual_sin_mensual": "13294546.56",
+            "comprometido_sin_devengar": "78805822.30",
+            "devengado_sin_girar": "58277711.90",
+            "saldo_por_devengar": "176707789.49"
+          },
+          "cuello": "comprometido_sin_devengar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-4",
+          "alias": "5-2.4",
+          "label": "5-24: DONACIONES Y TRANSFERENCIAS",
+          "pia": "584576903.00",
+          "pim": "726212994.00",
+          "certificacion": "678154621.56",
+          "comp_anual": "675907495.56",
+          "comp_mensual": "675907495.56",
+          "devengado": "675907495.14",
+          "girado": "675904733.00",
+          "avance_pct": 93.1,
+          "pct_certificado": 93.4,
+          "pct_comprometido": 93.1,
+          "share_pim_pct": 6.1,
+          "fases": {
+            "por_certificar": "48058372.44",
+            "certificado_sin_comprometer": "2247126.00",
+            "comp_anual_sin_mensual": "0.00",
+            "comprometido_sin_devengar": "0.42",
+            "devengado_sin_girar": "2762.14",
+            "saldo_por_devengar": "50305498.86"
+          },
+          "cuello": "por_certificar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-5",
+          "alias": "5-2.5",
+          "label": "5-25: OTROS GASTOS",
+          "pia": "160863863.00",
+          "pim": "112382889.00",
+          "certificacion": "109011190.76",
+          "comp_anual": "107849145.54",
+          "comp_mensual": "107841368.16",
+          "devengado": "107573304.65",
+          "girado": "105792742.22",
+          "avance_pct": 95.7,
+          "pct_certificado": 97,
+          "pct_comprometido": 96,
+          "share_pim_pct": 0.9,
+          "fases": {
+            "por_certificar": "3371698.24",
+            "certificado_sin_comprometer": "1162045.22",
+            "comp_anual_sin_mensual": "7777.38",
+            "comprometido_sin_devengar": "268063.51",
+            "devengado_sin_girar": "1780562.43",
+            "saldo_por_devengar": "4809584.35"
+          },
+          "cuello": "por_certificar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-2",
+          "alias": "2.2",
+          "label": "5-22: PENSIONES Y OTRAS PRESTACIONES SOCIALES",
+          "pia": "129119872.00",
+          "pim": "92032422.00",
+          "certificacion": "88433064.90",
+          "comp_anual": "88413959.87",
+          "comp_mensual": "88101713.97",
+          "devengado": "88098542.07",
+          "girado": "86094697.26",
+          "avance_pct": 95.7,
+          "pct_certificado": 96.1,
+          "pct_comprometido": 96.1,
+          "share_pim_pct": 0.8,
+          "fases": {
+            "por_certificar": "3599357.10",
+            "certificado_sin_comprometer": "19105.03",
+            "comp_anual_sin_mensual": "312245.90",
+            "comprometido_sin_devengar": "3171.90",
+            "devengado_sin_girar": "2003844.81",
+            "saldo_por_devengar": "3933879.93"
+          },
+          "cuello": "por_certificar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "6-2-4",
+          "alias": "6-2.4",
+          "label": "6-24: DONACIONES Y TRANSFERENCIAS",
+          "pia": "0.00",
+          "pim": "1000000.00",
+          "certificacion": "1000000.00",
+          "comp_anual": "1000000.00",
+          "comp_mensual": "1000000.00",
+          "devengado": "1000000.00",
+          "girado": "1000000.00",
+          "avance_pct": 100,
+          "pct_certificado": 100,
+          "pct_comprometido": 100,
+          "share_pim_pct": 0,
+          "fases": {
+            "por_certificar": "0.00",
+            "certificado_sin_comprometer": "0.00",
+            "comp_anual_sin_mensual": "0.00",
+            "comprometido_sin_devengar": "0.00",
+            "devengado_sin_girar": "0.00",
+            "saldo_por_devengar": "0.00"
+          },
+          "cuello": null,
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        }
+      ],
+      "compare": null,
+      "page": {
+        "total": 7,
+        "returned": 7,
+        "truncated": false,
+        "rest": null
+      },
+      "warnings": [],
+      "provenance": {
+        "source": "MEF Consulta Amigable (SIAF)",
+        "source_feed": "diario",
+        "label": "calculo_derivado",
+        "unofficial": true,
+        "aviso": "Proyecto independiente y no oficial de Crafter Research. Cifras consultadas en vivo desde MEF Consulta Amigable (SIAF); no sustituyen reportes oficiales del MEF.",
+        "as_of": "2026-12-02",
+        "fetched_at": "2026-12-03T22:49:08.673Z",
+        "url": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&1=E&2=11&3=011&24=&y=2026&ap=ActProy&cpage=1&psize=50&of=col2&od=1",
+        "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=E&2=11&3=011&24=",
+        "page": "Navegar_7.aspx",
+        "body_sha256": "aee2898148a87087137fe11873890a6e86056700245c5f830fc2f4538aa9cf77",
+        "cache": "miss",
+        "reglas_version": "2026.1",
+        "citation": "MEF Consulta Amigable (diario, SIAF), corte al 2026-12-02. Fuente (no oficial vía amigable): https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=E&2=11&3=011&24="
+      },
+      "nextSteps": [
+        {
+          "why": "Ver proyectos de inversión con mayor saldo por devengar y alertas",
+          "cli": "amigable project alerts --entity E.11.011 --year 2026",
+          "mcp": {
+            "tool": "project_alerts",
+            "arguments": {
+              "entity": "E.11.011",
+              "year": 2026
+            }
+          }
+        },
+        {
+          "why": "Ver curva mensual de devengado y comparar ritmo contra el año anterior",
+          "cli": "amigable budget get --entity E.11.011 --year 2026 --by mes --compare-year 2025",
+          "mcp": {
+            "tool": "query_budget",
+            "arguments": {
+              "entity": "E.11.011",
+              "year": 2026,
+              "by": "mes",
+              "compareYear": 2025
+            }
+          }
+        }
+      ]
+    },
+    "E.10.010": {
+      "ok": true,
+      "schemaVersion": "1",
+      "command": "budget.get",
+      "query": {
+        "entity": "E.10.010",
+        "year": 2026,
+        "by": "generica",
+        "scope": "todo",
+        "ap": "ActProy",
+        "filters": {},
+        "sort": "-pim",
+        "top": 15
+      },
+      "entity": {
+        "id": "E.10.010",
+        "kind": "pliego",
+        "label_mef": "010: M. DE EDUCACION",
+        "nombre": "M. DE EDUCACION",
+        "params": {
+          "1": "E",
+          "2": "10",
+          "3": "010"
+        },
+        "resolved_from": "E.10.010",
+        "match": "exact_id"
+      },
+      "summary": {
+        "pia": "9877797480.00",
+        "pim": "9999699782.00",
+        "certificacion": "9587353461.54",
+        "comp_anual": "9460159255.80",
+        "comp_mensual": "8770012721.89",
+        "devengado": "8285504134.94",
+        "girado": "8226237320.93",
+        "avance_pct": 82.9,
+        "pct_certificado": 95.9,
+        "pct_comprometido": 94.6,
+        "fases": {
+          "por_certificar": "412346320.46",
+          "certificado_sin_comprometer": "127194205.74",
+          "comp_anual_sin_mensual": "690146533.91",
+          "comprometido_sin_devengar": "484508586.95",
+          "devengado_sin_girar": "59266814.01",
+          "saldo_por_devengar": "1714195647.06"
+        },
+        "cuello": "comprometido_sin_devengar",
+        "secuencia_invertida": false
+      },
+      "rows": [
+        {
+          "code": "5-2-1",
+          "alias": "2.1",
+          "label": "5-21: PERSONAL Y OBLIGACIONES SOCIALES",
+          "pia": "5643537640.00",
+          "pim": "5008796216.00",
+          "certificacion": "4892083020.86",
+          "comp_anual": "4873736528.68",
+          "comp_mensual": "4439604299.51",
+          "devengado": "4434120892.94",
+          "girado": "4401974203.37",
+          "avance_pct": 88.5,
+          "pct_certificado": 97.7,
+          "pct_comprometido": 97.3,
+          "share_pim_pct": 50.1,
+          "fases": {
+            "por_certificar": "116713195.14",
+            "certificado_sin_comprometer": "18346492.18",
+            "comp_anual_sin_mensual": "434132229.17",
+            "comprometido_sin_devengar": "5483406.57",
+            "devengado_sin_girar": "32146689.57",
+            "saldo_por_devengar": "574675323.06"
+          },
+          "cuello": "por_certificar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-5",
+          "alias": "5-2.5",
+          "label": "5-25: OTROS GASTOS",
+          "pia": "1719535508.00",
+          "pim": "2390310846.00",
+          "certificacion": "2365139046.85",
+          "comp_anual": "2284639340.00",
+          "comp_mensual": "2107071882.29",
+          "devengado": "2106316990.48",
+          "girado": "2098565735.72",
+          "avance_pct": 88.1,
+          "pct_certificado": 98.9,
+          "pct_comprometido": 95.6,
+          "share_pim_pct": 23.9,
+          "fases": {
+            "por_certificar": "25171799.15",
+            "certificado_sin_comprometer": "80499706.85",
+            "comp_anual_sin_mensual": "177567457.71",
+            "comprometido_sin_devengar": "754891.81",
+            "devengado_sin_girar": "7751254.76",
+            "saldo_por_devengar": "283993855.52"
+          },
+          "cuello": "certificado_sin_comprometer",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "6-2-6",
+          "alias": "2.6",
+          "label": "6-26: ADQUISICION DE ACTIVOS NO FINANCIEROS",
+          "pia": "1070192617.00",
+          "pim": "1428190726.00",
+          "certificacion": "1249877747.67",
+          "comp_anual": "1239766884.51",
+          "comp_mensual": "1175183998.56",
+          "devengado": "885049249.70",
+          "girado": "872842672.87",
+          "avance_pct": 62,
+          "pct_certificado": 87.5,
+          "pct_comprometido": 86.8,
+          "share_pim_pct": 14.3,
+          "fases": {
+            "por_certificar": "178312978.33",
+            "certificado_sin_comprometer": "10110863.16",
+            "comp_anual_sin_mensual": "64582885.95",
+            "comprometido_sin_devengar": "290134748.86",
+            "devengado_sin_girar": "12206576.83",
+            "saldo_por_devengar": "543141476.30"
+          },
+          "cuello": "comprometido_sin_devengar",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-3",
+          "alias": "2.3",
+          "label": "5-23: BIENES Y SERVICIOS",
+          "pia": "1056663989.00",
+          "pim": "1052765133.00",
+          "certificacion": "990550490.06",
+          "comp_anual": "973321627.36",
+          "comp_mensual": "962581245.31",
+          "devengado": "774507251.12",
+          "girado": "767388992.79",
+          "avance_pct": 73.6,
+          "pct_certificado": 94.1,
+          "pct_comprometido": 92.5,
+          "share_pim_pct": 10.5,
+          "fases": {
+            "por_certificar": "62214642.94",
+            "certificado_sin_comprometer": "17228862.70",
+            "comp_anual_sin_mensual": "10740382.05",
+            "comprometido_sin_devengar": "188073994.19",
+            "devengado_sin_girar": "7118258.33",
+            "saldo_por_devengar": "278257881.88"
+          },
+          "cuello": "comprometido_sin_devengar",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-4",
+          "alias": "5-2.4",
+          "label": "5-24: DONACIONES Y TRANSFERENCIAS",
+          "pia": "351638242.00",
+          "pim": "91394495.00",
+          "certificacion": "62789467.28",
+          "comp_anual": "62731953.33",
+          "comp_mensual": "62562160.64",
+          "devengado": "62562028.69",
+          "girado": "62562028.69",
+          "avance_pct": 68.5,
+          "pct_certificado": 68.7,
+          "pct_comprometido": 68.6,
+          "share_pim_pct": 0.9,
+          "fases": {
+            "por_certificar": "28605027.72",
+            "certificado_sin_comprometer": "57513.95",
+            "comp_anual_sin_mensual": "169792.69",
+            "comprometido_sin_devengar": "131.95",
+            "devengado_sin_girar": "0.00",
+            "saldo_por_devengar": "28832466.31"
+          },
+          "cuello": "por_certificar",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "6-2-7",
+          "alias": "2.7",
+          "label": "6-27: ADQUISICION DE ACTIVOS FINANCIEROS",
+          "pia": "13596684.00",
+          "pim": "13596684.00",
+          "certificacion": "13346681.48",
+          "comp_anual": "12808528.48",
+          "comp_mensual": "11076625.03",
+          "devengado": "11023612.20",
+          "girado": "11021052.20",
+          "avance_pct": 81.1,
+          "pct_certificado": 98.2,
+          "pct_comprometido": 94.2,
+          "share_pim_pct": 0.1,
+          "fases": {
+            "por_certificar": "250002.52",
+            "certificado_sin_comprometer": "538153.00",
+            "comp_anual_sin_mensual": "1731903.45",
+            "comprometido_sin_devengar": "53012.83",
+            "devengado_sin_girar": "2560.00",
+            "saldo_por_devengar": "2573071.80"
+          },
+          "cuello": "certificado_sin_comprometer",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-2",
+          "alias": "2.2",
+          "label": "5-22: PENSIONES Y OTRAS PRESTACIONES SOCIALES",
+          "pia": "21561345.00",
+          "pim": "13006518.00",
+          "certificacion": "11992315.34",
+          "comp_anual": "11579702.94",
+          "comp_mensual": "10357820.05",
+          "devengado": "10349419.31",
+          "girado": "10307944.79",
+          "avance_pct": 79.6,
+          "pct_certificado": 92.2,
+          "pct_comprometido": 89,
+          "share_pim_pct": 0.1,
+          "fases": {
+            "por_certificar": "1014202.66",
+            "certificado_sin_comprometer": "412612.40",
+            "comp_anual_sin_mensual": "1221882.89",
+            "comprometido_sin_devengar": "8400.74",
+            "devengado_sin_girar": "41474.52",
+            "saldo_por_devengar": "2657098.69"
+          },
+          "cuello": "por_certificar",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "6-2-5",
+          "alias": "6-2.5",
+          "label": "6-25: OTROS GASTOS",
+          "pia": "0.00",
+          "pim": "1574692.00",
+          "certificacion": "1574692.00",
+          "comp_anual": "1574690.50",
+          "comp_mensual": "1574690.50",
+          "devengado": "1574690.50",
+          "girado": "1574690.50",
+          "avance_pct": 100,
+          "pct_certificado": 100,
+          "pct_comprometido": 100,
+          "share_pim_pct": 0,
+          "fases": {
+            "por_certificar": "0.00",
+            "certificado_sin_comprometer": "1.50",
+            "comp_anual_sin_mensual": "0.00",
+            "comprometido_sin_devengar": "0.00",
+            "devengado_sin_girar": "0.00",
+            "saldo_por_devengar": "1.50"
+          },
+          "cuello": "certificado_sin_comprometer",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "6-2-4",
+          "alias": "6-2.4",
+          "label": "6-24: DONACIONES Y TRANSFERENCIAS",
+          "pia": "1071455.00",
+          "pim": "64472.00",
+          "certificacion": "0.00",
+          "comp_anual": "0.00",
+          "comp_mensual": "0.00",
+          "devengado": "0.00",
+          "girado": "0.00",
+          "avance_pct": 0,
+          "pct_certificado": 0,
+          "pct_comprometido": 0,
+          "share_pim_pct": 0,
+          "fases": {
+            "por_certificar": "64472.00",
+            "certificado_sin_comprometer": "0.00",
+            "comp_anual_sin_mensual": "0.00",
+            "comprometido_sin_devengar": "0.00",
+            "devengado_sin_girar": "0.00",
+            "saldo_por_devengar": "64472.00"
+          },
+          "cuello": "por_certificar",
+          "alertas": [
+            "SIN_CERTIFICAR",
+            "SIN_DEVENGADO",
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        }
+      ],
+      "compare": null,
+      "page": {
+        "total": 9,
+        "returned": 9,
+        "truncated": false,
+        "rest": null
+      },
+      "warnings": [],
+      "provenance": {
+        "source": "MEF Consulta Amigable (SIAF)",
+        "source_feed": "diario",
+        "label": "calculo_derivado",
+        "unofficial": true,
+        "aviso": "Proyecto independiente y no oficial de Crafter Research. Cifras consultadas en vivo desde MEF Consulta Amigable (SIAF); no sustituyen reportes oficiales del MEF.",
+        "as_of": "2026-12-02",
+        "fetched_at": "2026-12-03T22:49:10.045Z",
+        "url": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&1=E&2=10&3=010&24=&y=2026&ap=ActProy&cpage=1&psize=50&of=col2&od=1",
+        "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=E&2=10&3=010&24=",
+        "page": "Navegar_7.aspx",
+        "body_sha256": "10a00646b9f97859f5f1aae6bb3de6928b200325f19e34b2112b526695b4cf32",
+        "cache": "miss",
+        "reglas_version": "2026.1",
+        "citation": "MEF Consulta Amigable (diario, SIAF), corte al 2026-12-02. Fuente (no oficial vía amigable): https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=E&2=10&3=010&24="
+      },
+      "nextSteps": [
+        {
+          "why": "Ver proyectos de inversión con mayor saldo por devengar y alertas",
+          "cli": "amigable project alerts --entity E.10.010 --year 2026",
+          "mcp": {
+            "tool": "project_alerts",
+            "arguments": {
+              "entity": "E.10.010",
+              "year": 2026
+            }
+          }
+        },
+        {
+          "why": "Ver curva mensual de devengado y comparar ritmo contra el año anterior",
+          "cli": "amigable budget get --entity E.10.010 --year 2026 --by mes --compare-year 2025",
+          "mcp": {
+            "tool": "query_budget",
+            "arguments": {
+              "entity": "E.10.010",
+              "year": 2026,
+              "by": "mes",
+              "compareYear": 2025
+            }
+          }
+        }
+      ]
+    },
+    "E.36.036": {
+      "ok": true,
+      "schemaVersion": "1",
+      "command": "budget.get",
+      "query": {
+        "entity": "E.36.036",
+        "year": 2026,
+        "by": "generica",
+        "scope": "todo",
+        "ap": "ActProy",
+        "filters": {},
+        "sort": "-pim",
+        "top": 15
+      },
+      "entity": {
+        "id": "E.36.036",
+        "kind": "pliego",
+        "label_mef": "036: MINISTERIO DE TRANSPORTES Y COMUNICACIONES",
+        "nombre": "MINISTERIO DE TRANSPORTES Y COMUNICACIONES",
+        "params": {
+          "1": "E",
+          "2": "36",
+          "3": "036"
+        },
+        "resolved_from": "E.36.036",
+        "match": "exact_id"
+      },
+      "summary": {
+        "pia": "10726702690.00",
+        "pim": "10995215817.00",
+        "certificacion": "10537240702.67",
+        "comp_anual": "9750754804.75",
+        "comp_mensual": "8837477528.77",
+        "devengado": "8692209500.09",
+        "girado": "8522702861.87",
+        "avance_pct": 79.1,
+        "pct_certificado": 95.8,
+        "pct_comprometido": 88.7,
+        "fases": {
+          "por_certificar": "457975114.33",
+          "certificado_sin_comprometer": "786485897.92",
+          "comp_anual_sin_mensual": "913277275.98",
+          "comprometido_sin_devengar": "145268028.68",
+          "devengado_sin_girar": "169506638.22",
+          "saldo_por_devengar": "2303006316.91"
+        },
+        "cuello": "certificado_sin_comprometer",
+        "secuencia_invertida": false
+      },
+      "rows": [
+        {
+          "code": "6-2-6",
+          "alias": "2.6",
+          "label": "6-26: ADQUISICION DE ACTIVOS NO FINANCIEROS",
+          "pia": "7036031932.00",
+          "pim": "7298062302.00",
+          "certificacion": "7097688556.68",
+          "comp_anual": "6553251263.23",
+          "comp_mensual": "5852242369.84",
+          "devengado": "5761983911.80",
+          "girado": "5632628136.26",
+          "avance_pct": 79,
+          "pct_certificado": 97.3,
+          "pct_comprometido": 89.8,
+          "share_pim_pct": 66.4,
+          "fases": {
+            "por_certificar": "200373745.32",
+            "certificado_sin_comprometer": "544437293.45",
+            "comp_anual_sin_mensual": "701008893.39",
+            "comprometido_sin_devengar": "90258458.04",
+            "devengado_sin_girar": "129355775.54",
+            "saldo_por_devengar": "1536078390.20"
+          },
+          "cuello": "certificado_sin_comprometer",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-3",
+          "alias": "2.3",
+          "label": "5-23: BIENES Y SERVICIOS",
+          "pia": "3187582888.00",
+          "pim": "3119754355.00",
+          "certificacion": "2887842468.66",
+          "comp_anual": "2714752587.68",
+          "comp_mensual": "2538772584.71",
+          "devengado": "2485130775.24",
+          "girado": "2452283701.25",
+          "avance_pct": 79.7,
+          "pct_certificado": 92.6,
+          "pct_comprometido": 87,
+          "share_pim_pct": 28.4,
+          "fases": {
+            "por_certificar": "231911886.34",
+            "certificado_sin_comprometer": "173089880.98",
+            "comp_anual_sin_mensual": "175980002.97",
+            "comprometido_sin_devengar": "53641809.47",
+            "devengado_sin_girar": "32847073.99",
+            "saldo_por_devengar": "634623579.76"
+          },
+          "cuello": "por_certificar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-1",
+          "alias": "2.1",
+          "label": "5-21: PERSONAL Y OBLIGACIONES SOCIALES",
+          "pia": "278230151.00",
+          "pim": "288959517.00",
+          "certificacion": "269609726.23",
+          "comp_anual": "266562182.44",
+          "comp_mensual": "234711645.99",
+          "devengado": "234482061.00",
+          "girado": "234299507.39",
+          "avance_pct": 81.1,
+          "pct_certificado": 93.3,
+          "pct_comprometido": 92.2,
+          "share_pim_pct": 2.6,
+          "fases": {
+            "por_certificar": "19349790.77",
+            "certificado_sin_comprometer": "3047543.79",
+            "comp_anual_sin_mensual": "31850536.45",
+            "comprometido_sin_devengar": "229584.99",
+            "devengado_sin_girar": "182553.61",
+            "saldo_por_devengar": "54477456.00"
+          },
+          "cuello": "por_certificar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-5",
+          "alias": "5-2.5",
+          "label": "5-25: OTROS GASTOS",
+          "pia": "121598280.00",
+          "pim": "190977171.00",
+          "certificacion": "186683113.66",
+          "comp_anual": "139792145.42",
+          "comp_mensual": "136758842.90",
+          "devengado": "136758842.90",
+          "girado": "129637607.82",
+          "avance_pct": 71.6,
+          "pct_certificado": 97.8,
+          "pct_comprometido": 73.2,
+          "share_pim_pct": 1.7,
+          "fases": {
+            "por_certificar": "4294057.34",
+            "certificado_sin_comprometer": "46890968.24",
+            "comp_anual_sin_mensual": "3033302.52",
+            "comprometido_sin_devengar": "0.00",
+            "devengado_sin_girar": "7121235.08",
+            "saldo_por_devengar": "54218328.10"
+          },
+          "cuello": "certificado_sin_comprometer",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-4",
+          "alias": "5-2.4",
+          "label": "5-24: DONACIONES Y TRANSFERENCIAS",
+          "pia": "34882823.00",
+          "pim": "53936165.00",
+          "certificacion": "53935513.95",
+          "comp_anual": "35225170.91",
+          "comp_mensual": "35220180.72",
+          "devengado": "35220180.72",
+          "girado": "35220180.72",
+          "avance_pct": 65.3,
+          "pct_certificado": 100,
+          "pct_comprometido": 65.3,
+          "share_pim_pct": 0.5,
+          "fases": {
+            "por_certificar": "651.05",
+            "certificado_sin_comprometer": "18710343.04",
+            "comp_anual_sin_mensual": "4990.19",
+            "comprometido_sin_devengar": "0.00",
+            "devengado_sin_girar": "0.00",
+            "saldo_por_devengar": "18715984.28"
+          },
+          "cuello": "certificado_sin_comprometer",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-2",
+          "alias": "2.2",
+          "label": "5-22: PENSIONES Y OTRAS PRESTACIONES SOCIALES",
+          "pia": "68376616.00",
+          "pim": "42637779.00",
+          "certificacion": "40668376.49",
+          "comp_anual": "40358508.07",
+          "comp_mensual": "38958957.61",
+          "devengado": "37820781.43",
+          "girado": "37820781.43",
+          "avance_pct": 88.7,
+          "pct_certificado": 95.4,
+          "pct_comprometido": 94.7,
+          "share_pim_pct": 0.4,
+          "fases": {
+            "por_certificar": "1969402.51",
+            "certificado_sin_comprometer": "309868.42",
+            "comp_anual_sin_mensual": "1399550.46",
+            "comprometido_sin_devengar": "1138176.18",
+            "devengado_sin_girar": "0.00",
+            "saldo_por_devengar": "4816997.57"
+          },
+          "cuello": "por_certificar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "6-2-4",
+          "alias": "6-2.4",
+          "label": "6-24: DONACIONES Y TRANSFERENCIAS",
+          "pia": "0.00",
+          "pim": "888528.00",
+          "certificacion": "812947.00",
+          "comp_anual": "812947.00",
+          "comp_mensual": "812947.00",
+          "devengado": "812947.00",
+          "girado": "812947.00",
+          "avance_pct": 91.5,
+          "pct_certificado": 91.5,
+          "pct_comprometido": 91.5,
+          "share_pim_pct": 0,
+          "fases": {
+            "por_certificar": "75581.00",
+            "certificado_sin_comprometer": "0.00",
+            "comp_anual_sin_mensual": "0.00",
+            "comprometido_sin_devengar": "0.00",
+            "devengado_sin_girar": "0.00",
+            "saldo_por_devengar": "75581.00"
+          },
+          "cuello": "por_certificar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        }
+      ],
+      "compare": null,
+      "page": {
+        "total": 7,
+        "returned": 7,
+        "truncated": false,
+        "rest": null
+      },
+      "warnings": [],
+      "provenance": {
+        "source": "MEF Consulta Amigable (SIAF)",
+        "source_feed": "diario",
+        "label": "calculo_derivado",
+        "unofficial": true,
+        "aviso": "Proyecto independiente y no oficial de Crafter Research. Cifras consultadas en vivo desde MEF Consulta Amigable (SIAF); no sustituyen reportes oficiales del MEF.",
+        "as_of": "2026-12-02",
+        "fetched_at": "2026-12-03T22:49:11.320Z",
+        "url": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&1=E&2=36&3=036&24=&y=2026&ap=ActProy&cpage=1&psize=50&of=col2&od=1",
+        "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=E&2=36&3=036&24=",
+        "page": "Navegar_7.aspx",
+        "body_sha256": "ae72c62c6400f73d6f6ef66b15bc05a124b2bdd351869bb807d80b84a4a81808",
+        "cache": "miss",
+        "reglas_version": "2026.1",
+        "citation": "MEF Consulta Amigable (diario, SIAF), corte al 2026-12-02. Fuente (no oficial vía amigable): https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=E&2=36&3=036&24="
+      },
+      "nextSteps": [
+        {
+          "why": "Ver proyectos de inversión con mayor saldo por devengar y alertas",
+          "cli": "amigable project alerts --entity E.36.036 --year 2026",
+          "mcp": {
+            "tool": "project_alerts",
+            "arguments": {
+              "entity": "E.36.036",
+              "year": 2026
+            }
+          }
+        },
+        {
+          "why": "Ver curva mensual de devengado y comparar ritmo contra el año anterior",
+          "cli": "amigable budget get --entity E.36.036 --year 2026 --by mes --compare-year 2025",
+          "mcp": {
+            "tool": "query_budget",
+            "arguments": {
+              "entity": "E.36.036",
+              "year": 2026,
+              "by": "mes",
+              "compareYear": 2025
+            }
+          }
+        }
+      ]
+    },
+    "MUNI.301250": {
+      "ok": true,
+      "schemaVersion": "1",
+      "command": "budget.get",
+      "query": {
+        "entity": "MUNI.301250",
+        "year": 2026,
+        "by": "generica",
+        "scope": "todo",
+        "ap": "ActProy",
+        "filters": {},
+        "sort": "-pim",
+        "top": 15
+      },
+      "entity": {
+        "id": "MUNI.301250",
+        "kind": "municipalidad",
+        "label_mef": "150101-301250: MUNICIPALIDAD METROPOLITANA DE LIMA",
+        "nombre": "MUNICIPALIDAD METROPOLITANA DE LIMA",
+        "params": {
+          "1": "M",
+          "5": "15",
+          "6": "01",
+          "7": "301250",
+          "37": "M"
+        },
+        "departamento": "LIMA",
+        "resolved_from": "MUNI.301250",
+        "match": "exact_id"
+      },
+      "summary": {
+        "pia": "2221018233.00",
+        "pim": "3311213646.00",
+        "certificacion": "2941505767.39",
+        "comp_anual": "2511608232.97",
+        "comp_mensual": "2413167952.59",
+        "devengado": "2315722244.86",
+        "girado": "2254758109.68",
+        "avance_pct": 69.9,
+        "pct_certificado": 88.8,
+        "pct_comprometido": 75.9,
+        "fases": {
+          "por_certificar": "369707878.61",
+          "certificado_sin_comprometer": "429897534.42",
+          "comp_anual_sin_mensual": "98440280.38",
+          "comprometido_sin_devengar": "97445707.73",
+          "devengado_sin_girar": "60964135.18",
+          "saldo_por_devengar": "995491401.14"
+        },
+        "cuello": "certificado_sin_comprometer",
+        "secuencia_invertida": false
+      },
+      "rows": [
+        {
+          "code": "6-2-6",
+          "alias": "2.6",
+          "label": "6-26: ADQUISICION DE ACTIVOS NO FINANCIEROS",
+          "pia": "725250754.00",
+          "pim": "1569860011.00",
+          "certificacion": "1479436979.01",
+          "comp_anual": "1120798907.66",
+          "comp_mensual": "1086742662.03",
+          "devengado": "1049431836.33",
+          "girado": "1016409755.21",
+          "avance_pct": 66.8,
+          "pct_certificado": 94.2,
+          "pct_comprometido": 71.4,
+          "share_pim_pct": 47.4,
+          "fases": {
+            "por_certificar": "90423031.99",
+            "certificado_sin_comprometer": "358638071.35",
+            "comp_anual_sin_mensual": "34056245.63",
+            "comprometido_sin_devengar": "37310825.70",
+            "devengado_sin_girar": "33022081.12",
+            "saldo_por_devengar": "520428174.67"
+          },
+          "cuello": "certificado_sin_comprometer",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "7-2-8",
+          "alias": "2.8",
+          "label": "7-28: SERVICIO DE LA DEUDA PUBLICA",
+          "pia": "451471057.00",
+          "pim": "477256057.00",
+          "certificacion": "314589387.00",
+          "comp_anual": "314589387.00",
+          "comp_mensual": "314589387.00",
+          "devengado": "314589387.00",
+          "girado": "314589387.00",
+          "avance_pct": 65.9,
+          "pct_certificado": 65.9,
+          "pct_comprometido": 65.9,
+          "share_pim_pct": 14.4,
+          "fases": {
+            "por_certificar": "162666670.00",
+            "certificado_sin_comprometer": "0.00",
+            "comp_anual_sin_mensual": "0.00",
+            "comprometido_sin_devengar": "0.00",
+            "devengado_sin_girar": "0.00",
+            "saldo_por_devengar": "162666670.00"
+          },
+          "cuello": "por_certificar",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-3",
+          "alias": "2.3",
+          "label": "5-23: BIENES Y SERVICIOS",
+          "pia": "532741119.00",
+          "pim": "476161716.00",
+          "certificacion": "416504369.05",
+          "comp_anual": "394758551.60",
+          "comp_mensual": "392221114.02",
+          "devengado": "338378217.22",
+          "girado": "330477659.47",
+          "avance_pct": 71.1,
+          "pct_certificado": 87.5,
+          "pct_comprometido": 82.9,
+          "share_pim_pct": 14.4,
+          "fases": {
+            "por_certificar": "59657346.95",
+            "certificado_sin_comprometer": "21745817.45",
+            "comp_anual_sin_mensual": "2537437.58",
+            "comprometido_sin_devengar": "53842896.80",
+            "devengado_sin_girar": "7900557.75",
+            "saldo_por_devengar": "137783498.78"
+          },
+          "cuello": "por_certificar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-1",
+          "alias": "2.1",
+          "label": "5-21: PERSONAL Y OBLIGACIONES SOCIALES",
+          "pia": "333791250.00",
+          "pim": "392829651.00",
+          "certificacion": "350608689.25",
+          "comp_anual": "354217547.59",
+          "comp_mensual": "307365355.70",
+          "devengado": "306249787.91",
+          "girado": "300645724.29",
+          "avance_pct": 78,
+          "pct_certificado": 89.3,
+          "pct_comprometido": 90.2,
+          "share_pim_pct": 11.9,
+          "fases": {
+            "por_certificar": "42220961.75",
+            "certificado_sin_comprometer": "-3608858.34",
+            "comp_anual_sin_mensual": "46852191.89",
+            "comprometido_sin_devengar": "1115567.79",
+            "devengado_sin_girar": "5604063.62",
+            "saldo_por_devengar": "86579863.09"
+          },
+          "cuello": null,
+          "alertas": [
+            "SECUENCIA_INVERTIDA"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-4",
+          "alias": "5-2.4",
+          "label": "5-24: DONACIONES Y TRANSFERENCIAS",
+          "pia": "110747599.00",
+          "pim": "259744797.00",
+          "certificacion": "246380873.12",
+          "comp_anual": "193639804.66",
+          "comp_mensual": "193639804.66",
+          "devengado": "193639804.66",
+          "girado": "185941325.00",
+          "avance_pct": 74.6,
+          "pct_certificado": 94.9,
+          "pct_comprometido": 74.6,
+          "share_pim_pct": 7.8,
+          "fases": {
+            "por_certificar": "13363923.88",
+            "certificado_sin_comprometer": "52741068.46",
+            "comp_anual_sin_mensual": "0.00",
+            "comprometido_sin_devengar": "0.00",
+            "devengado_sin_girar": "7698479.66",
+            "saldo_por_devengar": "66104992.34"
+          },
+          "cuello": "certificado_sin_comprometer",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-2",
+          "alias": "2.2",
+          "label": "5-22: PENSIONES Y OTRAS PRESTACIONES SOCIALES",
+          "pia": "65197361.00",
+          "pim": "74059529.00",
+          "certificacion": "72949477.01",
+          "comp_anual": "72710948.61",
+          "comp_mensual": "57731437.21",
+          "devengado": "52868799.38",
+          "girado": "52476702.60",
+          "avance_pct": 71.4,
+          "pct_certificado": 98.5,
+          "pct_comprometido": 98.2,
+          "share_pim_pct": 2.2,
+          "fases": {
+            "por_certificar": "1110051.99",
+            "certificado_sin_comprometer": "238528.40",
+            "comp_anual_sin_mensual": "14979511.40",
+            "comprometido_sin_devengar": "4862637.83",
+            "devengado_sin_girar": "392096.78",
+            "saldo_por_devengar": "21190729.62"
+          },
+          "cuello": "comprometido_sin_devengar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-5",
+          "alias": "5-2.5",
+          "label": "5-25: OTROS GASTOS",
+          "pia": "1819093.00",
+          "pim": "46948919.00",
+          "certificacion": "46750795.28",
+          "comp_anual": "46607888.18",
+          "comp_mensual": "46592994.30",
+          "devengado": "46279214.69",
+          "girado": "39932358.44",
+          "avance_pct": 98.6,
+          "pct_certificado": 99.6,
+          "pct_comprometido": 99.3,
+          "share_pim_pct": 1.4,
+          "fases": {
+            "por_certificar": "198123.72",
+            "certificado_sin_comprometer": "142907.10",
+            "comp_anual_sin_mensual": "14893.88",
+            "comprometido_sin_devengar": "313779.61",
+            "devengado_sin_girar": "6346856.25",
+            "saldo_por_devengar": "669704.31"
+          },
+          "cuello": "comprometido_sin_devengar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "6-2-4",
+          "alias": "6-2.4",
+          "label": "6-24: DONACIONES Y TRANSFERENCIAS",
+          "pia": "0.00",
+          "pim": "14352966.00",
+          "certificacion": "14285197.67",
+          "comp_anual": "14285197.67",
+          "comp_mensual": "14285197.67",
+          "devengado": "14285197.67",
+          "girado": "14285197.67",
+          "avance_pct": 99.5,
+          "pct_certificado": 99.5,
+          "pct_comprometido": 99.5,
+          "share_pim_pct": 0.4,
+          "fases": {
+            "por_certificar": "67768.33",
+            "certificado_sin_comprometer": "0.00",
+            "comp_anual_sin_mensual": "0.00",
+            "comprometido_sin_devengar": "0.00",
+            "devengado_sin_girar": "0.00",
+            "saldo_por_devengar": "67768.33"
+          },
+          "cuello": "por_certificar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        }
+      ],
+      "compare": null,
+      "page": {
+        "total": 8,
+        "returned": 8,
+        "truncated": false,
+        "rest": null
+      },
+      "warnings": [
+        {
+          "code": "SECUENCIA_INVERTIDA",
+          "message": "Una o más filas presentan secuencia invertida entre fases (saldo negativo sin recortar a cero)."
+        }
+      ],
+      "provenance": {
+        "source": "MEF Consulta Amigable (SIAF)",
+        "source_feed": "diario",
+        "label": "calculo_derivado",
+        "unofficial": true,
+        "aviso": "Proyecto independiente y no oficial de Crafter Research. Cifras consultadas en vivo desde MEF Consulta Amigable (SIAF); no sustituyen reportes oficiales del MEF.",
+        "as_of": "2026-12-02",
+        "fetched_at": "2026-12-03T22:49:12.602Z",
+        "url": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&1=M&37=M&5=15&6=01&7=301250&24=&y=2026&ap=ActProy&cpage=1&psize=50&of=col2&od=1",
+        "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=M&37=M&5=15&6=01&7=301250&24=",
+        "page": "Navegar_7.aspx",
+        "body_sha256": "6736ac6b7bc51f13494315ffa106accdb9ca1edd62112b5e376e81076a3e9236",
+        "cache": "miss",
+        "reglas_version": "2026.1",
+        "citation": "MEF Consulta Amigable (diario, SIAF), corte al 2026-12-02. Fuente (no oficial vía amigable): https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=M&37=M&5=15&6=01&7=301250&24="
+      },
+      "nextSteps": [
+        {
+          "why": "Ver proyectos de inversión con mayor saldo por devengar y alertas",
+          "cli": "amigable project alerts --entity MUNI.301250 --year 2026",
+          "mcp": {
+            "tool": "project_alerts",
+            "arguments": {
+              "entity": "MUNI.301250",
+              "year": 2026
+            }
+          }
+        },
+        {
+          "why": "Ver curva mensual de devengado y comparar ritmo contra el año anterior",
+          "cli": "amigable budget get --entity MUNI.301250 --year 2026 --by mes --compare-year 2025",
+          "mcp": {
+            "tool": "query_budget",
+            "arguments": {
+              "entity": "MUNI.301250",
+              "year": 2026,
+              "by": "mes",
+              "compareYear": 2025
+            }
+          }
+        }
+      ]
+    },
+    "MUNI.300684": {
+      "ok": true,
+      "schemaVersion": "1",
+      "command": "budget.get",
+      "query": {
+        "entity": "MUNI.300684",
+        "year": 2026,
+        "by": "generica",
+        "scope": "todo",
+        "ap": "ActProy",
+        "filters": {},
+        "sort": "-pim",
+        "top": 15
+      },
+      "entity": {
+        "id": "MUNI.300684",
+        "kind": "municipalidad",
+        "label_mef": "080101-300684: MUNICIPALIDAD PROVINCIAL DEL CUZCO",
+        "nombre": "MUNICIPALIDAD PROVINCIAL DEL CUZCO",
+        "params": {
+          "1": "M",
+          "5": "08",
+          "6": "01",
+          "7": "300684",
+          "37": "M"
+        },
+        "departamento": "CUSCO",
+        "resolved_from": "MUNI.300684",
+        "match": "exact_id"
+      },
+      "summary": {
+        "pia": "176788063.00",
+        "pim": "292927883.00",
+        "certificacion": "271308253.25",
+        "comp_anual": "244505955.51",
+        "comp_mensual": "244435679.22",
+        "devengado": "225960128.64",
+        "girado": "218165458.74",
+        "avance_pct": 77.1,
+        "pct_certificado": 92.6,
+        "pct_comprometido": 83.5,
+        "fases": {
+          "por_certificar": "21619629.75",
+          "certificado_sin_comprometer": "26802297.74",
+          "comp_anual_sin_mensual": "70276.29",
+          "comprometido_sin_devengar": "18475550.58",
+          "devengado_sin_girar": "7794669.90",
+          "saldo_por_devengar": "66967754.36"
+        },
+        "cuello": "certificado_sin_comprometer",
+        "secuencia_invertida": false
+      },
+      "rows": [
+        {
+          "code": "6-2-6",
+          "alias": "2.6",
+          "label": "6-26: ADQUISICION DE ACTIVOS NO FINANCIEROS",
+          "pia": "60166590.00",
+          "pim": "150118308.00",
+          "certificacion": "140776799.54",
+          "comp_anual": "119293617.99",
+          "comp_mensual": "119258076.52",
+          "devengado": "108288677.17",
+          "girado": "104344684.40",
+          "avance_pct": 72.1,
+          "pct_certificado": 93.8,
+          "pct_comprometido": 79.5,
+          "share_pim_pct": 51.2,
+          "fases": {
+            "por_certificar": "9341508.46",
+            "certificado_sin_comprometer": "21483181.55",
+            "comp_anual_sin_mensual": "35541.47",
+            "comprometido_sin_devengar": "10969399.35",
+            "devengado_sin_girar": "3943992.77",
+            "saldo_por_devengar": "41829630.83"
+          },
+          "cuello": "certificado_sin_comprometer",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-1",
+          "alias": "2.1",
+          "label": "5-21: PERSONAL Y OBLIGACIONES SOCIALES",
+          "pia": "70002856.00",
+          "pim": "83462341.00",
+          "certificacion": "76475885.25",
+          "comp_anual": "76107832.29",
+          "comp_mensual": "76107832.29",
+          "devengado": "76075348.34",
+          "girado": "73066778.11",
+          "avance_pct": 91.1,
+          "pct_certificado": 91.6,
+          "pct_comprometido": 91.2,
+          "share_pim_pct": 28.5,
+          "fases": {
+            "por_certificar": "6986455.75",
+            "certificado_sin_comprometer": "368052.96",
+            "comp_anual_sin_mensual": "0.00",
+            "comprometido_sin_devengar": "32483.95",
+            "devengado_sin_girar": "3008570.23",
+            "saldo_por_devengar": "7386992.66"
+          },
+          "cuello": "por_certificar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-3",
+          "alias": "2.3",
+          "label": "5-23: BIENES Y SERVICIOS",
+          "pia": "24933776.00",
+          "pim": "41717292.00",
+          "certificacion": "37964607.75",
+          "comp_anual": "33499164.49",
+          "comp_mensual": "33464437.68",
+          "devengado": "26840819.08",
+          "girado": "26092460.65",
+          "avance_pct": 64.3,
+          "pct_certificado": 91,
+          "pct_comprometido": 80.3,
+          "share_pim_pct": 14.2,
+          "fases": {
+            "por_certificar": "3752684.25",
+            "certificado_sin_comprometer": "4465443.26",
+            "comp_anual_sin_mensual": "34726.81",
+            "comprometido_sin_devengar": "6623618.60",
+            "devengado_sin_girar": "748358.43",
+            "saldo_por_devengar": "14876472.92"
+          },
+          "cuello": "comprometido_sin_devengar",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "7-2-8",
+          "alias": "2.8",
+          "label": "7-28: SERVICIO DE LA DEUDA PUBLICA",
+          "pia": "14287481.00",
+          "pim": "9453870.00",
+          "certificacion": "8578367.71",
+          "comp_anual": "8176929.28",
+          "comp_mensual": "8176929.28",
+          "devengado": "8176929.28",
+          "girado": "8176929.28",
+          "avance_pct": 86.5,
+          "pct_certificado": 90.7,
+          "pct_comprometido": 86.5,
+          "share_pim_pct": 3.2,
+          "fases": {
+            "por_certificar": "875502.29",
+            "certificado_sin_comprometer": "401438.43",
+            "comp_anual_sin_mensual": "0.00",
+            "comprometido_sin_devengar": "0.00",
+            "devengado_sin_girar": "0.00",
+            "saldo_por_devengar": "1276940.72"
+          },
+          "cuello": "por_certificar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-2",
+          "alias": "2.2",
+          "label": "5-22: PENSIONES Y OTRAS PRESTACIONES SOCIALES",
+          "pia": "6158308.00",
+          "pim": "7279660.00",
+          "certificacion": "6952421.34",
+          "comp_anual": "6868587.26",
+          "comp_mensual": "6868579.25",
+          "devengado": "6018530.57",
+          "girado": "5937572.10",
+          "avance_pct": 82.7,
+          "pct_certificado": 95.5,
+          "pct_comprometido": 94.4,
+          "share_pim_pct": 2.5,
+          "fases": {
+            "por_certificar": "327238.66",
+            "certificado_sin_comprometer": "83834.08",
+            "comp_anual_sin_mensual": "8.01",
+            "comprometido_sin_devengar": "850048.68",
+            "devengado_sin_girar": "80958.47",
+            "saldo_por_devengar": "1261129.43"
+          },
+          "cuello": "comprometido_sin_devengar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-5",
+          "alias": "5-2.5",
+          "label": "5-25: OTROS GASTOS",
+          "pia": "614052.00",
+          "pim": "677476.00",
+          "certificacion": "341235.66",
+          "comp_anual": "340888.20",
+          "comp_mensual": "340888.20",
+          "devengado": "340888.20",
+          "girado": "328098.20",
+          "avance_pct": 50.3,
+          "pct_certificado": 50.4,
+          "pct_comprometido": 50.3,
+          "share_pim_pct": 0.2,
+          "fases": {
+            "por_certificar": "336240.34",
+            "certificado_sin_comprometer": "347.46",
+            "comp_anual_sin_mensual": "0.00",
+            "comprometido_sin_devengar": "0.00",
+            "devengado_sin_girar": "12790.00",
+            "saldo_por_devengar": "336587.80"
+          },
+          "cuello": "por_certificar",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-4",
+          "alias": "5-2.4",
+          "label": "5-24: DONACIONES Y TRANSFERENCIAS",
+          "pia": "625000.00",
+          "pim": "218936.00",
+          "certificacion": "218936.00",
+          "comp_anual": "218936.00",
+          "comp_mensual": "218936.00",
+          "devengado": "218936.00",
+          "girado": "218936.00",
+          "avance_pct": 100,
+          "pct_certificado": 100,
+          "pct_comprometido": 100,
+          "share_pim_pct": 0.1,
+          "fases": {
+            "por_certificar": "0.00",
+            "certificado_sin_comprometer": "0.00",
+            "comp_anual_sin_mensual": "0.00",
+            "comprometido_sin_devengar": "0.00",
+            "devengado_sin_girar": "0.00",
+            "saldo_por_devengar": "0.00"
+          },
+          "cuello": null,
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        }
+      ],
+      "compare": null,
+      "page": {
+        "total": 7,
+        "returned": 7,
+        "truncated": false,
+        "rest": null
+      },
+      "warnings": [],
+      "provenance": {
+        "source": "MEF Consulta Amigable (SIAF)",
+        "source_feed": "diario",
+        "label": "calculo_derivado",
+        "unofficial": true,
+        "aviso": "Proyecto independiente y no oficial de Crafter Research. Cifras consultadas en vivo desde MEF Consulta Amigable (SIAF); no sustituyen reportes oficiales del MEF.",
+        "as_of": "2026-12-02",
+        "fetched_at": "2026-12-03T22:49:13.586Z",
+        "url": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&1=M&37=M&5=08&6=01&7=300684&24=&y=2026&ap=ActProy&cpage=1&psize=50&of=col2&od=1",
+        "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=M&37=M&5=08&6=01&7=300684&24=",
+        "page": "Navegar_7.aspx",
+        "body_sha256": "44030d27f352a4d0261eb3b9cb98ce24615870d760cb5071d1b858be9792712f",
+        "cache": "miss",
+        "reglas_version": "2026.1",
+        "citation": "MEF Consulta Amigable (diario, SIAF), corte al 2026-12-02. Fuente (no oficial vía amigable): https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=M&37=M&5=08&6=01&7=300684&24="
+      },
+      "nextSteps": [
+        {
+          "why": "Ver proyectos de inversión con mayor saldo por devengar y alertas",
+          "cli": "amigable project alerts --entity MUNI.300684 --year 2026",
+          "mcp": {
+            "tool": "project_alerts",
+            "arguments": {
+              "entity": "MUNI.300684",
+              "year": 2026
+            }
+          }
+        },
+        {
+          "why": "Ver curva mensual de devengado y comparar ritmo contra el año anterior",
+          "cli": "amigable budget get --entity MUNI.300684 --year 2026 --by mes --compare-year 2025",
+          "mcp": {
+            "tool": "query_budget",
+            "arguments": {
+              "entity": "MUNI.300684",
+              "year": 2026,
+              "by": "mes",
+              "compareYear": 2025
+            }
+          }
+        }
+      ]
+    },
+    "R.99.446": {
+      "ok": true,
+      "schemaVersion": "1",
+      "command": "budget.get",
+      "query": {
+        "entity": "R.99.446",
+        "year": 2026,
+        "by": "generica",
+        "scope": "todo",
+        "ap": "ActProy",
+        "filters": {},
+        "sort": "-pim",
+        "top": 15
+      },
+      "entity": {
+        "id": "R.99.446",
+        "kind": "gobierno_regional",
+        "label_mef": "446: GOBIERNO REGIONAL DEL DEPARTAMENTO DE CUSCO",
+        "nombre": "GOBIERNO REGIONAL DEL DEPARTAMENTO DE CUSCO",
+        "params": {
+          "1": "R",
+          "2": "99",
+          "3": "446"
+        },
+        "resolved_from": "R.99.446",
+        "match": "exact_id"
+      },
+      "summary": {
+        "pia": "3520724063.00",
+        "pim": "4049628297.00",
+        "certificacion": "3845301633.21",
+        "comp_anual": "3624203855.85",
+        "comp_mensual": "3519801091.15",
+        "devengado": "3422522672.74",
+        "girado": "3332243606.16",
+        "avance_pct": 84.5,
+        "pct_certificado": 95,
+        "pct_comprometido": 89.5,
+        "fases": {
+          "por_certificar": "204326663.79",
+          "certificado_sin_comprometer": "221097777.36",
+          "comp_anual_sin_mensual": "104402764.70",
+          "comprometido_sin_devengar": "97278418.41",
+          "devengado_sin_girar": "90279066.58",
+          "saldo_por_devengar": "627105624.26"
+        },
+        "cuello": "certificado_sin_comprometer",
+        "secuencia_invertida": false
+      },
+      "rows": [
+        {
+          "code": "5-2-1",
+          "alias": "2.1",
+          "label": "5-21: PERSONAL Y OBLIGACIONES SOCIALES",
+          "pia": "2168548997.00",
+          "pim": "2260723390.00",
+          "certificacion": "2144360977.68",
+          "comp_anual": "2060536855.80",
+          "comp_mensual": "2007079074.68",
+          "devengado": "2005180302.54",
+          "girado": "1995684989.32",
+          "avance_pct": 88.7,
+          "pct_certificado": 94.9,
+          "pct_comprometido": 91.1,
+          "share_pim_pct": 55.8,
+          "fases": {
+            "por_certificar": "116362412.32",
+            "certificado_sin_comprometer": "83824121.88",
+            "comp_anual_sin_mensual": "53457781.12",
+            "comprometido_sin_devengar": "1898772.14",
+            "devengado_sin_girar": "9495313.22",
+            "saldo_por_devengar": "255543087.46"
+          },
+          "cuello": "por_certificar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "6-2-6",
+          "alias": "2.6",
+          "label": "6-26: ADQUISICION DE ACTIVOS NO FINANCIEROS",
+          "pia": "929967615.00",
+          "pim": "1250576884.00",
+          "certificacion": "1199850765.65",
+          "comp_anual": "1126204553.50",
+          "comp_mensual": "1094831118.81",
+          "devengado": "1030262751.57",
+          "girado": "957081045.52",
+          "avance_pct": 82.4,
+          "pct_certificado": 95.9,
+          "pct_comprometido": 90.1,
+          "share_pim_pct": 30.9,
+          "fases": {
+            "por_certificar": "50726118.35",
+            "certificado_sin_comprometer": "73646212.15",
+            "comp_anual_sin_mensual": "31373434.69",
+            "comprometido_sin_devengar": "64568367.24",
+            "devengado_sin_girar": "73181706.05",
+            "saldo_por_devengar": "220314132.43"
+          },
+          "cuello": "certificado_sin_comprometer",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-3",
+          "alias": "2.3",
+          "label": "5-23: BIENES Y SERVICIOS",
+          "pia": "240750238.00",
+          "pim": "330271933.00",
+          "certificacion": "302673774.24",
+          "comp_anual": "264947608.35",
+          "comp_mensual": "248057730.36",
+          "devengado": "217662835.65",
+          "girado": "210166880.56",
+          "avance_pct": 65.9,
+          "pct_certificado": 91.6,
+          "pct_comprometido": 80.2,
+          "share_pim_pct": 8.2,
+          "fases": {
+            "por_certificar": "27598158.76",
+            "certificado_sin_comprometer": "37726165.89",
+            "comp_anual_sin_mensual": "16889877.99",
+            "comprometido_sin_devengar": "30394894.71",
+            "devengado_sin_girar": "7495955.09",
+            "saldo_por_devengar": "112609097.35"
+          },
+          "cuello": "certificado_sin_comprometer",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-2",
+          "alias": "2.2",
+          "label": "5-22: PENSIONES Y OTRAS PRESTACIONES SOCIALES",
+          "pia": "132753842.00",
+          "pim": "133972218.00",
+          "certificacion": "132875508.71",
+          "comp_anual": "120994957.12",
+          "comp_mensual": "118439840.22",
+          "devengado": "118023455.90",
+          "girado": "117917363.68",
+          "avance_pct": 88.1,
+          "pct_certificado": 99.2,
+          "pct_comprometido": 90.3,
+          "share_pim_pct": 3.3,
+          "fases": {
+            "por_certificar": "1096709.29",
+            "certificado_sin_comprometer": "11880551.59",
+            "comp_anual_sin_mensual": "2555116.90",
+            "comprometido_sin_devengar": "416384.32",
+            "devengado_sin_girar": "106092.22",
+            "saldo_por_devengar": "15948762.10"
+          },
+          "cuello": "certificado_sin_comprometer",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "7-2-8",
+          "alias": "2.8",
+          "label": "7-28: SERVICIO DE LA DEUDA PUBLICA",
+          "pia": "45540550.00",
+          "pim": "65726910.00",
+          "certificacion": "59762144.04",
+          "comp_anual": "45978373.62",
+          "comp_mensual": "45978373.62",
+          "devengado": "45978373.62",
+          "girado": "45978373.62",
+          "avance_pct": 70,
+          "pct_certificado": 90.9,
+          "pct_comprometido": 70,
+          "share_pim_pct": 1.6,
+          "fases": {
+            "por_certificar": "5964765.96",
+            "certificado_sin_comprometer": "13783770.42",
+            "comp_anual_sin_mensual": "0.00",
+            "comprometido_sin_devengar": "0.00",
+            "devengado_sin_girar": "0.00",
+            "saldo_por_devengar": "19748536.38"
+          },
+          "cuello": "certificado_sin_comprometer",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-5",
+          "alias": "5-2.5",
+          "label": "5-25: OTROS GASTOS",
+          "pia": "2664585.00",
+          "pim": "4623546.00",
+          "certificacion": "2428346.89",
+          "comp_anual": "2231391.46",
+          "comp_mensual": "2104837.46",
+          "devengado": "2104837.46",
+          "girado": "2104837.46",
+          "avance_pct": 45.5,
+          "pct_certificado": 52.5,
+          "pct_comprometido": 48.3,
+          "share_pim_pct": 0.1,
+          "fases": {
+            "por_certificar": "2195199.11",
+            "certificado_sin_comprometer": "196955.43",
+            "comp_anual_sin_mensual": "126554.00",
+            "comprometido_sin_devengar": "0.00",
+            "devengado_sin_girar": "0.00",
+            "saldo_por_devengar": "2518708.54"
+          },
+          "cuello": "por_certificar",
+          "alertas": [
+            "BAJO_PROMEDIO_ENTIDAD"
+          ],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "6-2-4",
+          "alias": "6-2.4",
+          "label": "6-24: DONACIONES Y TRANSFERENCIAS",
+          "pia": "0.00",
+          "pim": "3172083.00",
+          "certificacion": "2788783.00",
+          "comp_anual": "2788783.00",
+          "comp_mensual": "2788783.00",
+          "devengado": "2788783.00",
+          "girado": "2788783.00",
+          "avance_pct": 87.9,
+          "pct_certificado": 87.9,
+          "pct_comprometido": 87.9,
+          "share_pim_pct": 0.1,
+          "fases": {
+            "por_certificar": "383300.00",
+            "certificado_sin_comprometer": "0.00",
+            "comp_anual_sin_mensual": "0.00",
+            "comprometido_sin_devengar": "0.00",
+            "devengado_sin_girar": "0.00",
+            "saldo_por_devengar": "383300.00"
+          },
+          "cuello": "por_certificar",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        },
+        {
+          "code": "5-2-4",
+          "alias": "5-2.4",
+          "label": "5-24: DONACIONES Y TRANSFERENCIAS",
+          "pia": "498236.00",
+          "pim": "561333.00",
+          "certificacion": "561333.00",
+          "comp_anual": "521333.00",
+          "comp_mensual": "521333.00",
+          "devengado": "521333.00",
+          "girado": "521333.00",
+          "avance_pct": 92.9,
+          "pct_certificado": 100,
+          "pct_comprometido": 92.9,
+          "share_pim_pct": 0,
+          "fases": {
+            "por_certificar": "0.00",
+            "certificado_sin_comprometer": "40000.00",
+            "comp_anual_sin_mensual": "0.00",
+            "comprometido_sin_devengar": "0.00",
+            "devengado_sin_girar": "0.00",
+            "saldo_por_devengar": "40000.00"
+          },
+          "cuello": "certificado_sin_comprometer",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        }
+      ],
+      "compare": null,
+      "page": {
+        "total": 8,
+        "returned": 8,
+        "truncated": false,
+        "rest": null
+      },
+      "warnings": [],
+      "provenance": {
+        "source": "MEF Consulta Amigable (SIAF)",
+        "source_feed": "diario",
+        "label": "calculo_derivado",
+        "unofficial": true,
+        "aviso": "Proyecto independiente y no oficial de Crafter Research. Cifras consultadas en vivo desde MEF Consulta Amigable (SIAF); no sustituyen reportes oficiales del MEF.",
+        "as_of": "2026-12-02",
+        "fetched_at": "2026-12-03T22:49:14.961Z",
+        "url": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&1=R&2=99&3=446&24=&y=2026&ap=ActProy&cpage=1&psize=50&of=col2&od=1",
+        "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=R&2=99&3=446&24=",
+        "page": "Navegar_7.aspx",
+        "body_sha256": "663fc93cbd9748fcbe0f3e8807fbc20752ee77668ea8008853b0e9f238909270",
+        "cache": "miss",
+        "reglas_version": "2026.1",
+        "citation": "MEF Consulta Amigable (diario, SIAF), corte al 2026-12-02. Fuente (no oficial vía amigable): https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=R&2=99&3=446&24="
+      },
+      "nextSteps": [
+        {
+          "why": "Ver proyectos de inversión con mayor saldo por devengar y alertas",
+          "cli": "amigable project alerts --entity R.99.446 --year 2026",
+          "mcp": {
+            "tool": "project_alerts",
+            "arguments": {
+              "entity": "R.99.446",
+              "year": 2026
+            }
+          }
+        },
+        {
+          "why": "Ver curva mensual de devengado y comparar ritmo contra el año anterior",
+          "cli": "amigable budget get --entity R.99.446 --year 2026 --by mes --compare-year 2025",
+          "mcp": {
+            "tool": "query_budget",
+            "arguments": {
+              "entity": "R.99.446",
+              "year": 2026,
+              "by": "mes",
+              "compareYear": 2025
+            }
+          }
+        }
+      ]
+    }
+  },
+  "default_compare": {
+    "ok": true,
+    "schemaVersion": "1",
+    "command": "budget.compare",
+    "query": {
+      "entities": [
+        "E.11.011",
+        "E.10.010",
+        "E.36.036"
+      ],
+      "year": 2026,
+      "source": "diario",
+      "by": "categoria",
+      "scope": "todo",
+      "ap": "ActProy",
+      "filters": {},
+      "sort": "-avance"
+    },
+    "entity": null,
+    "summary": {
+      "pia": "32001112947.00",
+      "pim": "32859347967.00",
+      "certificacion": "31564347781.10",
+      "comp_anual": "30425889190.11",
+      "comp_mensual": "28377749322.79",
+      "devengado": "27244054042.91",
+      "girado": "26854119556.32",
+      "avance_pct": 82.9,
+      "pct_certificado": 96.1,
+      "pct_comprometido": 92.6,
+      "fases": {
+        "por_certificar": "1295000185.90",
+        "certificado_sin_comprometer": "1138458590.99",
+        "comp_anual_sin_mensual": "2048139867.32",
+        "comprometido_sin_devengar": "1133695279.88",
+        "devengado_sin_girar": "389934486.59",
+        "saldo_por_devengar": "5615293924.09"
+      },
+      "cuello": "por_certificar",
+      "secuencia_invertida": false
+    },
+    "rows": [],
+    "data": {
+      "comparison": [
+        {
+          "rank": 1,
+          "entity": {
+            "id": "E.11.011",
+            "kind": "pliego",
+            "label_mef": "011: M. DE SALUD",
+            "nombre": "M. DE SALUD",
+            "params": {
+              "1": "E",
+              "2": "11",
+              "3": "011"
+            },
+            "resolved_from": "E.11.011",
+            "match": "exact_id"
+          },
+          "summary": {
+            "pia": "11396612777.00",
+            "pim": "11864432368.00",
+            "certificacion": "11439753616.89",
+            "comp_anual": "11214975129.56",
+            "comp_mensual": "10770259072.13",
+            "devengado": "10266340407.88",
+            "girado": "10105179373.52",
+            "avance_pct": 86.5,
+            "pct_certificado": 96.4,
+            "pct_comprometido": 94.5,
+            "fases": {
+              "por_certificar": "424678751.11",
+              "certificado_sin_comprometer": "224778487.33",
+              "comp_anual_sin_mensual": "444716057.43",
+              "comprometido_sin_devengar": "503918664.25",
+              "devengado_sin_girar": "161161034.36",
+              "saldo_por_devengar": "1598091960.12"
+            },
+            "cuello": "comprometido_sin_devengar",
+            "secuencia_invertida": false
+          },
+          "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=E&2=11&3=011&30="
+        },
+        {
+          "rank": 2,
+          "entity": {
+            "id": "E.10.010",
+            "kind": "pliego",
+            "label_mef": "010: M. DE EDUCACION",
+            "nombre": "M. DE EDUCACION",
+            "params": {
+              "1": "E",
+              "2": "10",
+              "3": "010"
+            },
+            "resolved_from": "E.10.010",
+            "match": "exact_id"
+          },
+          "summary": {
+            "pia": "9877797480.00",
+            "pim": "9999699782.00",
+            "certificacion": "9587353461.54",
+            "comp_anual": "9460159255.80",
+            "comp_mensual": "8770012721.89",
+            "devengado": "8285504134.94",
+            "girado": "8226237320.93",
+            "avance_pct": 82.9,
+            "pct_certificado": 95.9,
+            "pct_comprometido": 94.6,
+            "fases": {
+              "por_certificar": "412346320.46",
+              "certificado_sin_comprometer": "127194205.74",
+              "comp_anual_sin_mensual": "690146533.91",
+              "comprometido_sin_devengar": "484508586.95",
+              "devengado_sin_girar": "59266814.01",
+              "saldo_por_devengar": "1714195647.06"
+            },
+            "cuello": "comprometido_sin_devengar",
+            "secuencia_invertida": false
+          },
+          "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=E&2=10&3=010&30="
+        },
+        {
+          "rank": 3,
+          "entity": {
+            "id": "E.36.036",
+            "kind": "pliego",
+            "label_mef": "036: MINISTERIO DE TRANSPORTES Y COMUNICACIONES",
+            "nombre": "MINISTERIO DE TRANSPORTES Y COMUNICACIONES",
+            "params": {
+              "1": "E",
+              "2": "36",
+              "3": "036"
+            },
+            "resolved_from": "E.36.036",
+            "match": "exact_id"
+          },
+          "summary": {
+            "pia": "10726702690.00",
+            "pim": "10995215817.00",
+            "certificacion": "10537240702.67",
+            "comp_anual": "9750754804.75",
+            "comp_mensual": "8837477528.77",
+            "devengado": "8692209500.09",
+            "girado": "8522702861.87",
+            "avance_pct": 79.1,
+            "pct_certificado": 95.8,
+            "pct_comprometido": 88.7,
+            "fases": {
+              "por_certificar": "457975114.33",
+              "certificado_sin_comprometer": "786485897.92",
+              "comp_anual_sin_mensual": "913277275.98",
+              "comprometido_sin_devengar": "145268028.68",
+              "devengado_sin_girar": "169506638.22",
+              "saldo_por_devengar": "2303006316.91"
+            },
+            "cuello": "certificado_sin_comprometer",
+            "secuencia_invertida": false
+          },
+          "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=E&2=36&3=036&30="
+        }
+      ],
+      "by": "categoria",
+      "matrix": [
+        {
+          "code": "9002",
+          "alias": null,
+          "label": "9002: ASIGNACIONES PRESUPUESTARIAS QUE NO RESULTAN EN PRODUCTOS",
+          "shared_count": 3,
+          "total_pim": "8287789703.00",
+          "total_devengado": "7051771378.47",
+          "by_entity": {
+            "E.11.011": {
+              "entity_id": "E.11.011",
+              "pim": "6134250671.00",
+              "devengado": "5372162460.82",
+              "avance_pct": 87.6,
+              "saldo_por_devengar": "762088210.18"
+            },
+            "E.10.010": {
+              "entity_id": "E.10.010",
+              "pim": "1812749478.00",
+              "devengado": "1457042466.22",
+              "avance_pct": 80.4,
+              "saldo_por_devengar": "355707011.78"
+            },
+            "E.36.036": {
+              "entity_id": "E.36.036",
+              "pim": "340789554.00",
+              "devengado": "222566451.43",
+              "avance_pct": 65.3,
+              "saldo_por_devengar": "118223102.57"
+            }
+          }
+        },
+        {
+          "code": "9001",
+          "alias": null,
+          "label": "9001: ACCIONES CENTRALES",
+          "shared_count": 3,
+          "total_pim": "3353448937.00",
+          "total_devengado": "2822068175.64",
+          "by_entity": {
+            "E.11.011": {
+              "entity_id": "E.11.011",
+              "pim": "2476035187.00",
+              "devengado": "2143120805.76",
+              "avance_pct": 86.6,
+              "saldo_por_devengar": "332914381.24"
+            },
+            "E.10.010": {
+              "entity_id": "E.10.010",
+              "pim": "641052858.00",
+              "devengado": "500313400.91",
+              "avance_pct": 78,
+              "saldo_por_devengar": "140739457.09"
+            },
+            "E.36.036": {
+              "entity_id": "E.36.036",
+              "pim": "236360892.00",
+              "devengado": "178633968.97",
+              "avance_pct": 75.6,
+              "saldo_por_devengar": "57726923.03"
+            }
+          }
+        },
+        {
+          "code": "0068",
+          "alias": null,
+          "label": "0068: REDUCCION DE VULNERABILIDAD Y ATENCION DE EMERGENCIAS POR DESASTRES",
+          "shared_count": 3,
+          "total_pim": "593526891.00",
+          "total_devengado": "276500345.57",
+          "by_entity": {
+            "E.11.011": {
+              "entity_id": "E.11.011",
+              "pim": "59058216.00",
+              "devengado": "19689234.14",
+              "avance_pct": 33.3,
+              "saldo_por_devengar": "39368981.86"
+            },
+            "E.10.010": {
+              "entity_id": "E.10.010",
+              "pim": "443370901.00",
+              "devengado": "174800127.03",
+              "avance_pct": 39.4,
+              "saldo_por_devengar": "268570773.97"
+            },
+            "E.36.036": {
+              "entity_id": "E.36.036",
+              "pim": "91097774.00",
+              "devengado": "82010984.40",
+              "avance_pct": 90,
+              "saldo_por_devengar": "9086789.60"
+            }
+          }
+        },
+        {
+          "code": "1001",
+          "alias": null,
+          "label": "1001: PRODUCTOS ESPECIFICOS PARA DESARROLLO INFANTIL TEMPRANO",
+          "shared_count": 2,
+          "total_pim": "578716772.00",
+          "total_devengado": "491075095.67",
+          "by_entity": {
+            "E.11.011": {
+              "entity_id": "E.11.011",
+              "pim": "543162631.00",
+              "devengado": "461208921.83",
+              "avance_pct": 84.9,
+              "saldo_por_devengar": "81953709.17"
+            },
+            "E.10.010": {
+              "entity_id": "E.10.010",
+              "pim": "35554141.00",
+              "devengado": "29866173.84",
+              "avance_pct": 84,
+              "saldo_por_devengar": "5687967.16"
+            },
+            "E.36.036": null
+          }
+        },
+        {
+          "code": "1002",
+          "alias": null,
+          "label": "1002: PRODUCTOS ESPECIFICOS PARA REDUCCION DE LA VIOLENCIA CONTRA LA MUJER",
+          "shared_count": 2,
+          "total_pim": "18868222.00",
+          "total_devengado": "16950759.07",
+          "by_entity": {
+            "E.11.011": {
+              "entity_id": "E.11.011",
+              "pim": "18102335.00",
+              "devengado": "16323146.38",
+              "avance_pct": 90.2,
+              "saldo_por_devengar": "1779188.62"
+            },
+            "E.10.010": {
+              "entity_id": "E.10.010",
+              "pim": "765887.00",
+              "devengado": "627612.69",
+              "avance_pct": 81.9,
+              "saldo_por_devengar": "138274.31"
+            },
+            "E.36.036": null
+          }
+        },
+        {
+          "code": "0138",
+          "alias": null,
+          "label": "0138: REDUCCION DEL COSTO, TIEMPO E INSEGURIDAD EN EL SISTEMA DE TRANSPORTE",
+          "shared_count": 1,
+          "total_pim": "7152877289.00",
+          "total_devengado": "5772909825.30",
+          "by_entity": {
+            "E.11.011": null,
+            "E.10.010": null,
+            "E.36.036": {
+              "entity_id": "E.36.036",
+              "pim": "7152877289.00",
+              "devengado": "5772909825.30",
+              "avance_pct": 80.7,
+              "saldo_por_devengar": "1379967463.70"
+            }
+          }
+        },
+        {
+          "code": "0090",
+          "alias": null,
+          "label": "0090: LOGROS DE APRENDIZAJE DE ESTUDIANTES DE LA EDUCACION BASICA REGULAR",
+          "shared_count": 1,
+          "total_pim": "5142986436.00",
+          "total_devengado": "4518438096.11",
+          "by_entity": {
+            "E.11.011": null,
+            "E.10.010": {
+              "entity_id": "E.10.010",
+              "pim": "5142986436.00",
+              "devengado": "4518438096.11",
+              "avance_pct": 87.9,
+              "saldo_por_devengar": "624548339.89"
+            },
+            "E.36.036": null
+          }
+        },
+        {
+          "code": "0148",
+          "alias": null,
+          "label": "0148: REDUCCION DEL TIEMPO, INSEGURIDAD Y COSTO AMBIENTAL EN EL TRANSPORTE URBANO",
+          "shared_count": 1,
+          "total_pim": "2436682594.00",
+          "total_devengado": "1990888366.59",
+          "by_entity": {
+            "E.11.011": null,
+            "E.10.010": null,
+            "E.36.036": {
+              "entity_id": "E.36.036",
+              "pim": "2436682594.00",
+              "devengado": "1990888366.59",
+              "avance_pct": 81.7,
+              "saldo_por_devengar": "445794227.41"
+            }
+          }
+        },
+        {
+          "code": "0122",
+          "alias": null,
+          "label": "0122: ACCESO Y PERMANENCIA DE POBLACION CON ALTO RENDIMIENTO ACADEMICO A UNA EDUCACION SUPERIOR DE CALIDAD",
+          "shared_count": 1,
+          "total_pim": "1545448925.00",
+          "total_devengado": "1345626552.00",
+          "by_entity": {
+            "E.11.011": null,
+            "E.10.010": {
+              "entity_id": "E.10.010",
+              "pim": "1545448925.00",
+              "devengado": "1345626552.00",
+              "avance_pct": 87.1,
+              "saldo_por_devengar": "199822373.00"
+            },
+            "E.36.036": null
+          }
+        },
+        {
+          "code": "0047",
+          "alias": null,
+          "label": "0047: ACCESO Y USO ADECUADO DE LOS SERVICIOS PUBLICOS DE TELECOMUNICACIONES E INFORMACION ASOCIADOS",
+          "shared_count": 1,
+          "total_pim": "737407714.00",
+          "total_devengado": "445199903.40",
+          "by_entity": {
+            "E.11.011": null,
+            "E.10.010": null,
+            "E.36.036": {
+              "entity_id": "E.36.036",
+              "pim": "737407714.00",
+              "devengado": "445199903.40",
+              "avance_pct": 60.4,
+              "saldo_por_devengar": "292207810.60"
+            }
+          }
+        }
+      ]
+    },
+    "page": {
+      "total": 3,
+      "returned": 3,
+      "truncated": false,
+      "rest": null
+    },
+    "warnings": [],
+    "provenance": {
+      "source": "MEF Consulta Amigable (SIAF)",
+      "source_feed": "diario",
+      "label": "calculo_derivado",
+      "unofficial": true,
+      "aviso": "Proyecto independiente y no oficial de Crafter Research. Cifras consultadas en vivo desde MEF Consulta Amigable (SIAF); no sustituyen reportes oficiales del MEF.",
+      "as_of": "2026-12-02",
+      "fetched_at": "2026-12-03T22:49:16.185Z",
+      "url": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&1=E&2=11&3=011&30=&y=2026&ap=ActProy&cpage=1&psize=400",
+      "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=E&2=11&3=011&30=",
+      "page": "Navegar_7.aspx",
+      "body_sha256": "64098ffd2c452e94d4da48c1b53d0a79d0adac9434975118f5c7733b5c07fa09",
+      "cache": "miss",
+      "reglas_version": "2026.1",
+      "citation": "MEF Consulta Amigable (diario, SIAF), corte al 2026-12-02. Fuente (no oficial vía amigable): https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=E&2=11&3=011&30="
+    },
+    "nextSteps": [
+      {
+        "why": "Inspeccionar el avance detallado de M. DE SALUD",
+        "cli": "amigable avance E.11.011 --year 2026"
+      }
+    ]
+  },
+  "national_series": {
+    "ok": true,
+    "schemaVersion": "1",
+    "command": "budget.series",
+    "query": {
+      "entity": null,
+      "from": 2020,
+      "to": 2026,
+      "freq": "anual",
+      "source": "diario",
+      "scope": "todo",
+      "ap": "ActProy",
+      "filters": {}
+    },
+    "entity": null,
+    "summary": null,
+    "rows": [],
+    "data": {
+      "freq": "anual",
+      "from": 2020,
+      "to": 2026,
+      "series": [
+        {
+          "period": "2020",
+          "year": 2020,
+          "mes": null,
+          "label": "2020",
+          "as_of": "2026-12-02",
+          "pia": "177367859707.00",
+          "pim": "217254208912.00",
+          "certificacion": "199474118005.33",
+          "comp_anual": "191606503720.07",
+          "comp_mensual": "185655405419.71",
+          "devengado": "182460517165.70",
+          "girado": "179937543294.78",
+          "avance_pct": 84,
+          "saldo_por_devengar": "34793691746.30",
+          "acumulado_devengado": "182460517165.70",
+          "avance_acumulado_pct": 84,
+          "yoy_pim_pct": null,
+          "yoy_devengado_pct": null,
+          "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2020&ap=ActProy"
+        },
+        {
+          "period": "2021",
+          "year": 2021,
+          "mes": null,
+          "label": "2021",
+          "as_of": "2026-12-02",
+          "pia": "183029770158.00",
+          "pim": "227932217391.00",
+          "certificacion": "212450014781.04",
+          "comp_anual": "205013665380.56",
+          "comp_mensual": "200775487721.98",
+          "devengado": "198820867116.61",
+          "girado": "197794144510.54",
+          "avance_pct": 87.2,
+          "saldo_por_devengar": "29111350274.39",
+          "acumulado_devengado": "198820867116.61",
+          "avance_acumulado_pct": 87.2,
+          "yoy_pim_pct": 4.9,
+          "yoy_devengado_pct": 9,
+          "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2021&ap=ActProy"
+        },
+        {
+          "period": "2022",
+          "year": 2022,
+          "mes": null,
+          "label": "2022",
+          "as_of": "2026-12-02",
+          "pia": "197002269014.00",
+          "pim": "238070181438.00",
+          "certificacion": "225523178395.07",
+          "comp_anual": "215880903409.90",
+          "comp_mensual": "212490213911.41",
+          "devengado": "209327333528.25",
+          "girado": "208674051207.79",
+          "avance_pct": 87.9,
+          "saldo_por_devengar": "28742847909.75",
+          "acumulado_devengado": "209327333528.25",
+          "avance_acumulado_pct": 87.9,
+          "yoy_pim_pct": 4.4,
+          "yoy_devengado_pct": 5.3,
+          "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2022&ap=ActProy"
+        },
+        {
+          "period": "2023",
+          "year": 2023,
+          "mes": null,
+          "label": "2023",
+          "as_of": "2026-12-02",
+          "pia": "214790274052.00",
+          "pim": "249947413952.00",
+          "certificacion": "235744048415.95",
+          "comp_anual": "228519134097.59",
+          "comp_mensual": "225800663053.88",
+          "devengado": "222941271193.24",
+          "girado": "222512323297.15",
+          "avance_pct": 89.2,
+          "saldo_por_devengar": "27006142758.76",
+          "acumulado_devengado": "222941271193.24",
+          "avance_acumulado_pct": 89.2,
+          "yoy_pim_pct": 5,
+          "yoy_devengado_pct": 6.5,
+          "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2023&ap=ActProy"
+        },
+        {
+          "period": "2024",
+          "year": 2024,
+          "mes": null,
+          "label": "2024",
+          "as_of": "2026-12-02",
+          "pia": "240806216645.00",
+          "pim": "262058019205.00",
+          "certificacion": "251195133735.06",
+          "comp_anual": "244031793912.28",
+          "comp_mensual": "241589010253.26",
+          "devengado": "238880403510.54",
+          "girado": "238437114186.17",
+          "avance_pct": 91.2,
+          "saldo_por_devengar": "23177615694.46",
+          "acumulado_devengado": "238880403510.54",
+          "avance_acumulado_pct": 91.2,
+          "yoy_pim_pct": 4.8,
+          "yoy_devengado_pct": 7.1,
+          "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2024&ap=ActProy"
+        },
+        {
+          "period": "2025",
+          "year": 2025,
+          "mes": null,
+          "label": "2025",
+          "as_of": "2026-12-02",
+          "pia": "251801045185.00",
+          "pim": "272450859407.00",
+          "certificacion": "263078354067.44",
+          "comp_anual": "258771064633.88",
+          "comp_mensual": "256950548894.92",
+          "devengado": "253673132849.46",
+          "girado": "253266778579.89",
+          "avance_pct": 93.1,
+          "saldo_por_devengar": "18777726557.54",
+          "acumulado_devengado": "253673132849.46",
+          "avance_acumulado_pct": 93.1,
+          "yoy_pim_pct": 4,
+          "yoy_devengado_pct": 6.2,
+          "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2025&ap=ActProy"
+        },
+        {
+          "period": "2026",
+          "year": 2026,
+          "mes": null,
+          "label": "2026",
+          "as_of": "2026-12-02",
+          "pia": "257561619143.00",
+          "pim": "302989247192.00",
+          "certificacion": "285146328331.40",
+          "comp_anual": "270218570893.27",
+          "comp_mensual": "255243303395.67",
+          "devengado": "244416612911.05",
+          "girado": "240233159255.83",
+          "avance_pct": 80.7,
+          "saldo_por_devengar": "58572634280.95",
+          "acumulado_devengado": "244416612911.05",
+          "avance_acumulado_pct": 80.7,
+          "yoy_pim_pct": 11.2,
+          "yoy_devengado_pct": -3.6,
+          "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy"
+        }
+      ]
+    },
+    "page": {
+      "total": 7,
+      "returned": 7,
+      "truncated": false,
+      "rest": null
+    },
+    "warnings": [
+      {
+        "code": "YTD_VS_FULL_YEAR",
+        "message": "El año 2026 está en curso (corte 2026-12-02), mientras los años anteriores son cerrados (12 meses). Para ritmo comparable usa --freq mensual."
+      }
+    ],
+    "provenance": {
+      "source": "MEF Consulta Amigable (SIAF)",
+      "source_feed": "diario",
+      "label": "calculo_derivado",
+      "unofficial": true,
+      "aviso": "Proyecto independiente y no oficial de Crafter Research. Cifras consultadas en vivo desde MEF Consulta Amigable (SIAF); no sustituyen reportes oficiales del MEF.",
+      "as_of": "2026-12-02",
+      "fetched_at": "2026-12-03T22:49:28.231Z",
+      "url": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&y=2026&ap=ActProy&cpage=1&psize=10",
+      "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy",
+      "page": "Navegar_7.aspx",
+      "body_sha256": "fc55bd04691d4758a0a95a2253cc385552de75d554451742f9e52121ae9d4d57",
+      "cache": "miss",
+      "reglas_version": "2026.1",
+      "citation": "MEF Consulta Amigable (diario, SIAF), corte al 2026-12-02. Fuente (no oficial vía amigable): https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy"
+    },
+    "nextSteps": [
+      {
+        "why": "Exportar esta serie a CSV (UTF-8 BOM para Excel / R / Python)",
+        "cli": "amigable budget series --from 2020 --to 2026 --freq anual --format csv --out /tmp/serie-2020-2026.csv"
+      }
+    ]
+  },
+  "minsa_series": {
+    "ok": true,
+    "schemaVersion": "1",
+    "command": "budget.series",
+    "query": {
+      "entity": "E.11.011",
+      "from": 2020,
+      "to": 2026,
+      "freq": "anual",
+      "source": "diario",
+      "scope": "todo",
+      "ap": "ActProy",
+      "filters": {}
+    },
+    "entity": {
+      "id": "E.11.011",
+      "kind": "pliego",
+      "label_mef": "011: M. DE SALUD",
+      "nombre": "M. DE SALUD",
+      "params": {
+        "1": "E",
+        "2": "11",
+        "3": "011"
+      },
+      "resolved_from": "E.11.011",
+      "match": "exact_id"
+    },
+    "summary": null,
+    "rows": [],
+    "data": {
+      "freq": "anual",
+      "from": 2020,
+      "to": 2026,
+      "series": [
+        {
+          "period": "2020",
+          "year": 2020,
+          "mes": null,
+          "label": "2020",
+          "as_of": "2026-12-02",
+          "pia": "7156059381.00",
+          "pim": "10083530277.00",
+          "certificacion": "8998582576.57",
+          "comp_anual": "8867937713.51",
+          "comp_mensual": "8861746305.07",
+          "devengado": "8854667200.47",
+          "girado": "8351060255.58",
+          "avance_pct": 87.8,
+          "saldo_por_devengar": "1228863076.53",
+          "acumulado_devengado": "8854667200.47",
+          "avance_acumulado_pct": 87.8,
+          "yoy_pim_pct": null,
+          "yoy_devengado_pct": null,
+          "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2020&ap=ActProy&1=E&2=11&3=011&24="
+        },
+        {
+          "period": "2021",
+          "year": 2021,
+          "mes": null,
+          "label": "2021",
+          "as_of": "2026-12-02",
+          "pia": "8107547805.00",
+          "pim": "10611506719.00",
+          "certificacion": "9520180253.24",
+          "comp_anual": "9278333689.13",
+          "comp_mensual": "9277264314.38",
+          "devengado": "9258824693.42",
+          "girado": "9246738203.15",
+          "avance_pct": 87.3,
+          "saldo_por_devengar": "1352682025.58",
+          "acumulado_devengado": "9258824693.42",
+          "avance_acumulado_pct": 87.3,
+          "yoy_pim_pct": 5.2,
+          "yoy_devengado_pct": 4.6,
+          "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2021&ap=ActProy&1=E&2=11&3=011&24="
+        },
+        {
+          "period": "2022",
+          "year": 2022,
+          "mes": null,
+          "label": "2022",
+          "as_of": "2026-12-02",
+          "pia": "8640608719.00",
+          "pim": "9904825951.00",
+          "certificacion": "9319542552.98",
+          "comp_anual": "9015853333.84",
+          "comp_mensual": "9008793118.48",
+          "devengado": "8988993913.13",
+          "girado": "8986400006.07",
+          "avance_pct": 90.8,
+          "saldo_por_devengar": "915832037.87",
+          "acumulado_devengado": "8988993913.13",
+          "avance_acumulado_pct": 90.8,
+          "yoy_pim_pct": -6.7,
+          "yoy_devengado_pct": -2.9,
+          "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2022&ap=ActProy&1=E&2=11&3=011&24="
+        },
+        {
+          "period": "2023",
+          "year": 2023,
+          "mes": null,
+          "label": "2023",
+          "as_of": "2026-12-02",
+          "pia": "9707579091.00",
+          "pim": "8943604580.00",
+          "certificacion": "8601902543.08",
+          "comp_anual": "8564619105.85",
+          "comp_mensual": "8561738933.51",
+          "devengado": "8555598809.55",
+          "girado": "8552691247.77",
+          "avance_pct": 95.7,
+          "saldo_por_devengar": "388005770.45",
+          "acumulado_devengado": "8555598809.55",
+          "avance_acumulado_pct": 95.7,
+          "yoy_pim_pct": -9.7,
+          "yoy_devengado_pct": -4.8,
+          "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2023&ap=ActProy&1=E&2=11&3=011&24="
+        },
+        {
+          "period": "2024",
+          "year": 2024,
+          "mes": null,
+          "label": "2024",
+          "as_of": "2026-12-02",
+          "pia": "9710554723.00",
+          "pim": "10126748600.00",
+          "certificacion": "10061492806.33",
+          "comp_anual": "10055004241.93",
+          "comp_mensual": "10052288130.32",
+          "devengado": "10049209758.74",
+          "girado": "10047266576.75",
+          "avance_pct": 99.2,
+          "saldo_por_devengar": "77538841.26",
+          "acumulado_devengado": "10049209758.74",
+          "avance_acumulado_pct": 99.2,
+          "yoy_pim_pct": 13.2,
+          "yoy_devengado_pct": 17.5,
+          "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2024&ap=ActProy&1=E&2=11&3=011&24="
+        },
+        {
+          "period": "2025",
+          "year": 2025,
+          "mes": null,
+          "label": "2025",
+          "as_of": "2026-12-02",
+          "pia": "11049259363.00",
+          "pim": "11392046740.00",
+          "certificacion": "11131585243.43",
+          "comp_anual": "11105005988.79",
+          "comp_mensual": "11101905576.02",
+          "devengado": "11092984998.00",
+          "girado": "11090576779.73",
+          "avance_pct": 97.4,
+          "saldo_por_devengar": "299061742.00",
+          "acumulado_devengado": "11092984998.00",
+          "avance_acumulado_pct": 97.4,
+          "yoy_pim_pct": 12.5,
+          "yoy_devengado_pct": 10.4,
+          "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2025&ap=ActProy&1=E&2=11&3=011&24="
+        },
+        {
+          "period": "2026",
+          "year": 2026,
+          "mes": null,
+          "label": "2026",
+          "as_of": "2026-12-02",
+          "pia": "11396612777.00",
+          "pim": "11864432368.00",
+          "certificacion": "11439753616.89",
+          "comp_anual": "11214975129.56",
+          "comp_mensual": "10770259072.13",
+          "devengado": "10266340407.88",
+          "girado": "10105179373.52",
+          "avance_pct": 86.5,
+          "saldo_por_devengar": "1598091960.12",
+          "acumulado_devengado": "10266340407.88",
+          "avance_acumulado_pct": 86.5,
+          "yoy_pim_pct": 4.1,
+          "yoy_devengado_pct": -7.5,
+          "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=E&2=11&3=011&24="
+        }
+      ]
+    },
+    "page": {
+      "total": 7,
+      "returned": 7,
+      "truncated": false,
+      "rest": null
+    },
+    "warnings": [
+      {
+        "code": "YTD_VS_FULL_YEAR",
+        "message": "El año 2026 está en curso (corte 2026-12-02), mientras los años anteriores son cerrados (12 meses). Para ritmo comparable usa --freq mensual."
+      }
+    ],
+    "provenance": {
+      "source": "MEF Consulta Amigable (SIAF)",
+      "source_feed": "diario",
+      "label": "calculo_derivado",
+      "unofficial": true,
+      "aviso": "Proyecto independiente y no oficial de Crafter Research. Cifras consultadas en vivo desde MEF Consulta Amigable (SIAF); no sustituyen reportes oficiales del MEF.",
+      "as_of": "2026-12-02",
+      "fetched_at": "2026-12-03T22:49:37.113Z",
+      "url": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&1=E&2=11&3=011&24=&y=2026&ap=ActProy&cpage=1&psize=100",
+      "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=E&2=11&3=011&24=",
+      "page": "Navegar_7.aspx",
+      "body_sha256": "948b5bc1e0aebcb3aa7ead0a500aed926d5a7f2dcd83e510c4ff363c920c0033",
+      "cache": "miss",
+      "reglas_version": "2026.1",
+      "citation": "MEF Consulta Amigable (diario, SIAF), corte al 2026-12-02. Fuente (no oficial vía amigable): https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=ActProy&1=E&2=11&3=011&24="
+    },
+    "nextSteps": [
+      {
+        "why": "Exportar esta serie a CSV (UTF-8 BOM para Excel / R / Python)",
+        "cli": "amigable budget series --entity E.11.011 --from 2020 --to 2026 --freq anual --format csv --out /tmp/serie-2020-2026.csv"
+      }
+    ]
+  }
+}

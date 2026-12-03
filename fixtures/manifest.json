@@ -1,0 +1,82 @@
+{
+  "captured_at": "2026-12-03T21:01:21.417Z",
+  "fixtures": [
+    {
+      "file": "total-2026.html",
+      "source": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&y=2026&ap=ActProy&cpage=1&psize=10",
+      "fetched_at": "2026-12-03T21:01:13.313Z",
+      "sha256": "1b73f4dc9bdb19c2126f72bc5d43a99835dd405c6f95980eead3b51666700126",
+      "synthetic": false
+    },
+    {
+      "file": "nivel-2026.html",
+      "source": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&1=&y=2026&ap=ActProy&cpage=1&psize=10",
+      "fetched_at": "2026-12-03T21:01:14.898Z",
+      "sha256": "80e9e6973adc227a66d76090cc6705bed1fe2cc467aa1963143d0adf79c68583",
+      "synthetic": false
+    },
+    {
+      "file": "minsa-generica.html",
+      "source": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&1=E&2=11&3=011&24=&y=2026&ap=ActProy&cpage=1&psize=20",
+      "fetched_at": "2026-12-03T21:01:16.350Z",
+      "sha256": "70a458a5db5345fe1a6394132ea5f2cb82db3d9c37141e18e60c7d384156f36b",
+      "synthetic": false
+    },
+    {
+      "file": "minsa-mes.html",
+      "source": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&1=E&2=11&3=011&23=&y=2026&ap=ActProy&cpage=1&psize=20",
+      "fetched_at": "2026-12-03T21:01:17.713Z",
+      "sha256": "18ebd6b9d2f9045d20551c58f347fd4d7ff97f903638f7458a31923a7b30e572",
+      "synthetic": false
+    },
+    {
+      "file": "cusco-proyectos.html",
+      "source": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&1=M&37=M&5=08&6=01&7=300685&31=&y=2026&ap=Proyecto&cpage=1&psize=10&of=col2&od=1",
+      "fetched_at": "2026-12-03T21:01:19.863Z",
+      "sha256": "39114ed92cb0a680569a2bcf55a4118e3aca00b93fd89197f8babed373e600be",
+      "synthetic": false
+    },
+    {
+      "file": "y2011-navegar7.html",
+      "source": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&1=&y=2011&ap=ActProy&cpage=1&psize=10",
+      "fetched_at": "2026-12-03T21:01:20.702Z",
+      "sha256": "7cdd838bff0bf24fde1ee96498874345f4280403699badec6d65dd2a423d80fb",
+      "synthetic": false
+    },
+    {
+      "file": "of-col9.html",
+      "source": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&1=&y=2026&ap=ActProy&cpage=1&psize=10&of=col9&od=1",
+      "fetched_at": "2026-12-03T21:01:20.737Z",
+      "sha256": "d03a50b049ad8a473eeda6dc999de63a6d4300a14b493de89cc3d2cf74ba8898",
+      "synthetic": false
+    },
+    {
+      "file": "soft-404.html",
+      "source": "https://apps5.mineco.gob.pe/openapi.json",
+      "fetched_at": "2026-12-03T21:01:21.417Z",
+      "sha256": "b1fb2d139cef71230ee119fa3925ee894f5621b079246bd6501d73099a987bb6",
+      "synthetic": false
+    },
+    {
+      "file": "imperva-403.html",
+      "source": "synthetic-imperva-interstitial",
+      "fetched_at": "2026-12-03T21:01:21.417Z",
+      "sha256": "e2c65cc0c06f7171c88ef0a832bc86bc1da6a5b231d397509ca5c8f1a64a3693",
+      "synthetic": true
+    },
+    {
+      "file": "grp1-7campos.html",
+      "source": "mutated-from:nivel-2026.html",
+      "fetched_at": "2026-12-03T21:01:21.417Z",
+      "sha256": "1ed7b9b8eaf5275561e2525f63ffabd9160a4c549707dd95fc46ea80c164baea",
+      "synthetic": true
+    },
+    {
+      "file": "td-alterado.html",
+      "source": "mutated-from:nivel-2026.html",
+      "fetched_at": "2026-12-03T21:01:21.417Z",
+      "sha256": "cc58fb8b7fe9e3974caa1ecccb77501215384f24177b143a9ef42c222ad0b354",
+      "synthetic": true
+    }
+  ]
+}

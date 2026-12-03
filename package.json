@@ -1,0 +1,70 @@
+{
+  "name": "amigable",
+  "version": "0.1.0",
+  "description": "Consulta Amigable, por fin amigable: CLI y servidor MCP no oficial sobre el presupuesto publico del Peru (MEF / SIAF, 2016-2026) con centavos exactos y evidencia auditable.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Crafter Research (https://research.crafter.ing)",
+  "homepage": "https://amigable.crafter.ing",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/crafter-research/amigable.git"
+  },
+  "bugs": {
+    "url": "https://github.com/crafter-research/amigable/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "peru",
+    "mef",
+    "siaf",
+    "consulta-amigable",
+    "presupuesto-publico",
+    "transparencia-economica",
+    "mcp",
+    "cli",
+    "crafter-research",
+    "civic-tech"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "amigable": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "data",
+    "methodology",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "bun build packages/cli/src/cli.ts --target=node --format=esm --packages=external --outfile=dist/cli.js && chmod +x dist/cli.js",
+    "prepublishOnly": "bun run typecheck && bun run lint && bun test && bun run build",
+    "dev": "bun run packages/cli/src/cli.ts",
+    "mcp": "bun run packages/mcp/src/stdio.ts",
+    "test": "bun test packages/core/tests packages/mcp/tests packages/cli/tests",
+    "typecheck": "bunx tsc --noEmit",
+    "lint": "bunx biome check packages scripts",
+    "lint:fix": "bunx biome check --write packages scripts",
+    "catalog:build": "bun run scripts/build-catalog.ts",
+    "fixtures:capture": "bun run scripts/capture-fixtures.ts",
+    "smoke:live": "bun run scripts/smoke-live.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "commander": "^13.1.0",
+    "node-html-parser": "^7.0.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/bun": "^1.2.15",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}

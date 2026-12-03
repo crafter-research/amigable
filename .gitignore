@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.next/
+.vercel/
+.cache/
+*.har
+.DS_Store
+.env
+.env.*
+!.env.example

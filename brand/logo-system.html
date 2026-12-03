@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>amigable · logo system (Crafter Research)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F3F0EB;
+      --paper-card: #FCFBF8;
+      --paper-well: #EBE6DF;
+      --ink: #1A1816;
+      --acc: #1B6B4A;
+      --brass: #B87B18;
+      --mute: #6B645C;
+      --rule: #E3DDD4;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font: 400 14px/1.55 "Geist", system-ui, sans-serif;
+      padding: 48px 24px 72px;
+    }
+    main { max-width: 1120px; margin: auto; }
+    header { margin-bottom: 40px; }
+    .eyebrow { font-family: "Geist Mono", monospace; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--acc); font-weight: 500; }
+    .lead { font-family: "Geist", sans-serif; font-size: 36px; font-weight: 600; letter-spacing: -0.035em; line-height: 1.12; margin-top: 8px; }
+    .sub { color: var(--mute); margin-top: 8px; max-width: 660px; font-size: 15px; }
+    h1 {
+      font-family: "Geist Mono", monospace;
+      font-size: 11px;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--mute);
+      margin: 52px 0 16px;
+      border-top: 1px solid var(--rule);
+      padding-top: 12px;
+      font-weight: 500;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch; }
+    .card {
+      background: var(--paper-card);
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      padding: 28px;
+      display: grid;
+      place-items: center;
+      min-height: 190px;
+      flex: 1 1 240px;
+      position: relative;
+    }
+    .card small { display: block; margin-top: 16px; color: var(--mute); font-family: "Geist Mono", monospace; font-size: 11px; text-align: center; }
+    .dark { background: var(--ink); border-color: #2B2825; }
+    .dark small { color: #9A938A; }
+    .word {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.24em;
+      font-family: "Geist", system-ui, sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.045em;
+      line-height: 1;
+    }
+    .word svg { height: 0.82em; width: 0.82em; flex-shrink: 0; }
+    .blur { filter: blur(3px); }
+    .scale-strip { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-end; justify-content: center; }
+    .scale-item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .scale-item span { font-family: "Geist Mono", monospace; font-size: 11px; color: var(--mute); }
+    .anim .bar-1 { transform-origin: 18px 22px; animation: fill1 2.4s cubic-bezier(.7,0,.2,1) infinite; }
+    .anim .bar-2 { transform-origin: 18px 32px; animation: fill2 2.4s cubic-bezier(.7,0,.2,1) infinite; }
+    .anim .bar-3 { transform-origin: 18px 42px; animation: fill3 2.4s cubic-bezier(.7,0,.2,1) infinite; }
+    .anim .dot   { animation: dotPop 2.4s cubic-bezier(.7,0,.2,1) infinite; }
+    @keyframes fill1 { 0%,8%{transform:scaleX(0.15)} 30%,100%{transform:scaleX(1)} }
+    @keyframes fill2 { 0%,18%{transform:scaleX(0.15)} 45%,100%{transform:scaleX(1)} }
+    @keyframes fill3 { 0%,28%{transform:scaleX(0.15)} 60%,100%{transform:scaleX(1)} }
+    @keyframes dotPop { 0%,50%{opacity:0;transform:scale(0.4)} 68%,100%{opacity:1;transform:scale(1)} }
+    @media (prefers-reduced-motion: reduce) {
+      .anim * { animation: none !important; }
+    }
+    pre.term {
+      color: var(--paper);
+      font: 500 13px/1.45 "Geist Mono", ui-monospace, monospace;
+      width: 100%;
+      overflow-x: auto;
+    }
+    .swatches { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    .swatch { display: flex; align-items: center; gap: 10px; border: 1px solid var(--rule); border-radius: 10px; padding: 8px 12px; background: var(--paper-card); font-family: "Geist Mono", monospace; font-size: 12px; }
+    .chip { width: 18px; height: 18px; border-radius: 4px; border: 1px solid #0002; }
+  </style>
+</head>
+<body>
+<main>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="amigable-mark" viewBox="0 0 64 64">
+        <rect x="6" y="6" width="52" height="52" rx="12" fill="none" stroke="currentColor" stroke-width="5.5" />
+        <rect class="bar-1" x="17" y="19" width="30" height="6" rx="2" fill="currentColor" />
+        <rect class="bar-2" x="17" y="29" width="23" height="6" rx="2" fill="currentColor" opacity="0.62" />
+        <rect class="bar-3" x="17" y="39" width="16" height="6" rx="2" fill="var(--acc)" />
+        <circle class="dot" cx="44" cy="42" r="3.5" fill="var(--brass)" />
+      </symbol>
+      <symbol id="amigable-fav" viewBox="0 0 16 16">
+        <rect x="0.5" y="0.5" width="15" height="15" rx="3.5" fill="var(--acc)" />
+        <rect x="3.5" y="3.5" width="9" height="2" rx="0.6" fill="#F3F0EB" />
+        <rect x="3.5" y="7" width="6.8" height="2" rx="0.6" fill="#F3F0EB" opacity="0.78" />
+        <rect x="3.5" y="10.5" width="4.6" height="2" rx="0.6" fill="#F3F0EB" />
+        <circle cx="11.2" cy="11.5" r="1.25" fill="#E8B95B" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <header>
+    <div class="eyebrow">Crafter Research · Logo System</div>
+    <div class="lead">amigable: Consulta Amigable, por fin amigable</div>
+    <p class="sub">
+      Concepto derivado de la tesis del producto: la cascada de ejecución presupuestal SIAF (PIM, Certificación y Devengado) enmarcada como libro fiscal verificable con marca de integridad. Tipografía oficial: Geist 600 (-0.045em).
+    </p>
+    <div class="swatches">
+      <div class="swatch"><span class="chip" style="background:#F3F0EB"></span>Paper #F3F0EB</div>
+      <div class="swatch"><span class="chip" style="background:#1A1816"></span>Ink #1A1816</div>
+      <div class="swatch"><span class="chip" style="background:#1B6B4A"></span>Fiscal Emerald #1B6B4A</div>
+      <div class="swatch"><span class="chip" style="background:#B87B18"></span>Sol Brass #B87B18</div>
+    </div>
+  </header>
+
+  <h1>01 · Tiers (lockup, símbolo y app icon)</h1>
+  <div class="row">
+    <div class="card">
+      <span class="word" style="font-size:60px">
+        <svg viewBox="0 0 64 64"><use href="#amigable-mark" /></svg>amigable
+      </span>
+      <small>lockup / wordmark (Geist 600, -0.045em)</small>
+    </div>
+    <div class="card">
+      <svg width="112" height="112"><use href="#amigable-mark" /></svg>
+      <small>símbolo solo (64x64 grid)</small>
+    </div>
+    <div class="card" style="background:#1B6B4A;border-color:#1B6B4A">
+      <svg width="112" height="112" style="color:#F3F0EB;--acc:#F3F0EB;--brass:#F4C86A"><use href="#amigable-mark" /></svg>
+      <small style="color:#D8EFE4">avatar / app icon sobre emerald</small>
+    </div>
+  </div>
+
+  <h1>02 · Escala real (16 · 24 · 32 · 64 · 180 px) y favicon dedicado</h1>
+  <div class="row">
+    <div class="card" style="flex:3">
+      <div class="scale-strip">
+        <div class="scale-item"><svg width="16" height="16"><use href="#amigable-mark" /></svg><span>16px (encogido)</span></div>
+        <div class="scale-item"><svg width="16" height="16"><use href="#amigable-fav" /></svg><span>16px (dedicado ✓)</span></div>
+        <div class="scale-item"><svg width="24" height="24"><use href="#amigable-mark" /></svg><span>24px</span></div>
+        <div class="scale-item"><svg width="32" height="32"><use href="#amigable-mark" /></svg><span>32px</span></div>
+        <div class="scale-item"><svg width="64" height="64"><use href="#amigable-mark" /></svg><span>64px</span></div>
+        <div class="scale-item"><svg width="180" height="180"><use href="#amigable-mark" /></svg><span>180px</span></div>
+      </div>
+      <small>A 16 px el marco fino pierde aire interior; el favicon oficial usa la versión sólida dedicada (#amigable-fav).</small>
+    </div>
+  </div>
+
+  <h1>03 · Una tinta, reversed, squint test (blur 3px) y wordmark oscuro</h1>
+  <div class="row">
+    <div class="card" style="--acc:var(--ink);--brass:var(--ink)">
+      <svg width="96" height="96"><use href="#amigable-mark" /></svg>
+      <small>1 tinta negra (sello / impresión)</small>
+    </div>
+    <div class="card dark" style="--acc:#3DBB85;--brass:#E6B65E">
+      <svg width="96" height="96" style="color:var(--paper)"><use href="#amigable-mark" /></svg>
+      <small>reversed dark</small>
+    </div>
+    <div class="card">
+      <svg class="blur" width="96" height="96"><use href="#amigable-mark" /></svg>
+      <small>blur 3px: la escalera de 3 barras y el marco siguen legibles</small>
+    </div>
+    <div class="card dark" style="--acc:#3DBB85;--brass:#E6B65E">
+      <span class="word" style="font-size:44px;color:var(--paper)">
+        <svg viewBox="0 0 64 64"><use href="#amigable-mark" /></svg>amigable
+      </span>
+      <small>wordmark dark (Geist 600)</small>
+    </div>
+  </div>
+
+  <h1>04 · Motion sting: avance fiscal en 3 fases (2.4s loop, reduced-motion = estático)</h1>
+  <div class="row">
+    <div class="card anim">
+      <svg width="144" height="144"><use href="#amigable-mark" /></svg>
+      <small>símbolo animado (PIM -> Cert -> Dev + check)</small>
+    </div>
+    <div class="card anim dark" style="--acc:#3DBB85;--brass:#E6B65E">
+      <span class="word" style="font-size:52px;color:var(--paper)">
+        <svg viewBox="0 0 64 64"><use href="#amigable-mark" /></svg>amigable
+      </span>
+      <small>sting para reels / OG / docs</small>
+    </div>
+  </div>
+
+  <h1>05 · CLI banner (stderr, TTY-only)</h1>
+  <div class="card dark" style="place-items:start;min-height:130px">
+<pre class="term">  <span style="color:#2E9E6E">▄▀█ █▀▄▀█ █ █▀▀ </span><span style="color:#779552">▄▀█ █▄▄ █   </span><span style="color:#C88A2E">█▀▀</span>
+  <span style="color:#2E9E6E">█▀█ █ ▀ █ █ █▄█ </span><span style="color:#779552">█▀█ █▄█ █▄▄ </span><span style="color:#C88A2E">██▄</span>
+  <span style="color:#9A938A">v0.1.0 · Consulta Amigable, por fin amigable · amigable.crafter.ing</span></pre>
+  </div>
+</main>
+</body>
+</html>
