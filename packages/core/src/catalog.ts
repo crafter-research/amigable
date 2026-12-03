@@ -31,8 +31,7 @@ function isAmigableRoot(dir: string): boolean {
 }
 
 function findPackageRoot(): string {
-  // Search closest ancestor first (dist/cli.js -> ".."; packages/core/src/catalog.ts -> "../../..")
-  // Never fall back to process.cwd() so unrelated folders cannot hijack package assets.
+  // 1. Search closest ancestor of module URL first (dist/cli.js -> ".."; packages/core/src -> "../../..")
   const here = dirname(fileURLToPath(import.meta.url));
   let cur = here;
   for (let depth = 0; depth < 6; depth++) {
@@ -40,6 +39,15 @@ function findPackageRoot(): string {
     const parent = resolve(cur, "..");
     if (parent === cur) break;
     cur = parent;
+  }
+  // 2. Fallback for bundled runtimes (e.g. Next.js/Vercel where webpack embeds build-time /vercel/path0):
+  // still strictly requires package.json(name="amigable") + data/ + methodology/ so unrelated dirs never match.
+  let cwdCur = process.cwd();
+  for (let depth = 0; depth < 5; depth++) {
+    if (isAmigableRoot(cwdCur)) return cwdCur;
+    const parent = resolve(cwdCur, "..");
+    if (parent === cwdCur) break;
+    cwdCur = parent;
   }
   return resolve(here, "..");
 }

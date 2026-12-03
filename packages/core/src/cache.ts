@@ -25,6 +25,7 @@ export interface CutoffProbeEntry {
 
 export function getDefaultCacheDir(): string {
   if (process.env.AMIGABLE_CACHE_DIR) return process.env.AMIGABLE_CACHE_DIR;
+  if (process.env.VERCEL === "1") return "/tmp/amigable-cache";
   if (platform() === "win32" && process.env.LOCALAPPDATA) {
     return join(process.env.LOCALAPPDATA, "amigable");
   }
