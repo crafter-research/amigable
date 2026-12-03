@@ -14,6 +14,13 @@ const nextConfig: NextConfig = {
       "./src/assets/fonts/**",
     ],
   },
+  webpack(config) {
+    config.resolve.modules = [
+      resolve(process.cwd(), "node_modules"),
+      ...(config.resolve.modules ?? ["node_modules"]),
+    ];
+    return config;
+  },
 };
 
 export default nextConfig;
