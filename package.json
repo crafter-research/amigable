@@ -1,6 +1,6 @@
 {
   "name": "amigable",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Consulta Amigable, por fin amigable: CLI y servidor MCP no oficial sobre el presupuesto publico del Peru (MEF / SIAF, 2016-2026) con centavos exactos y evidencia auditable.",
   "type": "module",
   "license": "Apache-2.0",

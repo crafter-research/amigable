@@ -12,7 +12,7 @@ import { parseNavegarHtml } from "./parse.ts";
 import { BASE_ORIGIN, pathsForSource } from "./query.ts";
 import type { ParsedPage, SourceFeed } from "./types.ts";
 
-export const AMIGABLE_VERSION = "0.1.6";
+export const AMIGABLE_VERSION = "0.1.7";
 export const USER_AGENT = `amigable/${AMIGABLE_VERSION} (+https://github.com/crafter-research/amigable)`;
 const MAX_BODY_BYTES = 25 * 1024 * 1024;
 

@@ -378,12 +378,23 @@ export function buildNavegarQuery(opts: BuildNavegarOptions): BuiltQuery {
   let breakdownCode: string | null = null;
   let effectiveBy: DimensionKey | null | undefined = opts.by;
   if (effectiveBy) {
-    // Deterministic auto-ancestry for grouped queries:
-    // - Local gov (`1=M`) by departamento/provincia/municipalidad -> auto-inject sole municipal subtype `37=M`
+    // Deterministic auto-ancestry for grouped queries (even when `entity` is omitted):
+    // - `by: "municipalidad"` without `1=` -> only Local Govs have municipalidades (`1=M&37=M`)
+    // - `by: "mancomunidad"` without `1=` -> only Local Govs have mancomunidades (`1=M&37=N`)
+    // - `by: "sector"` without `1=` -> Gobierno Nacional (`1=E`)
+    // - Local gov (`1=M`) by departamento/provincia/municipalidad -> auto-inject `37=M`
     // - Local gov (`1=M`) by mancomunidad -> auto-inject `37=N`
     // - Regional gov (`1=R`) by pliego -> auto-inject sole regional sector `2=99`
     // - Non-local entity (or Total Nacional) asked `by: "departamento"` / `"region"` -> route to geographic `ubicacion` (`21=`)
-    if (
+    if (!dimParams["1"] && effectiveBy === "municipalidad") {
+      dimParams["1"] = "M";
+      if (!dimParams["37"]) dimParams["37"] = "M";
+    } else if (!dimParams["1"] && effectiveBy === "mancomunidad") {
+      dimParams["1"] = "M";
+      if (!dimParams["37"]) dimParams["37"] = "N";
+    } else if (!dimParams["1"] && effectiveBy === "sector") {
+      dimParams["1"] = "E";
+    } else if (
       dimParams["1"] === "M" &&
       !dimParams["37"] &&
       (effectiveBy === "departamento" ||

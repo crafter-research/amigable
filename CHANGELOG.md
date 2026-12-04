@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de `amigable` (CLI, servidor MCP y web `https://amigable.crafter.ing`). Cada release publicado en `main` genera automáticamente un GitHub Release y actualiza `https://amigable.crafter.ing/changelog`.
 
+## [0.1.7] - 2026-12-04
+
+### Correcciones
+
+- **Auto-inferencia de nivel sin `entity` en consultas agrupadas:** llamar a `query_budget` con `by: "municipalidad"` (ej. `{ year: 2026, by: "municipalidad", filters: { categoria: "0068" } }`) sin pasar `entity: "M"` ahora inyecta automáticamente `1=M&37=M` en vez de exigir `MISSING_PARENT_FILTER` (`1=`). Igual para `by: "mancomunidad"` (`1=M&37=N`) y `by: "sector"` (`1=E`).
+
 ## [0.1.6] - 2026-12-04
 
 ### Novedades (paneles económicos, metas físicas y exportaciones CSV)

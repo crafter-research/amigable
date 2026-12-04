@@ -465,5 +465,14 @@ describe("v0.1.6 panel, cross 2D, cursor, rows/CSV export, meta fisica, sector v
       by: parseDimensionKey("region"),
     });
     expect(qNatReg.url).toContain("1=E&2=11&3=011&21=&");
+
+    // Even WITHOUT entity: by="municipalidad" + categoria="0068" auto-injects 1=M&37=M!
+    const qMuniNoEntity = buildNavegarQuery({
+      year: 2026,
+      by: "municipalidad",
+      filters: { categoria: "0068" },
+      catalog: cat,
+    });
+    expect(qMuniNoEntity.url).toContain("1=M&37=M&30=0068&7=&");
   });
 });
