@@ -53,8 +53,10 @@ function norm(s: string): string {
 
 export function EntitySearchBox({
   onSelectEntity,
+  onSelectCui,
 }: {
   onSelectEntity: (id: string, label?: string) => void;
+  onSelectCui?: (cui: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [searchText, setSearchText] = useState("");
@@ -91,6 +93,9 @@ export function EntitySearchBox({
   const searchResult = useMemo(() => {
     const q = norm(searchText);
     if (!q) return null;
+    if (/^2\d{6}$/.test(q) && onSelectCui) {
+      return { type: "cui" as const, cui: q };
+    }
     for (const [k, reason] of Object.entries(NEGATIVE_ENTITIES)) {
       if (q === k || q.includes(k)) {
         return { type: "not_in_source" as const, term: k, reason };
@@ -154,6 +159,12 @@ export function EntitySearchBox({
       );
     } else if (e.key === "Enter") {
       e.preventDefault();
+      if (searchResult?.type === "cui") {
+        setSearchText("");
+        setDropdownOpen(false);
+        onSelectCui?.(searchResult.cui);
+        return;
+      }
       const item = selectableOptions[activeIdx];
       if (item) choose(item.id, item.label);
     }
@@ -206,7 +217,7 @@ export function EntitySearchBox({
             setDropdownOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Busca una entidad: MINSA, Cusco, Miraflores…"
+          placeholder="Busca entidad o CUI de obra: MINSA, Cusco, 2600073…"
           className="w-full h-[52px] rounded-control border border-rule-strong bg-paper pl-11 pr-12 text-[15px] text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none transition-colors"
         />
         <kbd
@@ -222,6 +233,35 @@ export function EntitySearchBox({
             role="listbox"
             className="absolute left-0 right-0 top-full z-30 mt-2 rounded-control border border-rule-strong bg-paper-card shadow-pop overflow-hidden"
           >
+            {searchResult.type === "cui" && (
+              <div className="p-2">
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={true}
+                  onMouseDown={() => {
+                    setSearchText("");
+                    setDropdownOpen(false);
+                    onSelectCui?.(searchResult.cui);
+                  }}
+                  className="w-full flex items-center justify-between gap-3 rounded-lg bg-accent-tint/60 px-3.5 py-3 text-left hover:bg-accent-tint transition-colors cursor-pointer"
+                >
+                  <div>
+                    <div className="text-[14px] font-semibold text-ink">
+                      Abrir ficha de obra CUI {searchResult.cui}
+                    </div>
+                    <div className="text-xs text-ink-2">
+                      Avance físico F12-B, costo viable vs actualizado y enlace a
+                      Invierte.pe SSI
+                    </div>
+                  </div>
+                  <span className="font-mono text-xs font-medium text-accent shrink-0">
+                    Invierte.pe →
+                  </span>
+                </button>
+              </div>
+            )}
+
             {searchResult.type === "not_in_source" && (
               <div className="p-4 space-y-1.5 border-l-4 border-danger bg-danger-tint/40">
                 <div className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-danger">

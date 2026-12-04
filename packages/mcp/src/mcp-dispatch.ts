@@ -674,10 +674,23 @@ async function callTool(
         }
         const res = await getProjectByCui(parsed.data);
         assertNotAborted(runtime.signal);
+        const ssi = res.data?.ssi;
         const lines = [
           `### Proyecto CUI ${escapeMd(parsed.data.cui)} (${String(res.query.year)}, corte ${res.provenance.as_of})`,
+          ...(ssi
+            ? [
+                `- Obra (Invierte.pe SSI): ${escapeMd(ssi.nombre)}`,
+                `- Estado: ${escapeMd(ssi.situacion ?? "n/a")} / ${escapeMd(ssi.estado ?? "n/a")} · Avance físico F12-B: ${ssi.avance_fisico_pct ?? "n/a"}% · Avance financiero acum.: ${ssi.avance_financiero_acum_pct ?? "n/a"}%`,
+                `- Costo viable: ${decToHuman(ssi.monto_viable)} · Costo actualizado: ${decToHuman(ssi.costo_actualizado)}${ssi.variacion_costo_pct !== null ? ` (${ssi.variacion_costo_pct >= 0 ? "+" : ""}${ssi.variacion_costo_pct}%)` : ""} · Devengado acum.: ${decToHuman(ssi.devengado_acumulado)}`,
+                ...(ssi.fecha_inicio_ejecucion || ssi.fecha_fin_ejecucion
+                  ? [
+                      `- Plazo: ${ssi.fecha_inicio_ejecucion ?? "?"} -> ${ssi.fecha_fin_ejecucion ?? "?"}${ssi.beneficiarios ? ` · Beneficiarios: ${ssi.beneficiarios.toLocaleString("en-US")}` : ""}`,
+                    ]
+                  : []),
+              ]
+            : []),
           `- Invierte.pe SSI: ${res.data?.ssi_url ?? "n/a"}`,
-          `- Niveles: ${(res.data?.por_nivel ?? []).map((n) => `${n.code} (${n.avance_pct ?? "n/a"}%)`).join(", ")}`,
+          `- Niveles ${String(res.query.year)}: ${(res.data?.por_nivel ?? []).map((n) => `${n.code} (${n.avance_pct ?? "n/a"}%)`).join(", ") || "sin asignación en el año"}`,
           `- Fuente (no oficial): ${res.provenance.citation}`,
         ];
         return {

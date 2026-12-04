@@ -31,6 +31,7 @@ import {
   enrichRow,
   sumRawRows,
 } from "./rules.ts";
+import { type SsiProjectFicha, fetchSsiProjectFicha } from "./ssi.ts";
 import {
   type FetchPageResult,
   type MefTransport,
@@ -943,11 +944,13 @@ export async function getProjectByCui(input: {
   year?: number;
   noCache?: boolean;
   evidenceDir?: string;
+  includeSsi?: boolean;
   transport?: MefTransport;
 }): Promise<
   AmigableEnvelope<{
     cui: string;
     ssi_url: string;
+    ssi: SsiProjectFicha | null;
     por_nivel: EnrichedBudgetRow[];
     ejecutoras: Array<{ nivel: string; row: EnrichedBudgetRow }>;
   }>
@@ -959,7 +962,7 @@ export async function getProjectByCui(input: {
   if (!/^\d{6,8}$/.test(cui)) {
     throw new AmigableError({
       code: "INVALID_CUI",
-      message: `CUI inválido: "${input.cui}". Se esperaba código numérico de proyecto (ej. 2001621).`,
+      message: `CUI inválido: "${input.cui}". Se esperaba código numérico de proyecto (ej. 2640680).`,
       exitCode: 2,
       details: { cui: input.cui },
     });
@@ -967,6 +970,11 @@ export async function getProjectByCui(input: {
 
   const ssiUrl = `https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=${cui}&tipo=2`;
   const forceFresh = Boolean(input.noCache || input.evidenceDir);
+  const includeSsi = input.includeSsi !== false;
+
+  const ssiPromise = includeSsi
+    ? fetchSsiProjectFicha(cui)
+    : Promise.resolve({ ok: false as const, reason: "disabled" });
 
   // 1. Disaggregate by Nivel de Gobierno (E, R, M) — avoids hiding multi-entity transfers!
   const nivelBuilt = serializeCanonicalParams({ "31": cui }, "1", {
@@ -980,17 +988,61 @@ export async function getProjectByCui(input: {
     portalUrl: nivelBuilt.portal_url,
     noCache: forceFresh,
   });
+  const ssiResult = await ssiPromise;
+  const ssiFicha = ssiResult.ok ? ssiResult.ficha : null;
 
   if (nivelRes.parsed.rows.length === 0) {
+    if (ssiFicha) {
+      return {
+        ok: true,
+        schemaVersion: "1",
+        command: "project.get",
+        query: { cui, year, ap: "Proyecto" },
+        entity: null,
+        summary: null,
+        rows: [],
+        data: {
+          cui,
+          ssi_url: ssiUrl,
+          ssi: ssiFicha,
+          por_nivel: [],
+          ejecutoras: [],
+        },
+        page: { total: 0, returned: 0, truncated: false, rest: null },
+        warnings: [
+          {
+            code: "NO_BUDGET_IN_YEAR",
+            message: `El CUI ${cui} no registra asignación presupuestal en Consulta Amigable para ${year}, pero cuenta con ficha activa en Invierte.pe SSI.`,
+          },
+        ],
+        provenance: makeProvenance(
+          nivelRes,
+          nivelBuilt.portal_url,
+          "calculo_derivado",
+        ),
+        nextSteps: [
+          {
+            why: "Abrir ficha de seguimiento físico/financiero en Invierte.pe SSI",
+            cli: ssiUrl,
+          },
+        ],
+      };
+    }
     throw new AmigableError({
       code: "EMPTY_RESULT",
-      message: `El CUI ${cui} no registra asignación presupuestal en Consulta Amigable para ${year}.`,
+      message: `El CUI ${cui} no registra asignación presupuestal en Consulta Amigable para ${year} ni ficha en Invierte.pe SSI.`,
       exitCode: 3,
       details: { cui, year, ssi_url: ssiUrl },
     });
   }
 
   const warnings: WarningItem[] = [];
+  if (includeSsi && !ssiResult.ok) {
+    warnings.push({
+      code: "SSI_UNAVAILABLE",
+      message: ssiResult.reason,
+    });
+  }
   const totalRaw = sumRawRows(nivelRes.parsed.rows);
   const summary = buildSummaryMetrics(totalRaw);
   const porNivel = nivelRes.parsed.rows.map((r) =>
@@ -1053,6 +1105,7 @@ export async function getProjectByCui(input: {
   const envelope: AmigableEnvelope<{
     cui: string;
     ssi_url: string;
+    ssi: SsiProjectFicha | null;
     por_nivel: EnrichedBudgetRow[];
     ejecutoras: Array<{ nivel: string; row: EnrichedBudgetRow }>;
   }> = {
@@ -1066,6 +1119,7 @@ export async function getProjectByCui(input: {
     data: {
       cui,
       ssi_url: ssiUrl,
+      ssi: ssiFicha,
       por_nivel: porNivel,
       ejecutoras,
     },

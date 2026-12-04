@@ -1,0 +1,667 @@
+{
+  "generated_at": "2026-12-04T03:03:33.707Z",
+  "default_entity_id": "MUNI.300684",
+  "default_projects": {
+    "ok": true,
+    "schemaVersion": "1",
+    "command": "project.alerts",
+    "query": {
+      "entity": "MUNI.300684",
+      "year": 2026,
+      "by": "proyecto",
+      "scope": "proyectos",
+      "ap": "Proyecto",
+      "filters": {},
+      "sort": "-saldo",
+      "top": 12
+    },
+    "entity": {
+      "id": "MUNI.300684",
+      "kind": "municipalidad",
+      "label_mef": "080101-300684: MUNICIPALIDAD PROVINCIAL DEL CUZCO",
+      "nombre": "MUNICIPALIDAD PROVINCIAL DEL CUZCO",
+      "params": {
+        "1": "M",
+        "5": "08",
+        "6": "01",
+        "7": "300684",
+        "37": "M"
+      },
+      "departamento": "CUSCO",
+      "resolved_from": "MUNI.300684",
+      "match": "exact_id"
+    },
+    "summary": {
+      "pia": "60131672.00",
+      "pim": "148508353.00",
+      "certificacion": "139337673.93",
+      "comp_anual": "117887264.78",
+      "comp_mensual": "117851723.31",
+      "devengado": "107033867.32",
+      "girado": "103092873.55",
+      "avance_pct": 72.1,
+      "pct_certificado": 93.8,
+      "pct_comprometido": 79.4,
+      "fases": {
+        "por_certificar": "9170679.07",
+        "certificado_sin_comprometer": "21450409.15",
+        "comp_anual_sin_mensual": "35541.47",
+        "comprometido_sin_devengar": "10817855.99",
+        "devengado_sin_girar": "3940993.77",
+        "saldo_por_devengar": "41474485.68"
+      },
+      "cuello": "certificado_sin_comprometer",
+      "secuencia_invertida": false
+    },
+    "rows": [
+      {
+        "code": "2600073",
+        "alias": null,
+        "label": "2600073: CREACION DEL SERVICIOS DE ESPACIOS PUBLICOS URBANOS EN EL ESPACIO PUBLICO PASEO DE LOS INCAS DE LA AV. ALAMEDA PACHACUTEC, ENTRE EL TRAMO OVALO PACHACUTEC Y OVALO MARTIN CHAMBI DEL DISTRITO DE WANCHAQ DE LA PROVINCIA DE CUSCO DEL DEPARTAMENTO DE CUSCO",
+        "pia": "9023545.00",
+        "pim": "13063582.00",
+        "certificacion": "12126529.00",
+        "comp_anual": "8414438.15",
+        "comp_mensual": "8414438.15",
+        "devengado": "7798926.83",
+        "girado": "7439806.17",
+        "avance_pct": 59.7,
+        "pct_certificado": 92.8,
+        "pct_comprometido": 64.4,
+        "share_pim_pct": 8.8,
+        "fases": {
+          "por_certificar": "937053.00",
+          "certificado_sin_comprometer": "3712090.85",
+          "comp_anual_sin_mensual": "0.00",
+          "comprometido_sin_devengar": "615511.32",
+          "devengado_sin_girar": "359120.66",
+          "saldo_por_devengar": "5264655.17"
+        },
+        "cuello": "certificado_sin_comprometer",
+        "alertas": [
+          "BAJO_PROMEDIO_ENTIDAD"
+        ],
+        "cui": "2600073",
+        "ssi_url": "https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=2600073&tipo=2"
+      },
+      {
+        "code": "2317532",
+        "alias": null,
+        "label": "2317532: MEJORAMIENTO Y AMPLIACION DE LA PRESTACION DEL SERVICIO DE SALUD DEL ESTABLECIMIENTO DE SALUD DE SAN PEDRO APV. PICCHU ALTO, DISTRITO DE CUSCO, PROVINCIA DE CUSCO - CUSCO",
+        "pia": "0.00",
+        "pim": "10520060.00",
+        "certificacion": "9964804.57",
+        "comp_anual": "7618966.34",
+        "comp_mensual": "7603425.34",
+        "devengado": "5488970.04",
+        "girado": "5122466.23",
+        "avance_pct": 52.2,
+        "pct_certificado": 94.7,
+        "pct_comprometido": 72.4,
+        "share_pim_pct": 7.1,
+        "fases": {
+          "por_certificar": "555255.43",
+          "certificado_sin_comprometer": "2345838.23",
+          "comp_anual_sin_mensual": "15541.00",
+          "comprometido_sin_devengar": "2114455.30",
+          "devengado_sin_girar": "366503.81",
+          "saldo_por_devengar": "5031089.96"
+        },
+        "cuello": "certificado_sin_comprometer",
+        "alertas": [
+          "BAJO_PROMEDIO_ENTIDAD"
+        ],
+        "cui": "2317532",
+        "ssi_url": "https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=2317532&tipo=2"
+      },
+      {
+        "code": "2640680",
+        "alias": null,
+        "label": "2640680: MEJORAMIENTO DEL SERVICIO DE ATENCION DE SALUD BASICOS EN SIETE CUARTONES DISTRITO DE CUSCO DE LA PROVINCIA DE CUSCO DEL DEPARTAMENTO DE CUSCO",
+        "pia": "1000000.00",
+        "pim": "14495703.00",
+        "certificacion": "13516723.53",
+        "comp_anual": "10388994.30",
+        "comp_mensual": "10377794.30",
+        "devengado": "9600856.23",
+        "girado": "9384981.97",
+        "avance_pct": 66.2,
+        "pct_certificado": 93.2,
+        "pct_comprometido": 71.7,
+        "share_pim_pct": 9.8,
+        "fases": {
+          "por_certificar": "978979.47",
+          "certificado_sin_comprometer": "3127729.23",
+          "comp_anual_sin_mensual": "11200.00",
+          "comprometido_sin_devengar": "776938.07",
+          "devengado_sin_girar": "215874.26",
+          "saldo_por_devengar": "4894846.77"
+        },
+        "cuello": "certificado_sin_comprometer",
+        "alertas": [
+          "BAJO_PROMEDIO_ENTIDAD"
+        ],
+        "cui": "2640680",
+        "ssi_url": "https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=2640680&tipo=2"
+      },
+      {
+        "code": "2332458",
+        "alias": null,
+        "label": "2332458: MEJORAMIENTO DEL SERVICIO DE LA TRANSITABILIDAD VEHICULAR Y PEATONAL ENTRE LA ASOCIACION PRO VIVIENDA CRUZ VERDE - SECTOR CHINCHAYSUYO - SECTOR HUAMPAR Y LA LOCALIDAD DE POROY, DISTRITO DE POROY - CUSCO - CUSCO",
+        "pia": "0.00",
+        "pim": "10679035.00",
+        "certificacion": "10229868.11",
+        "comp_anual": "8324601.19",
+        "comp_mensual": "8324601.19",
+        "devengado": "7319794.31",
+        "girado": "6870924.39",
+        "avance_pct": 68.5,
+        "pct_certificado": 95.8,
+        "pct_comprometido": 78,
+        "share_pim_pct": 7.2,
+        "fases": {
+          "por_certificar": "449166.89",
+          "certificado_sin_comprometer": "1905266.92",
+          "comp_anual_sin_mensual": "0.00",
+          "comprometido_sin_devengar": "1004806.88",
+          "devengado_sin_girar": "448869.92",
+          "saldo_por_devengar": "3359240.69"
+        },
+        "cuello": "certificado_sin_comprometer",
+        "alertas": [
+          "BAJO_PROMEDIO_ENTIDAD"
+        ],
+        "cui": "2332458",
+        "ssi_url": "https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=2332458&tipo=2"
+      },
+      {
+        "code": "2471517",
+        "alias": null,
+        "label": "2471517: MEJORAMIENTO DEL SERVICIO DE TRANSITABILIDAD VEHICULAR Y PEATONAL EN LA AVENIDA HUANACAURI DE LA COMUNIDAD CAMPESINA DE PILLAO MATAO DEL DISTRITO DE SAN JERONIMO - PROVINCIA DE CUSCO - DEPARTAMENTO DE CUSCO",
+        "pia": "0.00",
+        "pim": "9144123.00",
+        "certificacion": "9106633.26",
+        "comp_anual": "6714168.44",
+        "comp_mensual": "6714168.44",
+        "devengado": "6066747.02",
+        "girado": "5685137.78",
+        "avance_pct": 66.3,
+        "pct_certificado": 99.6,
+        "pct_comprometido": 73.4,
+        "share_pim_pct": 6.2,
+        "fases": {
+          "por_certificar": "37489.74",
+          "certificado_sin_comprometer": "2392464.82",
+          "comp_anual_sin_mensual": "0.00",
+          "comprometido_sin_devengar": "647421.42",
+          "devengado_sin_girar": "381609.24",
+          "saldo_por_devengar": "3077375.98"
+        },
+        "cuello": "certificado_sin_comprometer",
+        "alertas": [
+          "BAJO_PROMEDIO_ENTIDAD"
+        ],
+        "cui": "2471517",
+        "ssi_url": "https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=2471517&tipo=2"
+      },
+      {
+        "code": "2146133",
+        "alias": null,
+        "label": "2146133: MEJORAMIENTO Y AMPLIACION DE LA DISPOSICION FINAL DE LOS RESIDUOS SOLIDOS URBANOS MUNICIPALES EN LA LOCALIDAD DE JAQUIRA, DISTRITO SANTIAGO, PROVINCIA DE CUSCO - CUSCO",
+        "pia": "5000000.00",
+        "pim": "8460968.00",
+        "certificacion": "8448306.70",
+        "comp_anual": "6284685.21",
+        "comp_mensual": "6284685.21",
+        "devengado": "5517167.69",
+        "girado": "5302899.29",
+        "avance_pct": 65.2,
+        "pct_certificado": 99.9,
+        "pct_comprometido": 74.3,
+        "share_pim_pct": 5.7,
+        "fases": {
+          "por_certificar": "12661.30",
+          "certificado_sin_comprometer": "2163621.49",
+          "comp_anual_sin_mensual": "0.00",
+          "comprometido_sin_devengar": "767517.52",
+          "devengado_sin_girar": "214268.40",
+          "saldo_por_devengar": "2943800.31"
+        },
+        "cuello": "certificado_sin_comprometer",
+        "alertas": [
+          "BAJO_PROMEDIO_ENTIDAD"
+        ],
+        "cui": "2146133",
+        "ssi_url": "https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=2146133&tipo=2"
+      },
+      {
+        "code": "2508175",
+        "alias": null,
+        "label": "2508175: MEJORAMIENTO Y AMPLIACION DE LA TRANSITABILIDAD VEHICULAR Y PEATONAL EN LA PROLONGACION AVENIDA DEL EJERCITO DEL DISTRITO DE CUSCO - PROVINCIA DE CUSCO - DEPARTAMENTO DE CUSCO",
+        "pia": "1500000.00",
+        "pim": "6479132.00",
+        "certificacion": "6441256.39",
+        "comp_anual": "4956586.13",
+        "comp_mensual": "4956586.13",
+        "devengado": "4658766.13",
+        "girado": "4645328.98",
+        "avance_pct": 71.9,
+        "pct_certificado": 99.4,
+        "pct_comprometido": 76.5,
+        "share_pim_pct": 4.4,
+        "fases": {
+          "por_certificar": "37875.61",
+          "certificado_sin_comprometer": "1484670.26",
+          "comp_anual_sin_mensual": "0.00",
+          "comprometido_sin_devengar": "297820.00",
+          "devengado_sin_girar": "13437.15",
+          "saldo_por_devengar": "1820365.87"
+        },
+        "cuello": "certificado_sin_comprometer",
+        "alertas": [
+          "BAJO_PROMEDIO_ENTIDAD"
+        ],
+        "cui": "2508175",
+        "ssi_url": "https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=2508175&tipo=2"
+      },
+      {
+        "code": "2625818",
+        "alias": null,
+        "label": "2625818: MEJORAMIENTO Y AMPLIACION DEL SERVICIO DE EDUCACION SECUNDARIA EN I.E. CCORCA DE CENTRO POBLADO CCORCA DISTRITO DE CCORCA DE LA PROVINCIA DE CUSCO DEL DEPARTAMENTO DE CUSCO",
+        "pia": "2801457.00",
+        "pim": "8887990.00",
+        "certificacion": "8657333.21",
+        "comp_anual": "8625109.16",
+        "comp_mensual": "8625109.16",
+        "devengado": "7388679.08",
+        "girado": "7323233.89",
+        "avance_pct": 83.1,
+        "pct_certificado": 97.4,
+        "pct_comprometido": 97,
+        "share_pim_pct": 6,
+        "fases": {
+          "por_certificar": "230656.79",
+          "certificado_sin_comprometer": "32224.05",
+          "comp_anual_sin_mensual": "0.00",
+          "comprometido_sin_devengar": "1236430.08",
+          "devengado_sin_girar": "65445.19",
+          "saldo_por_devengar": "1499310.92"
+        },
+        "cuello": "comprometido_sin_devengar",
+        "alertas": [],
+        "cui": "2625818",
+        "ssi_url": "https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=2625818&tipo=2"
+      },
+      {
+        "code": "2332889",
+        "alias": null,
+        "label": "2332889: MEJORAMIENTO Y AMPLIACION DE LAS REDES DE MEDIA TENSION Y BAJA TENSION Y CONEXIONES DOMICILIARIAS EN LAS AVENIDAS COLLASUYO, LOS MANANTIALES Y AVENIDA REPUBLICA PERU - DE LOS DISTRITOS DE WANCHAQ Y CUSCO, PROVINCIA DE CUSCO - CUSCO",
+        "pia": "0.00",
+        "pim": "2249346.00",
+        "certificacion": "863951.69",
+        "comp_anual": "863951.69",
+        "comp_mensual": "863951.69",
+        "devengado": "863951.69",
+        "girado": "860553.00",
+        "avance_pct": 38.4,
+        "pct_certificado": 38.4,
+        "pct_comprometido": 38.4,
+        "share_pim_pct": 1.5,
+        "fases": {
+          "por_certificar": "1385394.31",
+          "certificado_sin_comprometer": "0.00",
+          "comp_anual_sin_mensual": "0.00",
+          "comprometido_sin_devengar": "0.00",
+          "devengado_sin_girar": "3398.69",
+          "saldo_por_devengar": "1385394.31"
+        },
+        "cuello": "por_certificar",
+        "alertas": [
+          "BAJO_PROMEDIO_ENTIDAD"
+        ],
+        "cui": "2332889",
+        "ssi_url": "https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=2332889&tipo=2"
+      },
+      {
+        "code": "2698472",
+        "alias": null,
+        "label": "2698472: MEJORAMIENTO DEL SERVICIO DE PRACTICA DEPORTIVA Y/O RECREATIVA EN EL PARQUE RECREATIVO DE LA ASOCIACION DE VIVIENDA INCA GARCILASO DE LA VEGA, DISTRITO DE CUSCO - PROVINCIA DE CUSCO - DEPARTAMENTO DE CUSCO",
+        "pia": "0.00",
+        "pim": "2264998.00",
+        "certificacion": "1190698.06",
+        "comp_anual": "1056289.91",
+        "comp_mensual": "1056289.91",
+        "devengado": "922261.06",
+        "girado": "800330.04",
+        "avance_pct": 40.7,
+        "pct_certificado": 52.6,
+        "pct_comprometido": 46.6,
+        "share_pim_pct": 1.5,
+        "fases": {
+          "por_certificar": "1074299.94",
+          "certificado_sin_comprometer": "134408.15",
+          "comp_anual_sin_mensual": "0.00",
+          "comprometido_sin_devengar": "134028.85",
+          "devengado_sin_girar": "121931.02",
+          "saldo_por_devengar": "1342736.94"
+        },
+        "cuello": "por_certificar",
+        "alertas": [
+          "BAJO_PROMEDIO_ENTIDAD"
+        ],
+        "cui": "2698472",
+        "ssi_url": "https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=2698472&tipo=2"
+      },
+      {
+        "code": "2643660",
+        "alias": null,
+        "label": "2643660: MEJORAMIENTO Y AMPLIACION DEL SERVICIO DE ATENCION DE SALUD BASICOS EN BUENA VISTA DISTRITO DE CUSCO DE LA PROVINCIA DE CUSCO DEL DEPARTAMENTO DE CUSCO",
+        "pia": "17769998.00",
+        "pim": "6133954.00",
+        "certificacion": "6118308.33",
+        "comp_anual": "5398787.29",
+        "comp_mensual": "5398787.29",
+        "devengado": "4834769.38",
+        "girado": "4829768.59",
+        "avance_pct": 78.8,
+        "pct_certificado": 99.7,
+        "pct_comprometido": 88,
+        "share_pim_pct": 4.1,
+        "fases": {
+          "por_certificar": "15645.67",
+          "certificado_sin_comprometer": "719521.04",
+          "comp_anual_sin_mensual": "0.00",
+          "comprometido_sin_devengar": "564017.91",
+          "devengado_sin_girar": "5000.79",
+          "saldo_por_devengar": "1299184.62"
+        },
+        "cuello": "certificado_sin_comprometer",
+        "alertas": [],
+        "cui": "2643660",
+        "ssi_url": "https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=2643660&tipo=2"
+      },
+      {
+        "code": "2547769",
+        "alias": null,
+        "label": "2547769: ADQUISICION DE SISTEMA DE SEGURIDAD Y VIGILANCIA; EN EL(LA) DIVISION DE SEGURIDAD CIUDADANA DE LA SUB GERENCIA DE SEGURIDAD CIUDADANA Y SERVICIOS MUNICIPALES, DE LA MUNICIPALIDAD PROVINCIAL DEL CUSCO EN LA LOCALIDAD WANCHAQ, DISTRITO DE WANCHAQ, PROVINCIA CUSCO, DEPARTAMENTO CUSCO",
+        "pia": "0.00",
+        "pim": "6601604.00",
+        "certificacion": "6511248.88",
+        "comp_anual": "5496905.55",
+        "comp_mensual": "5496905.55",
+        "devengado": "5393885.55",
+        "girado": "5289787.73",
+        "avance_pct": 81.7,
+        "pct_certificado": 98.6,
+        "pct_comprometido": 83.3,
+        "share_pim_pct": 4.4,
+        "fases": {
+          "por_certificar": "90355.12",
+          "certificado_sin_comprometer": "1014343.33",
+          "comp_anual_sin_mensual": "0.00",
+          "comprometido_sin_devengar": "103020.00",
+          "devengado_sin_girar": "104097.82",
+          "saldo_por_devengar": "1207718.45"
+        },
+        "cuello": "certificado_sin_comprometer",
+        "alertas": [],
+        "cui": "2547769",
+        "ssi_url": "https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=2547769&tipo=2"
+      }
+    ],
+    "compare": null,
+    "page": {
+      "total": 124,
+      "returned": 12,
+      "truncated": true,
+      "rest": {
+        "rows_omitted": 112,
+        "pia": "23036672.00",
+        "pim": "49527858.00",
+        "certificacion": "46162012.20",
+        "comp_anual": "43743781.42",
+        "comp_mensual": "43734980.95",
+        "devengado": "41179092.31",
+        "girado": "39537655.49",
+        "avance_pct": 83.1
+      }
+    },
+    "warnings": [],
+    "provenance": {
+      "source": "MEF Consulta Amigable (SIAF)",
+      "source_feed": "diario",
+      "label": "calculo_derivado",
+      "unofficial": true,
+      "aviso": "Proyecto independiente y no oficial de Crafter Research. Cifras consultadas en vivo desde MEF Consulta Amigable (SIAF); no sustituyen reportes oficiales del MEF.",
+      "as_of": "2026-12-02",
+      "fetched_at": "2026-12-04T02:59:10.145Z",
+      "url": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&1=M&37=M&5=08&6=01&7=300684&31=&y=2026&ap=Proyecto&cpage=1&psize=1000&of=col2&od=1",
+      "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=Proyecto&1=M&37=M&5=08&6=01&7=300684&31=",
+      "page": "Navegar_7.aspx",
+      "body_sha256": "8d89c4aee0eacc052f80e3c40a5b47241f919b289c42b44e28125940bfdaac04",
+      "cache": "hit",
+      "reglas_version": "2026.1",
+      "citation": "MEF Consulta Amigable (diario, SIAF), corte al 2026-12-02. Fuente (no oficial vía amigable): https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=Proyecto&1=M&37=M&5=08&6=01&7=300684&31="
+    },
+    "nextSteps": [
+      {
+        "why": "Ver ficha y entidades que ejecutan el CUI 2600073",
+        "cli": "amigable project get 2600073 --year 2026",
+        "mcp": {
+          "tool": "get_project",
+          "arguments": {
+            "cui": "2600073",
+            "year": 2026
+          }
+        }
+      },
+      {
+        "why": "Ver ejecución mensual de proyectos de la entidad",
+        "cli": "amigable budget get --entity MUNI.300684 --year 2026 --by mes --scope proyectos",
+        "mcp": {
+          "tool": "query_budget",
+          "arguments": {
+            "entity": "MUNI.300684",
+            "year": 2026,
+            "by": "mes",
+            "scope": "proyectos"
+          }
+        }
+      }
+    ]
+  },
+  "featured_cui": "2600073",
+  "featured_project": {
+    "ok": true,
+    "schemaVersion": "1",
+    "command": "project.get",
+    "query": {
+      "cui": "2600073",
+      "year": 2026,
+      "ap": "Proyecto"
+    },
+    "entity": null,
+    "summary": {
+      "pia": "9023545.00",
+      "pim": "13063582.00",
+      "certificacion": "12126529.00",
+      "comp_anual": "8414438.15",
+      "comp_mensual": "8414438.15",
+      "devengado": "7798926.83",
+      "girado": "7439806.17",
+      "avance_pct": 59.7,
+      "pct_certificado": 92.8,
+      "pct_comprometido": 64.4,
+      "fases": {
+        "por_certificar": "937053.00",
+        "certificado_sin_comprometer": "3712090.85",
+        "comp_anual_sin_mensual": "0.00",
+        "comprometido_sin_devengar": "615511.32",
+        "devengado_sin_girar": "359120.66",
+        "saldo_por_devengar": "5264655.17"
+      },
+      "cuello": "certificado_sin_comprometer",
+      "secuencia_invertida": false
+    },
+    "rows": [
+      {
+        "code": "300684",
+        "alias": null,
+        "label": "080101-300684: MUNICIPALIDAD PROVINCIAL DEL CUZCO",
+        "pia": "9023545.00",
+        "pim": "13063582.00",
+        "certificacion": "12126529.00",
+        "comp_anual": "8414438.15",
+        "comp_mensual": "8414438.15",
+        "devengado": "7798926.83",
+        "girado": "7439806.17",
+        "avance_pct": 59.7,
+        "pct_certificado": 92.8,
+        "pct_comprometido": 64.4,
+        "share_pim_pct": 100,
+        "fases": {
+          "por_certificar": "937053.00",
+          "certificado_sin_comprometer": "3712090.85",
+          "comp_anual_sin_mensual": "0.00",
+          "comprometido_sin_devengar": "615511.32",
+          "devengado_sin_girar": "359120.66",
+          "saldo_por_devengar": "5264655.17"
+        },
+        "cuello": "certificado_sin_comprometer",
+        "alertas": [],
+        "cui": null,
+        "ssi_url": null
+      }
+    ],
+    "data": {
+      "cui": "2600073",
+      "ssi_url": "https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=2600073&tipo=2",
+      "ssi": {
+        "cui": "2600073",
+        "nombre": "CREACION DEL SERVICIOS DE ESPACIOS PÚBLICOS URBANOS EN EL ESPACIO PUBLICO \"PASEO DE LOS INCAS\" DE LA AV. ALAMEDA PACHACUTEC, ENTRE EL TRAMO ÓVALO PACHACUTEC Y ÓVALO MARTIN CHAMBI DEL DISTRITO DE WANCHAQ DE LA PROVINCIA DE CUSCO DEL DEPARTAMENTO DE CUSCO",
+        "tipo_formato": "PROYECTO DE INVERSION",
+        "marco": "INVIERTE",
+        "situacion": "VIABLE",
+        "estado": "ACTIVO",
+        "sector": "GOBIERNOS LOCALES",
+        "entidad": "MUNICIPALIDAD PROVINCIAL DEL CUSCO",
+        "funcion": "VIVIENDA Y DESARROLLO URBANO",
+        "programa": "DESARROLLO URBANO Y RURAL",
+        "subprograma": "PLANEAMIENTO Y DESARROLLO URBANO Y RURAL",
+        "uei": "UEI GERENCIA DE INFRAESTRUCTURA MUNICIPALIDAD PROVINCIAL DEL CUSCO",
+        "uf": "UF DE LA MUNICIPALIDAD PROVINCIAL DEL CUSCO",
+        "opmi": "OPMI DE LA MUNICIPALIDAD PROVINCIAL DEL CUSCO",
+        "modalidad_ejecucion": "ADMINISTRACIÓN INDIRECTA - POR CONTRATA,ADMINISTRACIÓN DIRECTA",
+        "beneficiarios": 622788,
+        "monto_viable": "15805609.21",
+        "costo_actualizado": "17828085.95",
+        "devengado_acumulado": "12286392.31",
+        "variacion_costo_pct": 12.8,
+        "avance_financiero_acum_pct": 68.9,
+        "avance_fisico_pct": 39.3,
+        "brecha_financiero_fisico_pp": 29.6,
+        "fecha_registro": "2023-06-26",
+        "fecha_viabilidad": "2023-11-24",
+        "fecha_inicio_ejecucion": "14/04/25",
+        "fecha_fin_ejecucion": "25/05/27",
+        "fecha_ult_act_f12b": "2026-12-02",
+        "tiene_expediente_tecnico": true,
+        "cierre_registrado": false,
+        "ssi_url": "https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=2600073&tipo=2",
+        "source_endpoint": "https://ofi5.mef.gob.pe/invierteWS/Ssi/traeDetInvSSI"
+      },
+      "por_nivel": [
+        {
+          "code": "M",
+          "alias": null,
+          "label": "M: GOBIERNOS LOCALES",
+          "pia": "9023545.00",
+          "pim": "13063582.00",
+          "certificacion": "12126529.00",
+          "comp_anual": "8414438.15",
+          "comp_mensual": "8414438.15",
+          "devengado": "7798926.83",
+          "girado": "7439806.17",
+          "avance_pct": 59.7,
+          "pct_certificado": 92.8,
+          "pct_comprometido": 64.4,
+          "share_pim_pct": 100,
+          "fases": {
+            "por_certificar": "937053.00",
+            "certificado_sin_comprometer": "3712090.85",
+            "comp_anual_sin_mensual": "0.00",
+            "comprometido_sin_devengar": "615511.32",
+            "devengado_sin_girar": "359120.66",
+            "saldo_por_devengar": "5264655.17"
+          },
+          "cuello": "certificado_sin_comprometer",
+          "alertas": [],
+          "cui": null,
+          "ssi_url": null
+        }
+      ],
+      "ejecutoras": [
+        {
+          "nivel": "M",
+          "row": {
+            "code": "300684",
+            "alias": null,
+            "label": "080101-300684: MUNICIPALIDAD PROVINCIAL DEL CUZCO",
+            "pia": "9023545.00",
+            "pim": "13063582.00",
+            "certificacion": "12126529.00",
+            "comp_anual": "8414438.15",
+            "comp_mensual": "8414438.15",
+            "devengado": "7798926.83",
+            "girado": "7439806.17",
+            "avance_pct": 59.7,
+            "pct_certificado": 92.8,
+            "pct_comprometido": 64.4,
+            "share_pim_pct": 100,
+            "fases": {
+              "por_certificar": "937053.00",
+              "certificado_sin_comprometer": "3712090.85",
+              "comp_anual_sin_mensual": "0.00",
+              "comprometido_sin_devengar": "615511.32",
+              "devengado_sin_girar": "359120.66",
+              "saldo_por_devengar": "5264655.17"
+            },
+            "cuello": "certificado_sin_comprometer",
+            "alertas": [],
+            "cui": null,
+            "ssi_url": null
+          }
+        }
+      ]
+    },
+    "page": {
+      "total": 1,
+      "returned": 1,
+      "truncated": false,
+      "rest": null
+    },
+    "warnings": [],
+    "provenance": {
+      "source": "MEF Consulta Amigable (SIAF)",
+      "source_feed": "diario",
+      "label": "calculo_derivado",
+      "unofficial": true,
+      "aviso": "Proyecto independiente y no oficial de Crafter Research. Cifras consultadas en vivo desde MEF Consulta Amigable (SIAF); no sustituyen reportes oficiales del MEF.",
+      "as_of": "2026-12-02",
+      "fetched_at": "2026-12-04T02:59:12.324Z",
+      "url": "https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx?_uhc=yes&0=&31=2600073&1=&y=2026&ap=Proyecto&cpage=1&psize=20",
+      "portal_url": "https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=Proyecto&31=2600073&1=",
+      "page": "Navegar_7.aspx",
+      "body_sha256": "e9f1b510b6d67be7b249ff2558180f701575a4b3d11d105ad1ea2bfd7b289cf7",
+      "cache": "hit",
+      "reglas_version": "2026.1",
+      "citation": "MEF Consulta Amigable (diario, SIAF), corte al 2026-12-02. Fuente (no oficial vía amigable): https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx?y=2026&ap=Proyecto&31=2600073&1="
+    },
+    "nextSteps": [
+      {
+        "why": "Abrir ficha de seguimiento físico/financiero en Invierte.pe SSI",
+        "cli": "https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=2600073&tipo=2"
+      }
+    ]
+  }
+}

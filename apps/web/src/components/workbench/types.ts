@@ -87,6 +87,55 @@ export interface SeriesPayload {
   };
 }
 
+export interface SsiProjectFicha {
+  cui: string;
+  nombre: string;
+  tipo_formato: string | null;
+  marco: string | null;
+  situacion: string | null;
+  estado: string | null;
+  sector: string | null;
+  entidad: string | null;
+  funcion: string | null;
+  programa: string | null;
+  subprograma: string | null;
+  uei: string | null;
+  uf: string | null;
+  opmi: string | null;
+  modalidad_ejecucion: string | null;
+  beneficiarios: number | null;
+  monto_viable: string | null;
+  costo_actualizado: string | null;
+  devengado_acumulado: string | null;
+  variacion_costo_pct: number | null;
+  avance_financiero_acum_pct: number | null;
+  avance_fisico_pct: number | null;
+  brecha_financiero_fisico_pp: number | null;
+  fecha_registro: string | null;
+  fecha_viabilidad: string | null;
+  fecha_inicio_ejecucion: string | null;
+  fecha_fin_ejecucion: string | null;
+  fecha_ult_act_f12b: string | null;
+  tiene_expediente_tecnico: boolean | null;
+  cierre_registrado: boolean | null;
+  ssi_url: string;
+}
+
+export interface ProjectDetailPayload {
+  ok: true;
+  query: { cui: string; year: number };
+  summary: SummaryLike | null;
+  warnings: Array<{ code: string; message: string }>;
+  provenance: { as_of: string; portal_url: string };
+  data: {
+    cui: string;
+    ssi_url: string;
+    ssi: SsiProjectFicha | null;
+    por_nivel: BudgetRow[];
+    ejecutoras: Array<{ nivel: string; row: BudgetRow }>;
+  };
+}
+
 export const KIND_LABELS: Record<string, string> = {
   nivel: "Nivel de gobierno",
   sector: "Sector nacional",

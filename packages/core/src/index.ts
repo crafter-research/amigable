@@ -9,5 +9,6 @@ export * from "./resolver.ts";
 export * from "./rules.ts";
 export * from "./service.ts";
 export * from "./skills.ts";
+export * from "./ssi.ts";
 export * from "./transport.ts";
 export * from "./types.ts";

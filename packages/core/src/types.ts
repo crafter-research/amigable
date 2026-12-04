@@ -232,7 +232,9 @@ export interface WarningItem {
     | "YTD_VS_FULL_YEAR"
     | "CATALOG_STALE"
     | "RAW_QUERY"
-    | "REST_UNAVAILABLE";
+    | "REST_UNAVAILABLE"
+    | "NO_BUDGET_IN_YEAR"
+    | "SSI_UNAVAILABLE";
   message: string;
   details?: Record<string, unknown>;
 }

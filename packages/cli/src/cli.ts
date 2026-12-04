@@ -688,6 +688,32 @@ projectCmd
         noCache: g.noCache,
         evidenceDir: g.evidenceDir,
       });
+      const resolvedFmt = (opts.format as string | undefined)?.toLowerCase();
+      if (
+        !opts.out &&
+        !isJsonOutput(g, resolvedFmt) &&
+        resolvedFmt !== "md" &&
+        resolvedFmt !== "csv" &&
+        res.data?.ssi
+      ) {
+        const ssi = res.data.ssi;
+        const lines: string[] = [
+          "",
+          `  ${bold(strong(`Obra CUI ${ssi.cui}`))}  ${muted(`${ssi.situacion ?? "-"} · ${ssi.estado ?? "-"} · Invierte.pe SSI`)}`,
+          `  ${ssi.nombre}`,
+          "",
+          `  ${muted("Costo viable")}      ${fmtMoney(ssi.monto_viable, Boolean(opts.exact))}    ${muted("Costo actual.")}  ${bold(fmtMoney(ssi.costo_actualizado, Boolean(opts.exact)))}${ssi.variacion_costo_pct !== null ? ` (${ssi.variacion_costo_pct >= 0 ? "+" : ""}${ssi.variacion_costo_pct}%)` : ""}`,
+          `  ${muted("Devengado acum.")}   ${fmtMoney(ssi.devengado_acumulado, Boolean(opts.exact))}    ${muted("Avance físico")}  ${bold(ssi.avance_fisico_pct !== null ? `${ssi.avance_fisico_pct}%` : "n/a")} ${muted(`(financiero acum. ${ssi.avance_financiero_acum_pct ?? "n/a"}%)`)}`,
+          ...(ssi.fecha_inicio_ejecucion || ssi.fecha_fin_ejecucion
+            ? [
+                `  ${muted("Plazo ejecución")}   ${ssi.fecha_inicio_ejecucion ?? "?"} -> ${ssi.fecha_fin_ejecucion ?? "?"}${ssi.beneficiarios ? `    ${muted("Beneficiarios")}  ${ssi.beneficiarios.toLocaleString("en-US")}` : ""}`,
+              ]
+            : []),
+          ...(ssi.uei ? [`  ${muted("UEI")}               ${ssi.uei}`] : []),
+          `  ${muted("Ficha SSI")}         ${info(ssi.ssi_url)}`,
+        ];
+        process.stdout.write(`${lines.join("\n")}\n`);
+      }
       emitEnvelope(res, g, {
         format: opts.format,
         out: opts.out,

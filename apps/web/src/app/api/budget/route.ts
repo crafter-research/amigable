@@ -13,6 +13,10 @@ export async function GET(req: Request) {
     | "todo"
     | "actividades"
     | "proyectos";
+  const sort = searchParams.get("sort") || undefined;
+  const top = searchParams.get("top")
+    ? Math.min(Math.max(Number(searchParams.get("top")), 1), 50)
+    : 20;
   const categoria = searchParams.get("categoria") || undefined;
   const generica = searchParams.get("generica") || undefined;
   const fuente = searchParams.get("fuente") || undefined;
@@ -24,7 +28,8 @@ export async function GET(req: Request) {
       source,
       by,
       scope,
-      top: 20,
+      sort,
+      top,
       filters: {
         ...(categoria ? { categoria } : {}),
         ...(generica ? { generica } : {}),

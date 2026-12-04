@@ -3,14 +3,17 @@
 import { useMemo, useState } from "react";
 import entityIndexData from "@/data/entity-index.json";
 import snapshotData from "@/data/live-snapshot.json";
+import projectsSnapshot from "@/data/projects-snapshot.json";
 import { AvancePanel } from "./AvancePanel";
 import { ComparePanel } from "./ComparePanel";
 import { EntitySearchBox } from "./EntitySearchBox";
+import { ProjectsPanel } from "./ProjectsPanel";
 import { SeriesPanel } from "./SeriesPanel";
 import type {
   BudgetEnvelope,
   ComparePayload,
   EntityItem,
+  ProjectDetailPayload,
   SeriesPayload,
 } from "./types";
 
@@ -18,11 +21,14 @@ const ALL_ENTITIES = entityIndexData.entities as EntityItem[];
 const NATIONAL_AVG_PCT =
   (snapshotData.national_diario.summary?.avance_pct as number | null) ?? 80.7;
 
+type ScopeMode = "todo" | "actividades" | "proyectos";
+
 export function WorkbenchRoot() {
-  const [activeTab, setActiveTab] = useState<"avance" | "compare" | "series">(
-    "avance",
-  );
+  const [activeTab, setActiveTab] = useState<
+    "avance" | "proyectos" | "compare" | "series"
+  >("avance");
   const [sourceFeed, setSourceFeed] = useState<"diario" | "mensual">("diario");
+  const [scope, setScope] = useState<ScopeMode>("todo");
   const [exactMode, setExactMode] = useState(false);
 
   // Strict fail-closed entity state: NEVER fall back to national_diario while loading or on error
@@ -34,6 +40,22 @@ export function WorkbenchRoot() {
   const [loadingLive, setLoadingLive] = useState(false);
   const [liveError, setLiveError] = useState<string | null>(null);
 
+  // Projects (CUI) + Invierte.pe SSI state
+  const [projectsEnv, setProjectsEnv] = useState<BudgetEnvelope>(
+    projectsSnapshot.default_projects as unknown as BudgetEnvelope,
+  );
+  const [loadingProjectsList, setLoadingProjectsList] = useState(false);
+  const [projectsListError, setProjectsListError] = useState<string | null>(
+    null,
+  );
+  const [activeProject, setActiveProject] =
+    useState<ProjectDetailPayload | null>(
+      projectsSnapshot.featured_project as unknown as ProjectDetailPayload,
+    );
+  const [loadingProject, setLoadingProject] = useState(false);
+  const [projectError, setProjectError] = useState<string | null>(null);
+
+  // Compare state
   const [compareData, setCompareData] = useState<ComparePayload>(
     snapshotData.default_compare as unknown as ComparePayload,
   );
@@ -41,6 +63,7 @@ export function WorkbenchRoot() {
   const [loadingCompare, setLoadingCompare] = useState(false);
   const [compareError, setCompareError] = useState<string | null>(null);
 
+  // Series state
   const [seriesChoice, setSeriesChoice] = useState<"NATIONAL" | "E.11.011">(
     "NATIONAL",
   );
@@ -56,6 +79,7 @@ export function WorkbenchRoot() {
   const activeEnvelope: BudgetEnvelope | null = useMemo(() => {
     if (loadingLive || liveError) return null;
     if (liveEnvelope) return liveEnvelope;
+    if (scope !== "todo") return null;
     if (selectedId === "NATIONAL") {
       return (
         sourceFeed === "mensual"
@@ -67,9 +91,22 @@ export function WorkbenchRoot() {
       return featuredMap[selectedId];
     }
     return null;
-  }, [liveEnvelope, loadingLive, liveError, selectedId, sourceFeed, featuredMap]);
+  }, [
+    liveEnvelope,
+    loadingLive,
+    liveError,
+    selectedId,
+    sourceFeed,
+    scope,
+    featuredMap,
+  ]);
 
-  const selectEntity = async (id: string, label?: string, feed = sourceFeed) => {
+  const selectEntity = async (
+    id: string,
+    label?: string,
+    feed = sourceFeed,
+    nextScope = scope,
+  ) => {
     const foundName =
       label ??
       (id === "NATIONAL"
@@ -81,7 +118,10 @@ export function WorkbenchRoot() {
     setSelectedLabel(foundName);
     setLiveError(null);
 
-    if (id === "NATIONAL" || (feed === "diario" && featuredMap[id])) {
+    if (
+      nextScope === "todo" &&
+      (id === "NATIONAL" || (feed === "diario" && featuredMap[id]))
+    ) {
       setLiveEnvelope(null);
       setLoadingLive(false);
       return;
@@ -90,9 +130,14 @@ export function WorkbenchRoot() {
     setLiveEnvelope(null);
     setLoadingLive(true);
     try {
-      const res = await fetch(
-        `/api/budget?entity=${encodeURIComponent(id)}&source=${feed}&by=generica&year=2026`,
-      );
+      const params = new URLSearchParams({
+        source: feed,
+        scope: nextScope,
+        by: id === "NATIONAL" ? "nivel" : "generica",
+        year: "2026",
+      });
+      if (id !== "NATIONAL") params.set("entity", id);
+      const res = await fetch(`/api/budget?${params.toString()}`);
       const data = await res.json();
       if (!res.ok || !data.ok) {
         setLiveError(
@@ -114,7 +159,71 @@ export function WorkbenchRoot() {
   const handleFeedSwitch = (feed: "diario" | "mensual") => {
     if (feed === sourceFeed) return;
     setSourceFeed(feed);
-    void selectEntity(selectedId, selectedLabel, feed);
+    void selectEntity(selectedId, selectedLabel, feed, scope);
+  };
+
+  const handleScopeSwitch = (nextScope: ScopeMode) => {
+    if (nextScope === scope) return;
+    setScope(nextScope);
+    void selectEntity(selectedId, selectedLabel, sourceFeed, nextScope);
+  };
+
+  const loadEntityProjects = async (entityId: string) => {
+    setProjectsListError(null);
+    if (entityId === projectsSnapshot.default_entity_id && sourceFeed === "diario") {
+      setProjectsEnv(
+        projectsSnapshot.default_projects as unknown as BudgetEnvelope,
+      );
+      return;
+    }
+    setLoadingProjectsList(true);
+    try {
+      const res = await fetch(
+        `/api/budget?entity=${encodeURIComponent(entityId)}&by=proyecto&scope=proyectos&sort=-saldo&top=12&year=2026&source=${sourceFeed}`,
+      );
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setProjectsListError(
+          data?.error?.message ?? "No se pudo cargar la cartera de proyectos.",
+        );
+      } else {
+        setProjectsEnv(data as BudgetEnvelope);
+      }
+    } catch {
+      setProjectsListError("Error de red consultando proyectos.");
+    } finally {
+      setLoadingProjectsList(false);
+    }
+  };
+
+  const inspectProjectCui = async (cui: string) => {
+    setActiveTab("proyectos");
+    setProjectError(null);
+    if (cui === projectsSnapshot.featured_cui) {
+      setActiveProject(
+        projectsSnapshot.featured_project as unknown as ProjectDetailPayload,
+      );
+      return;
+    }
+    setLoadingProject(true);
+    try {
+      const res = await fetch(
+        `/api/project?cui=${encodeURIComponent(cui)}&year=2026`,
+      );
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setProjectError(
+          data?.error?.message ??
+            `No se encontró información para el CUI ${cui}.`,
+        );
+      } else {
+        setActiveProject(data as ProjectDetailPayload);
+      }
+    } catch {
+      setProjectError("Error de red consultando /api/project.");
+    } finally {
+      setLoadingProject(false);
+    }
   };
 
   const runLiveCompare = async (entitiesCsv: string) => {
@@ -173,11 +282,13 @@ export function WorkbenchRoot() {
       ? (snapshotData.minsa_series as unknown as SeriesPayload)
       : (snapshotData.national_series as unknown as SeriesPayload);
 
+  const scopeFlag = scope !== "todo" ? ` --scope ${scope}` : "";
+  const sourceFlag = sourceFeed === "mensual" ? " --source mensual" : "";
   const cliCommand =
     activeTab === "avance"
       ? selectedId === "NATIONAL"
-        ? `amigable budget get --by nivel${sourceFeed === "mensual" ? " --source mensual" : ""}`
-        : `amigable avance ${selectedId}${sourceFeed === "mensual" ? " --source mensual" : ""}`
+        ? `amigable budget get --by nivel${scopeFlag}${sourceFlag}`
+        : `amigable budget get --entity ${selectedId} --by generica${scopeFlag}${sourceFlag}`
       : activeTab === "compare"
         ? `amigable budget compare --entities "${compareInput.replace(/\s+/g, "")}" --by categoria`
         : `amigable budget series${activeSeries.entity ? ` --entity ${activeSeries.entity.id}` : ""} --from 2020 --to 2026 --freq anual`;
@@ -191,9 +302,10 @@ export function WorkbenchRoot() {
       <div className="p-5 sm:p-6 border-b border-rule space-y-4">
         <EntitySearchBox
           onSelectEntity={(id, label) => void selectEntity(id, label)}
+          onSelectCui={(cui) => void inspectProjectCui(cui)}
         />
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-1">
           <div
             role="tablist"
             aria-label="Vistas del explorador"
@@ -202,6 +314,7 @@ export function WorkbenchRoot() {
             {(
               [
                 ["avance", "Avance"],
+                ["proyectos", "Proyectos (CUI)"],
                 ["compare", "Comparar"],
                 ["series", "Historia 2020-2026"],
               ] as const
@@ -211,7 +324,16 @@ export function WorkbenchRoot() {
                 type="button"
                 role="tab"
                 aria-selected={activeTab === id}
-                onClick={() => setActiveTab(id)}
+                onClick={() => {
+                  setActiveTab(id);
+                  if (
+                    id === "proyectos" &&
+                    selectedId !== "NATIONAL" &&
+                    projectsEnv.entity?.id !== selectedId
+                  ) {
+                    void loadEntityProjects(selectedId);
+                  }
+                }}
                 className={`px-3.5 py-1.5 rounded-[7px] text-[13px] font-medium transition-all whitespace-nowrap cursor-pointer ${
                   activeTab === id
                     ? "bg-paper-card text-ink shadow-card"
@@ -224,6 +346,35 @@ export function WorkbenchRoot() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {activeTab === "avance" && (
+              <div
+                aria-label="Tipo de gasto"
+                className="inline-flex rounded-control bg-paper-well p-1"
+              >
+                {(
+                  [
+                    ["todo", "Todo"],
+                    ["actividades", "Actividades"],
+                    ["proyectos", "Obras"],
+                  ] as const
+                ).map(([s, lbl]) => (
+                  <button
+                    key={s}
+                    type="button"
+                    aria-pressed={scope === s}
+                    onClick={() => handleScopeSwitch(s)}
+                    className={`px-2.5 py-1 rounded-[7px] text-xs font-medium transition-all cursor-pointer ${
+                      scope === s
+                        ? "bg-paper-card text-ink shadow-card"
+                        : "text-ink-2 hover:text-ink"
+                    }`}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+            )}
+
             <div className="inline-flex rounded-control bg-paper-well p-1">
               <button
                 type="button"
@@ -247,7 +398,7 @@ export function WorkbenchRoot() {
                     : "text-ink-2 hover:text-ink"
                 }`}
               >
-                Cierre mensual
+                Mensual
               </button>
             </div>
 
@@ -292,10 +443,29 @@ export function WorkbenchRoot() {
           exactMode={exactMode}
           nationalAvgPct={NATIONAL_AVG_PCT}
           cliCommand={cliCommand}
-          onRetry={() => void selectEntity(selectedId, selectedLabel, sourceFeed)}
-          onResetNational={() =>
-            void selectEntity("NATIONAL", "República del Perú", "diario")
+          onRetry={() =>
+            void selectEntity(selectedId, selectedLabel, sourceFeed, scope)
           }
+          onResetNational={() => {
+            setScope("todo");
+            void selectEntity("NATIONAL", "República del Perú", "diario", "todo");
+          }}
+        />
+      )}
+
+      {activeTab === "proyectos" && (
+        <ProjectsPanel
+          projectsEnv={projectsEnv}
+          loadingList={loadingProjectsList}
+          listError={projectsListError}
+          activeProject={activeProject}
+          loadingProject={loadingProject}
+          projectError={projectError}
+          exactMode={exactMode}
+          onSelectEntityProjects={(entityId) =>
+            void loadEntityProjects(entityId)
+          }
+          onInspectCui={(cui) => void inspectProjectCui(cui)}
         />
       )}
 
