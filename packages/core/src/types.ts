@@ -162,6 +162,7 @@ export interface CatalogEntity {
   departamento?: string;
   provincia_code?: string;
   provincia?: string;
+  ruc?: string;
   pim_ref?: ExactDecimalString;
 }
 
@@ -198,6 +199,8 @@ export interface CatalogSnapshot {
     categorias: CatalogDimItem[];
     funciones: CatalogDimItem[];
   };
+  ruc_source?: string;
+  ruc_matched_count?: number;
   entities: CatalogEntity[];
 }
 
@@ -209,8 +212,9 @@ export interface ResolvedEntity {
   params: Record<string, string>;
   departamento?: string;
   provincia?: string;
+  ruc?: string;
   resolved_from: string;
-  match: "exact_id" | "sec_ejec" | "ubigeo" | "alias" | "unique_search";
+  match: "exact_id" | "sec_ejec" | "ubigeo" | "ruc" | "alias" | "unique_search";
 }
 
 export interface EntityCandidate {
@@ -220,6 +224,7 @@ export interface EntityCandidate {
   nombre: string;
   departamento?: string;
   provincia?: string;
+  ruc?: string;
   pim_ref?: ExactDecimalString;
   cli: string;
 }

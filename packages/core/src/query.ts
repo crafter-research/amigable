@@ -296,7 +296,15 @@ export function serializeCanonicalParams(
     }
   }
 
-  if (breakdownCode && !seen.has(breakdownCode)) {
+  if (breakdownCode) {
+    if (seen.has(breakdownCode)) {
+      throw new AmigableError({
+        code: "INVALID_PARAMS",
+        message: `Clave duplicada en consulta MEF: la dimensión "${breakdownCode}=" ya está fijada por la entidad o los filtros y no puede repetirse como desglose.`,
+        exitCode: 2,
+        details: { duplicate_code: breakdownCode, dim_params: dimParams },
+      });
+    }
     ordered.push([breakdownCode, ""]);
   }
 
@@ -371,6 +379,78 @@ export function buildNavegarQuery(opts: BuildNavegarOptions): BuiltQuery {
   if (opts.by) {
     const dim = DIMENSIONS[opts.by];
     breakdownCode = dim.mefCode;
+
+    // Guardrail: reject breakdown on a dimension already fixed by the entity or filters
+    // (prevents silent fallback to parent level like MINSA --by pliego or GORE Cusco --by sector).
+    if (breakdownCode in dimParams && dimParams[breakdownCode] !== "") {
+      const entityLabel = opts.entity
+        ? `${opts.entity.nombre} (${opts.entity.id})`
+        : "los filtros aplicados";
+      const suggestions =
+        opts.entity?.kind === "ejecutora" ||
+        opts.entity?.kind === "municipalidad"
+          ? "generica, categoria, proyecto, fuente, rubro, funcion o mes"
+          : "ejecutora, generica, categoria, proyecto, fuente, rubro, funcion o mes";
+      throw new AmigableError({
+        code: "INVALID_DIMENSION",
+        message: `No puedes desagregar por "${opts.by}" (${breakdownCode}=) porque ${entityLabel} ya fija esa dimensión (valor "${dimParams[breakdownCode]}"). Usa una dimensión inferior o de gasto: ${suggestions}.`,
+        exitCode: 2,
+        details: {
+          by: opts.by,
+          code: breakdownCode,
+          fixed_value: dimParams[breakdownCode],
+          entity_id: opts.entity?.id ?? null,
+        },
+        nextSteps: [
+          {
+            why: "Desagregar por genérica de gasto dentro de la entidad",
+            cli: `amigable budget get${opts.entity ? ` --entity ${opts.entity.id}` : ""} --by generica --year ${opts.year}`,
+            mcp: {
+              tool: "query_budget",
+              arguments: {
+                ...(opts.entity ? { entity: opts.entity.id } : {}),
+                by: "generica",
+                year: opts.year,
+              },
+            },
+          },
+        ],
+      });
+    }
+
+    // Guardrail: block cross-level organizational breakdowns (e.g. municipalidad under Gobierno Nacional/Regional)
+    const LOCAL_ONLY_BY = new Set<DimensionKey>([
+      "subtipo_local",
+      "departamento",
+      "provincia",
+      "municipalidad",
+      "mancomunidad",
+    ]);
+    const NAT_REG_ONLY_BY = new Set<DimensionKey>([
+      "sector",
+      "pliego",
+      "ejecutora",
+    ]);
+    if (
+      (dimParams["1"] === "E" || dimParams["1"] === "R") &&
+      LOCAL_ONLY_BY.has(opts.by)
+    ) {
+      throw new AmigableError({
+        code: "INVALID_DIMENSION",
+        message: `La dimensión "${opts.by}" solo aplica a Gobiernos Locales (1=M), no a nivel "${dimParams["1"]}". Usa generica, categoria, proyecto, funcion o ubicacion.`,
+        exitCode: 2,
+        details: { by: opts.by, nivel: dimParams["1"] },
+      });
+    }
+    if (dimParams["1"] === "M" && NAT_REG_ONLY_BY.has(opts.by)) {
+      throw new AmigableError({
+        code: "INVALID_DIMENSION",
+        message: `La dimensión "${opts.by}" solo aplica a Gobierno Nacional/Regional (1=E o 1=R), no a Gobiernos Locales (1=M). Usa generica, categoria, proyecto, fuente o mes.`,
+        exitCode: 2,
+        details: { by: opts.by, nivel: dimParams["1"] },
+      });
+    }
+
     // Guardrail: never enumerate all 54,762 national projects without an entity or category/function filter
     if (
       dim.requiresEntityForUnbounded &&

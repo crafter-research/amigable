@@ -18,6 +18,7 @@ import {
 import { AmigableError, type NextStep } from "./errors.ts";
 import { formatCentavos } from "./parse.ts";
 import {
+  buildFilterParams,
   buildNavegarQuery,
   pathsForSource,
   serializeCanonicalParams,
@@ -203,9 +204,31 @@ export async function fetchParentTotals(
     };
   }
 
-  const summaryBy: DimensionKey = opts.filters?.generica
-    ? "fuente"
-    : "generica";
+  // Choose the first low-cardinality summary dimension (with non-null PIA/PIM)
+  // that is NOT already fixed by entity params or filters (avoids duplicate keys like 14=1&14=).
+  const fixedCodes = new Set<string>([
+    ...Object.keys(opts.entity?.params ?? {}),
+    ...Object.keys(buildFilterParams(opts.filters, opts.catalog)),
+  ]);
+  const summaryCandidates: DimensionKey[] = [
+    "generica",
+    "fuente",
+    "rubro",
+    "funcion",
+    "categoria",
+  ];
+  const summaryBy = summaryCandidates.find(
+    (dimKey) => !fixedCodes.has(DIMENSIONS[dimKey].mefCode),
+  );
+  if (!summaryBy) {
+    throw new AmigableError({
+      code: "INVALID_PARAMS",
+      message:
+        "Todos los ejes de resumen (generica, fuente, rubro, funcion, categoria) ya están filtrados simultáneamente; quita al menos un filtro para calcular totales padre.",
+      exitCode: 2,
+      details: { fixed_codes: [...fixedCodes] },
+    });
+  }
   const built = buildNavegarQuery({
     year: opts.year,
     source,
@@ -435,6 +458,9 @@ export async function queryBudget(
     }
 
     const isServerTruncated = rawRows.length < totalFromServer;
+    // Preserve full server universe before applying client-side filters (`minPim`/`avanceMax`)
+    // so summary & exact rest come directly from all rows whenever `!isServerTruncated`.
+    const allServerRows = rawRows;
 
     // Client-side filters (when requested)
     if (input.minPim !== undefined) {
@@ -465,7 +491,11 @@ export async function queryBudget(
     const slicedRaw = rawRows.slice(0, top);
     const isTruncated = isServerTruncated || slicedRaw.length < rawRows.length;
 
-    // Obtain authoritative parent totals when needed (truncated, mes/trimestre, or filtered window)
+    // Obtain authoritative parent totals:
+    // - Whenever we already have the complete server universe (`!isServerTruncated`) and the
+    //   breakdown includes PIA/PIM (`!piaPimNull`), sum `allServerRows` directly (exact to the centavo,
+    //   zero extra HTTP hop, immune to filter/breakdown parent drift).
+    // - Only fetch `fetchParentTotals` when server truncated rows or the breakdown omits PIA/PIM (mes/trimestre).
     let parentTotals: {
       pia_c: number | null;
       pim_c: number | null;
@@ -476,11 +506,7 @@ export async function queryBudget(
       girado_c: number;
     };
 
-    const needsParentFetch =
-      isTruncated ||
-      DIMENSIONS[byKey].piaPimNull ||
-      input.minPim !== undefined ||
-      input.avanceMax !== undefined;
+    const needsParentFetch = isServerTruncated || DIMENSIONS[byKey].piaPimNull;
 
     if (needsParentFetch) {
       const parent = await fetchParentTotals(transport, {
@@ -503,12 +529,12 @@ export async function queryBudget(
       // Verify monthly sum parity against annual devengado when `by === "mes"` and all months returned
       if (
         byKey === "mes" &&
-        !isTruncated &&
+        !isServerTruncated &&
         input.minPim === undefined &&
         input.avanceMax === undefined
       ) {
-        const mesSum = sumRawRows(mainRes.parsed.rows);
-        if (mesSum.devengado_c !== parentTotals.devengado_c) {
+        const mesSum = sumRawRows(allServerRows);
+        if (Math.abs(mesSum.devengado_c - parentTotals.devengado_c) >= 100) {
           warnings.push({
             code: "TOTAL_MISMATCH",
             message: `Suma mensual de devengado (${formatCentavos(mesSum.devengado_c)}) difiere del devengado anual (${formatCentavos(parentTotals.devengado_c)}).`,
@@ -516,7 +542,7 @@ export async function queryBudget(
         }
       }
     } else {
-      parentTotals = sumRawRows(mainRes.parsed.rows);
+      parentTotals = sumRawRows(allServerRows);
     }
 
     const summary: SummaryMetrics = buildSummaryMetrics(parentTotals);
@@ -555,6 +581,26 @@ export async function queryBudget(
       input.avanceMax === undefined &&
       !DIMENSIONS[byKey].piaPimNull
     ) {
+      const shownSum = sumRawRows(slicedRaw);
+      if (
+        !summary.secuencia_invertida &&
+        ((parentTotals.pim_c !== null &&
+          shownSum.pim_c !== null &&
+          parentTotals.pim_c + 100 < shownSum.pim_c) ||
+          parentTotals.devengado_c + 100 < shownSum.devengado_c)
+      ) {
+        throw new AmigableError({
+          code: "TOTAL_MISMATCH",
+          message: `Inconsistencia en totales: el total padre (PIM ${parentTotals.pim_c !== null ? formatCentavos(parentTotals.pim_c) : "null"}, devengado ${formatCentavos(parentTotals.devengado_c)}) es menor que la suma de las filas mostradas (PIM ${shownSum.pim_c !== null ? formatCentavos(shownSum.pim_c) : "null"}, devengado ${formatCentavos(shownSum.devengado_c)}). Se aborta para no devolver un resto negativo.`,
+          exitCode: 5,
+          details: {
+            parent_pim_c: parentTotals.pim_c,
+            shown_pim_c: shownSum.pim_c,
+            parent_devengado_c: parentTotals.devengado_c,
+            shown_devengado_c: shownSum.devengado_c,
+          },
+        });
+      }
       pageInfo = {
         total: totalCandidateCount,
         returned: enrichedRows.length,
@@ -1607,7 +1653,7 @@ export function getCliSchema(command?: string) {
     ok: true as const,
     schemaVersion: "1" as const,
     name: "amigable",
-    version: "0.1.2",
+    version: "0.1.3",
     reglas_version: REGLAS_VERSION,
     supported_years: [MIN_SUPPORTED_YEAR, MAX_SUPPORTED_YEAR],
     max_psize: MAX_PSIZE,

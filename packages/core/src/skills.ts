@@ -77,15 +77,18 @@ amigable mcp
 
 Protocolo **MCP \`2026-07-28\`** (\`server/discover\`, \`_meta\` stateless, \`notifications/cancelled\`, \`notifications/progress\`) con compatibilidad legacy \`2025-11-25\`..\`2024-11-05\` y extensión **SEP-2640 Skills over MCP** (\`io.modelcontextprotocol/skills\`, \`skills/list\`, \`skills/get\`, \`resources/directory/read\`, URIs \`skill://amigable/SKILL.md\`, \`skill://operario/SKILL.md\`, \`skill://auditoria/SKILL.md\` con digests \`sha256:\`).
 
-7 tools read-only:
+10 tools read-only:
 
-- \`search_entity\`: busca entidades en el catálogo 2026 (0 GETs).
-- \`query_budget\`: consulta una entidad/dimensión con los 6 grupos de filtros MEF y \`--source\`.
+- \`search_entity\`: busca entidades en el catálogo 2026 (3,177 entidades, 1,835 con RUC SUNAT, 0 GETs; acepta nombre, sigla, entity_id, UBIGEO, SEC_EJEC o RUC de 11 dígitos).
+- \`get_overview\`: resumen ejecutivo 1-call (cascada SIAF, saldos, cuello de botella, genéricas y top 5 proyectos por saldo).
+- \`query_budget\`: consulta una entidad/dimensión con todos los filtros MEF (incl. proyecto, división, grupo funcional, subgenérica, específica) y \`--source\`.
 - \`compare_entities\`: compara y rankea 2 a 10 entidades y cruza sus programas (\`by: "categoria"\`).
 - \`query_series\`: serie temporal anual (2016-2026) o mensual continua (\`YYYY-MM\`).
-- \`project_alerts\`: proyectos de inversión ordenados por saldo por devengar.
-- \`get_project\`: desagrega un CUI por nivel (\`E/R/M\`) y ejecutoras con enlace Invierte.pe SSI.
-- \`get_methodology\`: lee \`ejecucion\`, \`trampas\`, \`reglas\` o \`dimensiones\`.
+- \`project_alerts\`: proyectos de inversión ordenados por saldo por devengar con alertas determinísticas.
+- \`get_project\`: desagrega un CUI por nivel (\`E/R/M\`) y ejecutoras + ficha Invierte.pe SSI (avance físico F12-B vs financiero).
+- \`list_catalog\`: lista offline programas (91), funciones (25), fuentes, rubros o genéricas.
+- \`server_status\`: estado del servidor, cortes SIAF diario y mensual, y cobertura del catálogo.
+- \`get_methodology\`: lee \`ejecucion\`, \`trampas\`, \`reglas\` o \`dimensiones\` (parámetro \`doc\`).
 
 ## Cargar más contexto
 

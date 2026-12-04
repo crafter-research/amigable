@@ -5,6 +5,7 @@ export interface EntityItem {
   nombre: string;
   kind: string;
   departamento: string | null;
+  ruc: string | null;
   aliases: string[];
 }
 

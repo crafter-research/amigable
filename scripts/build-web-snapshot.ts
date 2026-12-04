@@ -20,6 +20,7 @@ const entityIndex = catalog.entities.map((e) => ({
   nombre: e.nombre,
   kind: e.kind,
   departamento: e.departamento ?? null,
+  ruc: e.ruc ?? null,
   aliases: [e.sec_ejec, e.ubigeo, e.pliego].filter(Boolean) as string[],
 }));
 writeFileSync(

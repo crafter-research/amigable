@@ -111,7 +111,7 @@ export function EntitySearchBox({
     const matches: EntityItem[] = [];
     for (const ent of ALL_ENTITIES) {
       const hay = norm(
-        `${ent.id} ${ent.nombre} ${ent.departamento ?? ""} ${ent.aliases.join(" ")}`,
+        `${ent.id} ${ent.ruc ?? ""} ${ent.nombre} ${ent.departamento ?? ""} ${ent.aliases.join(" ")}`,
       );
       if (hay.includes(q)) {
         matches.push(ent);
@@ -331,6 +331,7 @@ export function EntitySearchBox({
                         <div className="text-xs text-ink-3">
                           {KIND_LABELS[m.kind] ?? m.kind}
                           {m.departamento ? ` · ${m.departamento}` : ""}
+                          {m.ruc ? ` · RUC ${m.ruc}` : ""}
                         </div>
                       </div>
                       <span className="font-mono text-xs text-accent shrink-0">

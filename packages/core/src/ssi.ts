@@ -257,58 +257,68 @@ export async function fetchSsiProjectFicha(
     });
   }
 
-  const defaultTimeout = process.env.VERCEL === "1" ? 5_000 : 10_000;
+  const isCloud = process.env.VERCEL === "1";
+  const defaultTimeout = isCloud ? 8_000 : 12_000;
   const timeoutMs = opts.timeoutMs ?? defaultTimeout;
+  const maxAttempts = isCloud || opts.fetchImpl ? 1 : 2;
   const body = `id=${encodeURIComponent(cui)}&tipo=SSI`;
-  try {
-    let status: number;
-    let text: string;
-    if (opts.fetchImpl) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const res = await opts.fetchImpl(SSI_DET_ENDPOINT, {
-          method: "POST",
-          signal: controller.signal,
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-            "User-Agent": USER_AGENT,
-            Accept: "application/json, text/plain, */*",
-          },
-          body,
-        });
-        status = res.status;
-        text = await res.text();
-      } finally {
-        clearTimeout(timer);
-      }
-    } else {
-      const res = await postFormStrictTls(SSI_DET_ENDPOINT, body, timeoutMs);
-      status = res.status;
-      text = res.text;
-    }
 
-    if (status < 200 || status >= 300) {
-      return { ok: false, reason: `Invierte.pe SSI devolvió HTTP ${status}` };
-    }
-    let json: unknown;
+  let lastReason = "Error desconocido consultando Invierte.pe SSI";
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      json = JSON.parse(text);
-    } catch {
-      return { ok: false, reason: "Respuesta no-JSON desde Invierte.pe SSI" };
+      let status: number;
+      let text: string;
+      if (opts.fetchImpl) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await opts.fetchImpl(SSI_DET_ENDPOINT, {
+            method: "POST",
+            signal: controller.signal,
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+              "User-Agent": USER_AGENT,
+              Accept: "application/json, text/plain, */*",
+            },
+            body,
+          });
+          status = res.status;
+          text = await res.text();
+        } finally {
+          clearTimeout(timer);
+        }
+      } else {
+        const res = await postFormStrictTls(SSI_DET_ENDPOINT, body, timeoutMs);
+        status = res.status;
+        text = res.text;
+      }
+
+      if (status < 200 || status >= 300) {
+        lastReason = `Invierte.pe SSI devolvió HTTP ${status}`;
+        if (status >= 500 && attempt < maxAttempts) continue;
+        return { ok: false, reason: lastReason };
+      }
+      let json: unknown;
+      try {
+        json = JSON.parse(text);
+      } catch {
+        return { ok: false, reason: "Respuesta no-JSON desde Invierte.pe SSI" };
+      }
+      const ficha = parseSsiDetPayload(cui, json);
+      if (!ficha) {
+        return {
+          ok: false,
+          reason: `CUI ${cui} sin ficha detallada registrada en Invierte.pe SSI`,
+        };
+      }
+      return { ok: true, ficha };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      lastReason = isCloud
+        ? `Invierte.pe SSI (ofi5.mef.gob.pe) no respondió en ${timeoutMs} ms desde la nube (${msg}); ofi5 suele restringir IPs de datacenter. Consulta la ficha en vivo localmente con \`npx amigable project get ${cui}\` o en ${buildSsiUrl(cui)}.`
+        : `No se pudo consultar Invierte.pe SSI (${msg})`;
+      if (attempt < maxAttempts) continue;
     }
-    const ficha = parseSsiDetPayload(cui, json);
-    if (!ficha) {
-      return {
-        ok: false,
-        reason: `CUI ${cui} sin ficha detallada registrada en Invierte.pe SSI`,
-      };
-    }
-    return { ok: true, ficha };
-  } catch (err) {
-    return {
-      ok: false,
-      reason: `No se pudo consultar Invierte.pe SSI (${err instanceof Error ? err.message : String(err)})`,
-    };
   }
+  return { ok: false, reason: lastReason };
 }

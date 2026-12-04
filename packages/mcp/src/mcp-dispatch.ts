@@ -1,17 +1,21 @@
-import { z } from "zod";
+import type { z } from "zod";
 import {
+  AMIGABLE_VERSION,
   AmigableError,
   DEFAULT_YEAR,
-  METHODOLOGY_DOCS,
+  type WarningItem,
   compareEntities,
-  formatCentavosHuman,
+  defaultTransport,
+  getAvance,
   getMethodologyDoc,
   getProjectAlerts,
   getProjectByCui,
+  listCatalogDimension,
   loadCatalog,
   parseCentavos,
   queryBudget,
   querySeries,
+  runDoctor,
   searchEntities,
 } from "../../core/src/index.ts";
 import {
@@ -30,22 +34,25 @@ import {
   readSkillDirectory,
   readSkillResource,
 } from "./mcp-skills.ts";
+import {
+  CompareEntitiesArgs,
+  GetMethodologyArgs,
+  GetOverviewArgs,
+  GetProjectArgs,
+  ListCatalogArgs,
+  ProjectAlertsArgs,
+  QueryBudgetArgs,
+  QuerySeriesArgs,
+  SearchEntityArgs,
+  ServerStatusArgs,
+  TOOL_CATALOG,
+} from "./mcp-tools-schema.ts";
+
+export { TOOL_CATALOG, type ToolDescriptor } from "./mcp-tools-schema.ts";
 
 export interface DispatchRuntime {
   signal?: AbortSignal;
   onProgress?: (message: string) => void;
-}
-
-export interface ToolDescriptor {
-  name: string;
-  title: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-  annotations: {
-    readOnlyHint: true;
-    idempotentHint: true;
-    openWorldHint: boolean;
-  };
 }
 
 const LEGACY_RESOURCES = [
@@ -80,363 +87,6 @@ const LEGACY_RESOURCES = [
   },
 ] as const;
 
-export const TOOL_CATALOG: readonly ToolDescriptor[] = [
-  {
-    name: "search_entity",
-    title: "Buscar entidad del Estado peruano (MEF)",
-    description:
-      "Busca entidades públicas en el catálogo local 2026 (3,177 entidades, 0 llamadas de red). Detecta entidades fuera del SIAF (EsSalud, FONAFE) y desambigua los 4 sentidos presupuestales de Cusco, Lima y Callao.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        query: {
-          type: "string",
-          minLength: 1,
-          description:
-            "Nombre, sigla (MINSA, MML, GORE), UBIGEO, SEC_EJEC o entity_id.",
-        },
-        type: {
-          type: "string",
-          description:
-            "Filtro opcional: nivel, sector, pliego, gore, ejecutora, municipalidad, mancomunidad, munis, territorio.",
-        },
-        departamento: {
-          type: "string",
-          description: "Filtro opcional por departamento.",
-        },
-        limit: {
-          type: "integer",
-          minimum: 1,
-          maximum: 25,
-          description: "Máximo de candidatos (default 8).",
-        },
-      },
-      required: ["query"],
-      additionalProperties: false,
-    },
-    annotations: {
-      readOnlyHint: true,
-      idempotentHint: true,
-      openWorldHint: false,
-    },
-  },
-  {
-    name: "query_budget",
-    title: "Consultar ejecución presupuestal (MEF Consulta Amigable)",
-    description:
-      "Consulta PIA, PIM, Certificación, Compromiso Anual/Mensual, Devengado, Girado, saldos por fase y cuello de botella en centavos exactos (2016-2026) con validación fail-closed.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        entity: {
-          type: "string",
-          description:
-            "entity_id (ej. 'E.11.011', 'MUNI.300684') o texto único (ej. 'minsa'). Omitir para Total Nacional.",
-        },
-        year: {
-          type: "integer",
-          minimum: 2016,
-          maximum: 2026,
-          description: "Año fiscal 2016-2026 (default 2026).",
-        },
-        source: {
-          type: "string",
-          enum: ["diario", "mensual"],
-          description:
-            "Fuente MEF: diario (D-1, default) o mensual (cierre mensual).",
-        },
-        by: {
-          type: "string",
-          description:
-            "Dimensión de desglose: generica, fuente, rubro, funcion, categoria, proyecto, mes, trimestre, nivel, sector, pliego, ejecutora, municipalidad, departamento, provincia, ubicacion.",
-        },
-        filters: {
-          type: "object",
-          properties: {
-            funcion: { type: "string" },
-            categoria: { type: "string" },
-            fuente: { type: "string" },
-            rubro: { type: "string" },
-            generica: { type: "string" },
-            ubicacion: { type: "string" },
-            trimestre: { type: "string" },
-          },
-          additionalProperties: false,
-        },
-        scope: {
-          type: "string",
-          enum: ["todo", "actividades", "proyectos"],
-        },
-        sort: {
-          type: "string",
-          description:
-            "Orden: -pim, -devengado, -avance, -saldo, -certificacion.",
-        },
-        top: {
-          type: "integer",
-          minimum: 1,
-          maximum: 50,
-          description: "Máximo de filas (default 15, max 50).",
-        },
-        compareYear: {
-          type: "integer",
-          minimum: 2016,
-          maximum: 2026,
-          description: "Año a comparar (con by='mes').",
-        },
-      },
-      additionalProperties: false,
-    },
-    annotations: {
-      readOnlyHint: true,
-      idempotentHint: true,
-      openWorldHint: true,
-    },
-  },
-  {
-    name: "compare_entities",
-    title: "Comparar y rankear 2 a 10 entidades y sus programas (MEF)",
-    description:
-      "Compara entre 2 y 10 entidades públicas lado a lado bajo el mismo corte SIAF y opcionalmente cruza sus programas presupuestales, funciones o genéricas en común.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        entities: {
-          type: "array",
-          items: { type: "string", minLength: 1 },
-          minItems: 2,
-          maxItems: 10,
-        },
-        year: { type: "integer", minimum: 2016, maximum: 2026 },
-        source: { type: "string", enum: ["diario", "mensual"] },
-        by: {
-          type: "string",
-          enum: [
-            "categoria",
-            "funcion",
-            "generica",
-            "fuente",
-            "rubro",
-            "ubicacion",
-          ],
-        },
-        filters: {
-          type: "object",
-          properties: {
-            categoria: { type: "string" },
-            funcion: { type: "string" },
-            fuente: { type: "string" },
-            rubro: { type: "string" },
-            generica: { type: "string" },
-            ubicacion: { type: "string" },
-          },
-          additionalProperties: false,
-        },
-        scope: { type: "string", enum: ["todo", "actividades", "proyectos"] },
-        sort: { type: "string" },
-        top: { type: "integer", minimum: 1, maximum: 30 },
-      },
-      required: ["entities"],
-      additionalProperties: false,
-    },
-    annotations: {
-      readOnlyHint: true,
-      idempotentHint: true,
-      openWorldHint: true,
-    },
-  },
-  {
-    name: "query_series",
-    title: "Consultar serie temporal presupuestal (anual o mensual)",
-    description:
-      "Extrae serie temporal anual (2016-2026) o mensual continua (YYYY-MM, max 5 años) filtrada por entidad y cualquiera de los 6 grupos de filtros MEF.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        entity: { type: "string" },
-        from: { type: "integer", minimum: 2016, maximum: 2026 },
-        to: { type: "integer", minimum: 2016, maximum: 2026 },
-        freq: { type: "string", enum: ["anual", "mensual"] },
-        source: { type: "string", enum: ["diario", "mensual"] },
-        filters: {
-          type: "object",
-          properties: {
-            categoria: { type: "string" },
-            proyecto: { type: "string" },
-            funcion: { type: "string" },
-            fuente: { type: "string" },
-            rubro: { type: "string" },
-            generica: { type: "string" },
-            ubicacion: { type: "string" },
-          },
-          additionalProperties: false,
-        },
-        scope: { type: "string", enum: ["todo", "actividades", "proyectos"] },
-      },
-      additionalProperties: false,
-    },
-    annotations: {
-      readOnlyHint: true,
-      idempotentHint: true,
-      openWorldHint: true,
-    },
-  },
-  {
-    name: "project_alerts",
-    title: "Alertas y ranking de proyectos de inversión por saldo (MEF)",
-    description:
-      "Lista proyectos de inversión de una entidad ordenados por mayor saldo por devengar con banderas determinísticas y enlace Invierte.pe SSI.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        entity: { type: "string", minLength: 1 },
-        year: { type: "integer", minimum: 2016, maximum: 2026 },
-        source: { type: "string", enum: ["diario", "mensual"] },
-        top: { type: "integer", minimum: 1, maximum: 50 },
-        minPim: { type: "number", minimum: 0 },
-        avanceMax: { type: "number", minimum: 0, maximum: 100 },
-      },
-      required: ["entity"],
-      additionalProperties: false,
-    },
-    annotations: {
-      readOnlyHint: true,
-      idempotentHint: true,
-      openWorldHint: true,
-    },
-  },
-  {
-    name: "get_project",
-    title: "Inspeccionar proyecto de inversión por CUI (MEF)",
-    description:
-      "Desagrega un proyecto de inversión por CUI (7 dígitos) por nivel de gobierno (E/R/M) y unidades ejecutoras, con enlace directo a Invierte.pe SSI.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        cui: { type: "string", minLength: 4, maxLength: 8 },
-        year: { type: "integer", minimum: 2016, maximum: 2026 },
-      },
-      required: ["cui"],
-      additionalProperties: false,
-    },
-    annotations: {
-      readOnlyHint: true,
-      idempotentHint: true,
-      openWorldHint: true,
-    },
-  },
-  {
-    name: "get_methodology",
-    title: "Leer metodología SIAF, trampas MEF y reglas de alertas",
-    description:
-      "Devuelve la documentación verificada del dominio presupuestal peruano (ejecucion, trampas, reglas o dimensiones).",
-    inputSchema: {
-      type: "object",
-      properties: {
-        doc: {
-          type: "string",
-          enum: [...METHODOLOGY_DOCS],
-        },
-      },
-      additionalProperties: false,
-    },
-    annotations: {
-      readOnlyHint: true,
-      idempotentHint: true,
-      openWorldHint: false,
-    },
-  },
-];
-
-const SearchEntityArgs = z.object({
-  query: z.string().min(1),
-  type: z.string().optional(),
-  departamento: z.string().optional(),
-  limit: z.number().int().min(1).max(25).optional(),
-});
-
-const QueryBudgetArgs = z.object({
-  entity: z.string().optional(),
-  year: z.number().int().min(2016).max(2026).optional(),
-  source: z.enum(["diario", "mensual"]).optional(),
-  by: z.string().optional(),
-  filters: z
-    .object({
-      funcion: z.string().optional(),
-      categoria: z.string().optional(),
-      fuente: z.string().optional(),
-      rubro: z.string().optional(),
-      generica: z.string().optional(),
-      ubicacion: z.string().optional(),
-      trimestre: z.string().optional(),
-    })
-    .optional(),
-  scope: z.enum(["todo", "actividades", "proyectos"]).optional(),
-  sort: z.string().optional(),
-  top: z.number().int().min(1).max(50).optional(),
-  compareYear: z.number().int().min(2016).max(2026).optional(),
-});
-
-const CompareEntitiesArgs = z.object({
-  entities: z.array(z.string().min(1)).min(2).max(10),
-  year: z.number().int().min(2016).max(2026).optional(),
-  source: z.enum(["diario", "mensual"]).optional(),
-  by: z
-    .enum(["categoria", "funcion", "generica", "fuente", "rubro", "ubicacion"])
-    .optional(),
-  filters: z
-    .object({
-      categoria: z.string().optional(),
-      funcion: z.string().optional(),
-      fuente: z.string().optional(),
-      rubro: z.string().optional(),
-      generica: z.string().optional(),
-      ubicacion: z.string().optional(),
-    })
-    .optional(),
-  scope: z.enum(["todo", "actividades", "proyectos"]).optional(),
-  sort: z.string().optional(),
-  top: z.number().int().min(1).max(30).optional(),
-});
-
-const QuerySeriesArgs = z.object({
-  entity: z.string().optional(),
-  from: z.number().int().min(2016).max(2026).optional(),
-  to: z.number().int().min(2016).max(2026).optional(),
-  freq: z.enum(["anual", "mensual"]).optional(),
-  source: z.enum(["diario", "mensual"]).optional(),
-  filters: z
-    .object({
-      categoria: z.string().optional(),
-      proyecto: z.string().optional(),
-      funcion: z.string().optional(),
-      fuente: z.string().optional(),
-      rubro: z.string().optional(),
-      generica: z.string().optional(),
-      ubicacion: z.string().optional(),
-    })
-    .optional(),
-  scope: z.enum(["todo", "actividades", "proyectos"]).optional(),
-});
-
-const ProjectAlertsArgs = z.object({
-  entity: z.string().min(1),
-  year: z.number().int().min(2016).max(2026).optional(),
-  source: z.enum(["diario", "mensual"]).optional(),
-  top: z.number().int().min(1).max(50).optional(),
-  minPim: z.number().min(0).optional(),
-  avanceMax: z.number().min(0).max(100).optional(),
-});
-
-const GetProjectArgs = z.object({
-  cui: z.string().min(4).max(8),
-  year: z.number().int().min(2016).max(2026).optional(),
-});
-
-const GetMethodologyArgs = z.object({
-  doc: z.enum(["ejecucion", "trampas", "reglas", "dimensiones"]).optional(),
-});
-
 function escapeMd(raw: string): string {
   return raw
     .replace(/\\/g, "\\\\")
@@ -445,10 +95,54 @@ function escapeMd(raw: string): string {
     .replace(/[\r\n]+/g, " ");
 }
 
+/**
+ * Formats exact decimal soles consistently with amigable.crafter.ing:
+ * always prefixes `S/` and uses unambiguous `mil M` instead of `MM`.
+ */
 function decToHuman(dec: string | null): string {
   if (dec === null) return "n/a";
   const c = parseCentavos(dec);
-  return c === null ? dec : formatCentavosHuman(c);
+  if (c === null) return dec;
+  const soles = c / 100;
+  const abs = Math.abs(soles);
+  const sign = soles < 0 ? "-" : "";
+  if (abs >= 1_000_000_000) {
+    return `${sign}S/ ${(abs / 1_000_000_000).toFixed(2)} mil M`;
+  }
+  if (abs >= 1_000_000) {
+    return `${sign}S/ ${(abs / 1_000_000).toFixed(1)} M`;
+  }
+  if (abs >= 1_000) {
+    return `${sign}S/ ${(abs / 1_000).toFixed(1)} mil`;
+  }
+  return `${sign}S/ ${abs.toFixed(0)}`;
+}
+
+function renderWarningsLines(warnings: WarningItem[] | undefined): string[] {
+  if (!warnings || warnings.length === 0) return [];
+  return [
+    "",
+    "Avisos:",
+    ...warnings.map((w) => `- [${w.code}] ${escapeMd(w.message)}`),
+  ];
+}
+
+function invalidInputResult(
+  toolName: string,
+  zodError: z.ZodError,
+): Record<string, unknown> {
+  const issues = zodError.issues.map((i) => {
+    const path = i.path.length > 0 ? i.path.join(".") : "(raíz)";
+    return `${path}: ${i.message}`;
+  });
+  return toolErrorResult(
+    new AmigableError({
+      code: "INVALID_PARAMS",
+      message: `Argumentos inválidos para ${toolName}: ${issues.join("; ")}`,
+      exitCode: 2,
+      details: { tool: toolName, issues: zodError.issues },
+    }),
+  );
 }
 
 function toolErrorResult(err: unknown): Record<string, unknown> {
@@ -502,9 +196,7 @@ async function callTool(
     switch (name) {
       case "search_entity": {
         const parsed = SearchEntityArgs.safeParse(rawArgs ?? {});
-        if (!parsed.success) {
-          throw new ProtocolError(-32602, parsed.error.message);
-        }
+        if (!parsed.success) return invalidInputResult(name, parsed.error);
         const catalog = loadCatalog(DEFAULT_YEAR);
         const res = searchEntities(catalog, {
           query: parsed.data.query,
@@ -517,19 +209,20 @@ async function callTool(
           schemaVersion: "1",
           catalog_year: catalog.year,
           catalog_as_of: catalog.as_of,
+          ruc_matched_count: catalog.ruc_matched_count ?? null,
           exact_match: res.exact_match,
           territorial_disambiguation: res.territorial_disambiguation,
           candidates: res.candidates,
         };
         const lines = res.exact_match
           ? [
-              `Coincidencia única: ${escapeMd(res.exact_match.id)} | ${escapeMd(res.exact_match.nombre)} (${res.exact_match.kind})`,
+              `Coincidencia única: \`${escapeMd(res.exact_match.id)}\` | ${escapeMd(res.exact_match.nombre)} (${res.exact_match.kind}${res.exact_match.ruc ? `, RUC ${res.exact_match.ruc}` : ""})`,
             ]
           : [
               `Candidatos para "${escapeMd(parsed.data.query)}" (${res.candidates.length}):`,
               ...res.candidates.map(
                 (c) =>
-                  `- \`${escapeMd(c.id)}\` (${c.kind}): ${escapeMd(c.nombre)}`,
+                  `- \`${escapeMd(c.id)}\` (${c.kind}${c.ruc ? `, RUC ${c.ruc}` : ""}): ${escapeMd(c.nombre)}`,
               ),
             ];
         return {
@@ -538,11 +231,62 @@ async function callTool(
         };
       }
 
+      case "get_overview": {
+        const parsed = GetOverviewArgs.safeParse(rawArgs ?? {});
+        if (!parsed.success) return invalidInputResult(name, parsed.error);
+        const res = await getAvance({
+          entity: parsed.data.entity,
+          year: parsed.data.year,
+          source: parsed.data.source,
+        });
+        assertNotAborted(runtime.signal);
+        const title = res.entity
+          ? `${escapeMd(res.entity.nombre)} (${escapeMd(res.entity.id)}${res.entity.ruc ? `, RUC ${res.entity.ruc}` : ""})`
+          : "Total Nacional";
+        const s = res.summary;
+        const topProy = res.data?.top_proyectos_saldo ?? [];
+        const lines = [
+          `### Resumen ejecutivo: ${title} (${String(res.query.year)}, corte ${res.provenance.as_of})`,
+          ...(s
+            ? [
+                `- PIA: ${decToHuman(s.pia)} | PIM: ${decToHuman(s.pim)} | Certificado: ${decToHuman(s.certificacion)} (${s.pct_certificado ?? "n/a"}%) | Compromiso anual: ${decToHuman(s.comp_anual)} (${s.pct_comprometido ?? "n/a"}%)`,
+                `- Devengado: ${decToHuman(s.devengado)} (${s.avance_pct ?? "n/a"}%) | Girado: ${decToHuman(s.girado)} | Saldo por devengar: ${decToHuman(s.fases.saldo_por_devengar)}`,
+                `- Cuello de botella: ${s.cuello ?? "ninguno (o secuencia invertida)"} | Por certificar: ${decToHuman(s.fases.por_certificar)} | Cert. sin comprometer: ${decToHuman(s.fases.certificado_sin_comprometer)} | Comp. sin devengar: ${decToHuman(s.fases.comprometido_sin_devengar)}`,
+              ]
+            : []),
+          "",
+          "| Código | Concepto | PIM | Devengado | Avance % | Saldo |",
+          "|---|---|---:|---:|---:|---:|",
+          ...res.rows
+            .slice(0, 15)
+            .map(
+              (r) =>
+                `| ${escapeMd(r.alias ?? r.code)} | ${escapeMd(r.label)} | ${decToHuman(r.pim)} | ${decToHuman(r.devengado)} | ${r.avance_pct ?? "n/a"} | ${decToHuman(r.fases.saldo_por_devengar)} |`,
+            ),
+          ...(topProy.length > 0
+            ? [
+                "",
+                "Top proyectos de inversión por saldo por gastar:",
+                ...topProy.map(
+                  (p) =>
+                    `- \`${escapeMd(p.cui ?? p.code)}\`: ${escapeMd(p.label)} | PIM ${decToHuman(p.pim)} | Avance ${p.avance_pct ?? "n/a"}% | Saldo ${decToHuman(p.fases.saldo_por_devengar)}${p.alertas.length > 0 ? ` | Alertas: [${p.alertas.join(", ")}]` : ""}`,
+                ),
+              ]
+            : []),
+          ...renderWarningsLines(res.warnings),
+          "",
+          `Fuente (no oficial): ${res.provenance.citation}`,
+        ];
+        return {
+          content: [{ type: "text", text: lines.join("\n") }],
+          structuredContent: res as unknown as Record<string, unknown>,
+          _meta: { "pe.crafter.amigable/provenance": res.provenance },
+        };
+      }
+
       case "query_budget": {
         const parsed = QueryBudgetArgs.safeParse(rawArgs ?? {});
-        if (!parsed.success) {
-          throw new ProtocolError(-32602, parsed.error.message);
-        }
+        if (!parsed.success) return invalidInputResult(name, parsed.error);
         const res = await queryBudget({
           ...parsed.data,
           top: Math.min(parsed.data.top ?? 15, 50),
@@ -550,10 +294,11 @@ async function callTool(
         });
         assertNotAborted(runtime.signal);
         const title = res.entity
-          ? `${escapeMd(res.entity.nombre)} (${escapeMd(res.entity.id)})`
+          ? `${escapeMd(res.entity.nombre)} (${escapeMd(res.entity.id)}${res.entity.ruc ? `, RUC ${res.entity.ruc}` : ""})`
           : "Total Nacional";
+        const cmp = res.compare;
         const lines = [
-          `### ${title} — ${String(res.query.year)} (corte ${res.provenance.as_of})`,
+          `### ${title} (${String(res.query.year)}, corte ${res.provenance.as_of})`,
           ...(res.summary
             ? [
                 `- PIM: ${decToHuman(res.summary.pim)} | Devengado: ${decToHuman(res.summary.devengado)} (${res.summary.avance_pct ?? "n/a"}%) | Saldo: ${decToHuman(res.summary.fases.saldo_por_devengar)}`,
@@ -568,6 +313,29 @@ async function callTool(
               (r) =>
                 `| ${escapeMd(r.alias ?? r.code)} | ${escapeMd(r.label)} | ${decToHuman(r.pim)} | ${decToHuman(r.devengado)} | ${r.avance_pct ?? "n/a"} |`,
             ),
+          ...(res.page?.truncated && res.page.rest
+            ? [
+                `- Resto (${res.page.rest.rows_omitted} filas omitidas): PIM ${decToHuman(res.page.rest.pim)} | Devengado ${decToHuman(res.page.rest.devengado)} (${res.page.rest.avance_pct ?? "n/a"}%)`,
+              ]
+            : []),
+          ...(cmp
+            ? [
+                "",
+                `Comparativa interanual vs ${cmp.compare_year} (corte ${cmp.compare_as_of}): PIM ${cmp.compare_year}: ${decToHuman(cmp.compare_pim)} | PIM ${String(res.query.year)}: ${decToHuman(cmp.current_pim)}`,
+                ...(cmp.months.length > 0
+                  ? [
+                      "",
+                      `| Mes | ${String(res.query.year)} acum. % | ${String(cmp.compare_year)} acum. % | Brecha pp |`,
+                      "|---|---:|---:|---:|",
+                      ...cmp.months.map(
+                        (m) =>
+                          `| ${escapeMd(m.label)} | ${m.current_avance_pct ?? "n/a"} | ${m.compare_avance_pct ?? "n/a"} | ${m.brecha_pp !== null ? `${m.brecha_pp >= 0 ? "+" : ""}${m.brecha_pp}` : "n/a"} |`,
+                      ),
+                    ]
+                  : []),
+              ]
+            : []),
+          ...renderWarningsLines(res.warnings),
           "",
           `Fuente (no oficial): ${res.provenance.citation}`,
         ];
@@ -580,9 +348,7 @@ async function callTool(
 
       case "compare_entities": {
         const parsed = CompareEntitiesArgs.safeParse(rawArgs ?? {});
-        if (!parsed.success) {
-          throw new ProtocolError(-32602, parsed.error.message);
-        }
+        if (!parsed.success) return invalidInputResult(name, parsed.error);
         const res = await compareEntities({
           ...parsed.data,
           top: parsed.data.top ?? 15,
@@ -590,6 +356,7 @@ async function callTool(
         });
         assertNotAborted(runtime.signal);
         const comp = res.data?.comparison ?? [];
+        const matrix = res.data?.matrix ?? [];
         const lines = [
           `### Comparativo (${String(res.query.year)}, corte ${res.provenance.as_of})`,
           "",
@@ -599,6 +366,24 @@ async function callTool(
             (c) =>
               `| ${c.rank} | ${escapeMd(c.entity.nombre)} (${escapeMd(c.entity.id)}) | ${decToHuman(c.summary.pim)} | ${decToHuman(c.summary.devengado)} | ${c.summary.avance_pct ?? "n/a"} | ${decToHuman(c.summary.fases.saldo_por_devengar)} |`,
           ),
+          ...(matrix.length > 0
+            ? [
+                "",
+                `Cruce por ${String(res.data?.by ?? "dimensión")} (top ${Math.min(matrix.length, 10)}):`,
+                `| Código | Concepto | Entidades | PIM total | ${comp.map((c) => escapeMd(c.entity.id)).join(" | ")} |`,
+                `|---|---|---:|---:|${comp.map(() => "---:").join("|")}|`,
+                ...matrix.slice(0, 10).map((m) => {
+                  const cells = comp.map((c) => {
+                    const cell = m.by_entity[c.entity.id];
+                    return cell
+                      ? `${decToHuman(cell.pim)} (${cell.avance_pct ?? "n/a"}%)`
+                      : "-";
+                  });
+                  return `| ${escapeMd(m.code)} | ${escapeMd(m.label)} | ${m.shared_count}/${comp.length} | ${decToHuman(m.total_pim)} | ${cells.join(" | ")} |`;
+                }),
+              ]
+            : []),
+          ...renderWarningsLines(res.warnings),
           "",
           `Fuente (no oficial): ${res.provenance.citation}`,
         ];
@@ -611,9 +396,7 @@ async function callTool(
 
       case "query_series": {
         const parsed = QuerySeriesArgs.safeParse(rawArgs ?? {});
-        if (!parsed.success) {
-          throw new ProtocolError(-32602, parsed.error.message);
-        }
+        if (!parsed.success) return invalidInputResult(name, parsed.error);
         const res = await querySeries({
           ...parsed.data,
           onProgress: runtime.onProgress,
@@ -631,6 +414,7 @@ async function callTool(
               (pt) =>
                 `| ${pt.period} | ${decToHuman(pt.pim)} | ${decToHuman(pt.devengado)} | ${pt.avance_acumulado_pct ?? pt.avance_pct ?? "n/a"} | ${pt.yoy_devengado_pct !== null ? `${pt.yoy_devengado_pct}%` : "-"} |`,
             ),
+          ...renderWarningsLines(res.warnings),
           "",
           `Fuente (no oficial): ${res.provenance.citation}`,
         ];
@@ -643,20 +427,25 @@ async function callTool(
 
       case "project_alerts": {
         const parsed = ProjectAlertsArgs.safeParse(rawArgs ?? {});
-        if (!parsed.success) {
-          throw new ProtocolError(-32602, parsed.error.message);
-        }
+        if (!parsed.success) return invalidInputResult(name, parsed.error);
         const res = await getProjectAlerts({
           ...parsed.data,
           top: Math.min(parsed.data.top ?? 15, 50),
         });
         assertNotAborted(runtime.signal);
         const lines = [
-          `### Alertas de inversión — ${escapeMd(res.entity?.nombre ?? parsed.data.entity)} (corte ${res.provenance.as_of})`,
+          `### Alertas de inversión: ${escapeMd(res.entity?.nombre ?? parsed.data.entity)} (corte ${res.provenance.as_of})`,
+          ...(res.summary
+            ? [
+                `- Total inversión entidad: PIM ${decToHuman(res.summary.pim)} | Devengado ${decToHuman(res.summary.devengado)} (${res.summary.avance_pct ?? "n/a"}%) | Saldo ${decToHuman(res.summary.fases.saldo_por_devengar)}`,
+              ]
+            : []),
+          "",
           ...res.rows.map(
             (r) =>
-              `- \`${escapeMd(r.cui ?? r.code)}\`: ${escapeMd(r.label)} · PIM ${decToHuman(r.pim)} · Avance ${r.avance_pct ?? "n/a"}% · Saldo ${decToHuman(r.fases.saldo_por_devengar)}`,
+              `- \`${escapeMd(r.cui ?? r.code)}\`: ${escapeMd(r.label)} | PIM ${decToHuman(r.pim)} | Avance ${r.avance_pct ?? "n/a"}% | Saldo ${decToHuman(r.fases.saldo_por_devengar)}${r.alertas.length > 0 ? ` | Alertas: [${r.alertas.join(", ")}]` : ""}`,
           ),
+          ...renderWarningsLines(res.warnings),
           "",
           `Fuente (no oficial): ${res.provenance.citation}`,
         ];
@@ -669,9 +458,7 @@ async function callTool(
 
       case "get_project": {
         const parsed = GetProjectArgs.safeParse(rawArgs ?? {});
-        if (!parsed.success) {
-          throw new ProtocolError(-32602, parsed.error.message);
-        }
+        if (!parsed.success) return invalidInputResult(name, parsed.error);
         const res = await getProjectByCui(parsed.data);
         assertNotAborted(runtime.signal);
         const ssi = res.data?.ssi;
@@ -680,18 +467,20 @@ async function callTool(
           ...(ssi
             ? [
                 `- Obra (Invierte.pe SSI): ${escapeMd(ssi.nombre)}`,
-                `- Estado: ${escapeMd(ssi.situacion ?? "n/a")} / ${escapeMd(ssi.estado ?? "n/a")} · Avance físico F12-B: ${ssi.avance_fisico_pct ?? "n/a"}% · Avance financiero acum.: ${ssi.avance_financiero_acum_pct ?? "n/a"}%`,
-                `- Costo viable: ${decToHuman(ssi.monto_viable)} · Costo actualizado: ${decToHuman(ssi.costo_actualizado)}${ssi.variacion_costo_pct !== null ? ` (${ssi.variacion_costo_pct >= 0 ? "+" : ""}${ssi.variacion_costo_pct}%)` : ""} · Devengado acum.: ${decToHuman(ssi.devengado_acumulado)}`,
+                `- Estado: ${escapeMd(ssi.situacion ?? "n/a")} / ${escapeMd(ssi.estado ?? "n/a")} | Avance físico F12-B: ${ssi.avance_fisico_pct ?? "n/a"}% | Avance financiero acum.: ${ssi.avance_financiero_acum_pct ?? "n/a"}%`,
+                `- Costo viable: ${decToHuman(ssi.monto_viable)} | Costo actualizado: ${decToHuman(ssi.costo_actualizado)}${ssi.variacion_costo_pct !== null ? ` (${ssi.variacion_costo_pct >= 0 ? "+" : ""}${ssi.variacion_costo_pct}%)` : ""} | Devengado acum.: ${decToHuman(ssi.devengado_acumulado)}`,
                 ...(ssi.fecha_inicio_ejecucion || ssi.fecha_fin_ejecucion
                   ? [
-                      `- Plazo: ${ssi.fecha_inicio_ejecucion ?? "?"} -> ${ssi.fecha_fin_ejecucion ?? "?"}${ssi.beneficiarios ? ` · Beneficiarios: ${ssi.beneficiarios.toLocaleString("en-US")}` : ""}`,
+                      `- Plazo: ${ssi.fecha_inicio_ejecucion ?? "?"} -> ${ssi.fecha_fin_ejecucion ?? "?"}${ssi.beneficiarios ? ` | Beneficiarios: ${ssi.beneficiarios.toLocaleString("en-US")}` : ""}`,
                     ]
                   : []),
               ]
             : []),
           `- Invierte.pe SSI: ${res.data?.ssi_url ?? "n/a"}`,
-          `- Niveles ${String(res.query.year)}: ${(res.data?.por_nivel ?? []).map((n) => `${n.code} (${n.avance_pct ?? "n/a"}%)`).join(", ") || "sin asignación en el año"}`,
-          `- Fuente (no oficial): ${res.provenance.citation}`,
+          `- Niveles ${String(res.query.year)}: ${(res.data?.por_nivel ?? []).map((n) => `${n.code} (PIM ${decToHuman(n.pim)}, ${n.avance_pct ?? "n/a"}%)`).join(", ") || "sin asignación en el año"}`,
+          ...renderWarningsLines(res.warnings),
+          "",
+          `Fuente (no oficial): ${res.provenance.citation}`,
         ];
         return {
           content: [{ type: "text", text: lines.join("\n") }],
@@ -700,11 +489,90 @@ async function callTool(
         };
       }
 
+      case "list_catalog": {
+        const parsed = ListCatalogArgs.safeParse(rawArgs ?? {});
+        if (!parsed.success) return invalidInputResult(name, parsed.error);
+        const res = listCatalogDimension(
+          parsed.data.kind,
+          DEFAULT_YEAR,
+          parsed.data.filter,
+        );
+        const limit = parsed.data.limit ?? 50;
+        const shown = res.items.slice(0, limit);
+        const lines = [
+          `### Catálogo offline: ${res.kind} (${shown.length} de ${res.items.length}, año ${res.year})`,
+          "",
+          "| Código | Nombre |",
+          "|---|---|",
+          ...shown.map(
+            (i) => `| \`${escapeMd(i.code)}\` | ${escapeMd(i.nombre)} |`,
+          ),
+        ];
+        return {
+          content: [{ type: "text", text: lines.join("\n") }],
+          structuredContent: {
+            ...res,
+            total: res.items.length,
+            items: shown,
+          } as unknown as Record<string, unknown>,
+        };
+      }
+
+      case "server_status": {
+        const parsed = ServerStatusArgs.safeParse(rawArgs ?? {});
+        if (!parsed.success) return invalidInputResult(name, parsed.error);
+        const year = parsed.data.year ?? DEFAULT_YEAR;
+        const doctor = await runDoctor({ full: parsed.data.full, year });
+        let mensualAsOf: string | null = null;
+        try {
+          mensualAsOf = await defaultTransport.getCurrentCutoff(
+            year,
+            false,
+            "mensual",
+          );
+        } catch {
+          mensualAsOf = null;
+        }
+        const cat = loadCatalog(year);
+        const payload = {
+          ok: doctor.ok,
+          schemaVersion: "1",
+          version: AMIGABLE_VERSION,
+          year,
+          cutoffs: {
+            diario: doctor.as_of,
+            mensual: mensualAsOf,
+          },
+          catalog: {
+            year: cat.year,
+            as_of: cat.as_of,
+            entities: cat.entities.length,
+            ruc_matched_count: cat.ruc_matched_count ?? 0,
+            categorias: cat.dimensions?.categorias?.length ?? 0,
+            funciones: cat.dimensions?.funciones?.length ?? 0,
+            pliegos_parity_ok: cat.integrity.pliegos_parity_ok,
+          },
+          checks: doctor.checks,
+        };
+        const lines = [
+          `### Estado del servidor amigable v${AMIGABLE_VERSION} (${doctor.ok ? "OK" : "DEGRADED"})`,
+          `- Corte diario SIAF (${year}): ${doctor.as_of ?? "no disponible"}`,
+          `- Corte mensual SIAF (${year}): ${mensualAsOf ?? "no disponible"}`,
+          `- Catálogo local ${cat.year}: ${cat.entities.length} entidades (${cat.ruc_matched_count ?? 0} con RUC SUNAT), ${cat.dimensions?.categorias?.length ?? 0} programas, ${cat.dimensions?.funciones?.length ?? 0} funciones`,
+          ...doctor.checks.map(
+            (c) =>
+              `- [${c.ok ? "PASS" : "FAIL"}] ${c.name}: ${escapeMd(c.detail)}`,
+          ),
+        ];
+        return {
+          content: [{ type: "text", text: lines.join("\n") }],
+          structuredContent: payload as unknown as Record<string, unknown>,
+        };
+      }
+
       case "get_methodology": {
         const parsed = GetMethodologyArgs.safeParse(rawArgs ?? {});
-        if (!parsed.success) {
-          throw new ProtocolError(-32602, parsed.error.message);
-        }
+        if (!parsed.success) return invalidInputResult(name, parsed.error);
         const doc = getMethodologyDoc(parsed.data.doc);
         return {
           content: [{ type: "text", text: doc.markdown }],
@@ -841,7 +709,13 @@ export async function dispatchMcpRequest(
         );
       }
       const skill = getMcpSkill(params.uri);
-      return session.wrapResult(context, { skill });
+      const payload: Record<string, unknown> = {
+        skill,
+        ...(context.era === "modern"
+          ? { ttlMs: LIST_TTL_MS, cacheScope: "public" }
+          : {}),
+      };
+      return session.wrapResult(context, payload);
     }
 
     default:

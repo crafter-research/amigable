@@ -63,11 +63,14 @@ amigable budget get --entity E.11.011 --by generica --evidence-dir ./evidencia-o
 amigable doctor --full
 ```
 
-## Servidor MCP (5 tools, 4 resources)
+## Servidor MCP (10 tools read-only, protocolo 2026-07-28 + SEP-2640 Skills over MCP)
 
 ```bash
 amigable mcp                  # stdio (Claude Desktop, Cursor, Codex, fx)
 amigable mcp --http --port 8787
+
+# Remoto (cero instalación)
+claude mcp add --transport http amigable https://amigable.crafter.ing/mcp
 ```
 
 Configuración MCP (`stdio`):
@@ -76,15 +79,16 @@ Configuración MCP (`stdio`):
 {
   "mcpServers": {
     "amigable": {
-      "command": "amigable",
-      "args": ["mcp"]
+      "command": "npx",
+      "args": ["-y", "amigable", "mcp"]
     }
   }
 }
 ```
 
-Tools expuestas (`readOnlyHint: true`): `search_entity`, `query_budget`, `project_alerts`, `get_project`, `get_methodology`.
-Resources: `amigable://methodology/ejecucion`, `amigable://methodology/trampas`, `amigable://methodology/reglas`, `amigable://catalog/dimensiones`.
+Tools expuestas (`readOnlyHint: true`): `search_entity` (con RUC oficial SUNAT en 1,835 entidades), `get_overview`, `query_budget`, `compare_entities`, `query_series`, `project_alerts`, `get_project` (SIAF + Invierte.pe SSI), `list_catalog`, `server_status`, `get_methodology`.
+Skills over MCP (SEP-2640): `skill://amigable/SKILL.md`, `skill://operario/SKILL.md`, `skill://auditoria/SKILL.md` (`skills/list`, `skills/get`, `resources/directory/read`).
+Resources legacy: `amigable://methodology/ejecucion`, `amigable://methodology/trampas`, `amigable://methodology/reglas`, `amigable://catalog/dimensiones`.
 
 ## Códigos de salida (CLI)
 

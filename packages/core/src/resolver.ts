@@ -175,8 +175,28 @@ function toCandidate(e: CatalogEntity): EntityCandidate {
     nombre: e.nombre,
     departamento: e.departamento,
     provincia: e.provincia,
+    ruc: e.ruc,
     pim_ref: e.pim_ref,
     cli: `amigable budget get --entity ${e.id}`,
+  };
+}
+
+function toResolved(
+  e: CatalogEntity,
+  resolvedFrom: string,
+  match: ResolvedEntity["match"],
+): ResolvedEntity {
+  return {
+    id: e.id,
+    kind: e.kind,
+    label_mef: e.label_mef,
+    nombre: e.nombre,
+    params: e.params,
+    departamento: e.departamento,
+    provincia: e.provincia,
+    ruc: e.ruc,
+    resolved_from: resolvedFrom,
+    match,
   };
 }
 
@@ -227,7 +247,7 @@ function checkNegativeKnowledge(raw: string): void {
           {
             why: "Consultar qué entidades cubre Consulta Amigable",
             cli: "amigable methodology trampas",
-            mcp: { tool: "get_methodology", arguments: { id: "trampas" } },
+            mcp: { tool: "get_methodology", arguments: { doc: "trampas" } },
           },
         ],
       });
@@ -288,20 +308,45 @@ export function searchEntities(
   const byId = catalog.entities.find((e) => e.id.toUpperCase() === upper);
   if (byId) {
     return {
-      exact_match: {
-        id: byId.id,
-        kind: byId.kind,
-        label_mef: byId.label_mef,
-        nombre: byId.nombre,
-        params: byId.params,
-        departamento: byId.departamento,
-        provincia: byId.provincia,
-        resolved_from: raw,
-        match: "exact_id",
-      },
+      exact_match: toResolved(byId, raw, "exact_id"),
       candidates: [toCandidate(byId)],
       territorial_disambiguation: false,
     };
+  }
+
+  // 1b. Direct 11-digit Peruvian RUC lookup (20xxxxxxxxx)
+  if (/^20\d{9}$/.test(raw)) {
+    const byRuc = catalog.entities.filter((e) => e.ruc === raw);
+    if (byRuc.length === 1 && byRuc[0]) {
+      return {
+        exact_match: toResolved(byRuc[0], raw, "ruc"),
+        candidates: [toCandidate(byRuc[0])],
+        territorial_disambiguation: false,
+      };
+    }
+    if (byRuc.length > 1) {
+      // Prefer pliego/gobierno_regional/municipalidad over nested ejecutora sharing the same RUC
+      const priority = (k: EntityKind) =>
+        k === "pliego" || k === "gobierno_regional" || k === "municipalidad"
+          ? 0
+          : 1;
+      const sorted = [...byRuc].sort(
+        (a, b) => priority(a.kind) - priority(b.kind) || pimNum(b) - pimNum(a),
+      );
+      const topLevel = sorted.filter((e) => priority(e.kind) === 0);
+      if (topLevel.length === 1 && topLevel[0]) {
+        return {
+          exact_match: toResolved(topLevel[0], raw, "ruc"),
+          candidates: sorted.slice(0, limit).map(toCandidate),
+          territorial_disambiguation: false,
+        };
+      }
+      return {
+        exact_match: null,
+        candidates: sorted.slice(0, limit).map(toCandidate),
+        territorial_disambiguation: false,
+      };
+    }
   }
 
   // 2. Direct numeric SEC_EJEC or 6-digit UBIGEO lookup
@@ -311,17 +356,7 @@ export function searchEntities(
     if (byUbigeo.length === 1 && byUbigeo[0]) {
       const e = byUbigeo[0];
       return {
-        exact_match: {
-          id: e.id,
-          kind: e.kind,
-          label_mef: e.label_mef,
-          nombre: e.nombre,
-          params: e.params,
-          departamento: e.departamento,
-          provincia: e.provincia,
-          resolved_from: raw,
-          match: "ubigeo",
-        },
+        exact_match: toResolved(e, raw, "ubigeo"),
         candidates: [toCandidate(e)],
         territorial_disambiguation: false,
       };
@@ -330,17 +365,7 @@ export function searchEntities(
     if (bySecEjec.length === 1 && bySecEjec[0]) {
       const e = bySecEjec[0];
       return {
-        exact_match: {
-          id: e.id,
-          kind: e.kind,
-          label_mef: e.label_mef,
-          nombre: e.nombre,
-          params: e.params,
-          departamento: e.departamento,
-          provincia: e.provincia,
-          resolved_from: raw,
-          match: "sec_ejec",
-        },
+        exact_match: toResolved(e, raw, "sec_ejec"),
         candidates: [toCandidate(e)],
         territorial_disambiguation: false,
       };
@@ -365,17 +390,7 @@ export function searchEntities(
     const hit = catalog.entities.find((e) => e.id === targetId);
     if (hit) {
       return {
-        exact_match: {
-          id: hit.id,
-          kind: hit.kind,
-          label_mef: hit.label_mef,
-          nombre: hit.nombre,
-          params: hit.params,
-          departamento: hit.departamento,
-          provincia: hit.provincia,
-          resolved_from: raw,
-          match: "alias",
-        },
+        exact_match: toResolved(hit, raw, "alias"),
         candidates: [toCandidate(hit)],
         territorial_disambiguation: false,
       };
@@ -526,17 +541,7 @@ export function searchEntities(
   if (finalPool.length === 1 && finalPool[0]) {
     const e = finalPool[0].entity;
     return {
-      exact_match: {
-        id: e.id,
-        kind: e.kind,
-        label_mef: e.label_mef,
-        nombre: e.nombre,
-        params: e.params,
-        departamento: e.departamento,
-        provincia: e.provincia,
-        resolved_from: raw,
-        match: "unique_search",
-      },
+      exact_match: toResolved(e, raw, "unique_search"),
       candidates: [toCandidate(e)],
       territorial_disambiguation: false,
     };

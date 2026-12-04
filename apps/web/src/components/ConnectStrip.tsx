@@ -12,7 +12,7 @@ const CARDS = [
     eyebrow: "MCP 2026-07-28 + Skills",
     title: "Claude, Codex y Cursor",
     description:
-      "7 tools read-only, server/discover y Skills over MCP (SEP-2640: skills/list, skills/get, skill:// con SHA-256).",
+      "10 tools read-only (con RUC SUNAT), server/discover y Skills over MCP (SEP-2640: skills/list, skills/get, skill://).",
     command: "claude mcp add --transport http amigable https://amigable.crafter.ing/mcp",
   },
   {
@@ -26,11 +26,14 @@ const CARDS = [
 
 const MCP_TOOLS = [
   "search_entity",
+  "get_overview",
   "query_budget",
   "compare_entities",
   "query_series",
   "project_alerts",
   "get_project",
+  "list_catalog",
+  "server_status",
   "get_methodology",
 ];
 

@@ -122,7 +122,7 @@ function errorResult(err: unknown) {
 export function createAmigableMcpServer(): McpServer {
   const server = new McpServer({
     name: "amigable-presupuesto-peru",
-    version: "0.1.2",
+    version: "0.1.3",
   });
 
   // 4 MCP resources (single source of truth from methodology/*.md)
