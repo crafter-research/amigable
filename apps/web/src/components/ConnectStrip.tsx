@@ -17,10 +17,10 @@ const CARDS = [
   },
   {
     eyebrow: "Skills evergreen",
-    title: "Manual en el binario",
+    title: "Instala el skill en tu agente",
     description:
-      "La guía operativa y los playbooks SIAF viajan versionados dentro del paquete.",
-    command: "amigable skills get core",
+      "Stub ligero que carga la guía operativa y los playbooks SIAF versionados desde el binario.",
+    command: "npx skills add crafter-research/amigable --skill amigable",
   },
 ];
 
