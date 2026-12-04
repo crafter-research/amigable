@@ -3,11 +3,10 @@ import type { ApParam, DimensionKey, ScopeKind, SortField } from "./types.ts";
 
 const CURRENT_CALENDAR_YEAR = new Date().getUTCFullYear();
 export const MIN_SUPPORTED_YEAR = 2016;
-export const MAX_SUPPORTED_YEAR = Math.max(2027, CURRENT_CALENDAR_YEAR + 1);
-export const DEFAULT_YEAR = Math.min(
-  Math.max(2026, CURRENT_CALENDAR_YEAR),
-  MAX_SUPPORTED_YEAR,
-);
+// Never allow future fiscal years: MEF Navegar_7 silently serves the previous year under HTTP 200.
+// Automatically rolls over to 2027 on Jan 1, 2027.
+export const MAX_SUPPORTED_YEAR = Math.max(2026, CURRENT_CALENDAR_YEAR);
+export const DEFAULT_YEAR = MAX_SUPPORTED_YEAR;
 export const MAX_PSIZE = 1000;
 export const MAX_PAGES_PER_CALL = 5;
 export const REGLAS_VERSION = "2026.1";

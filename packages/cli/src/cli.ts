@@ -341,6 +341,9 @@ entityCmd
       if (firstId) {
         lines.push("");
         lines.push(`  ${muted(`${arrow} amigable avance ${firstId}`)}`);
+        lines.push(
+          `  ${muted(`${arrow} Web:`)} ${info(`https://amigable.crafter.ing/e/${encodeURIComponent(firstId)}`)}`,
+        );
       }
       lines.push("");
       process.stdout.write(`${lines.join("\n")}\n`);
@@ -711,6 +714,7 @@ projectCmd
             : []),
           ...(ssi.uei ? [`  ${muted("UEI")}               ${ssi.uei}`] : []),
           `  ${muted("Ficha SSI")}         ${info(ssi.ssi_url)}`,
+          `  ${muted("Web citable")}       ${info(`https://amigable.crafter.ing/cui/${encodeURIComponent(ssi.cui)}`)}`,
         ];
         process.stdout.write(`${lines.join("\n")}\n`);
       }

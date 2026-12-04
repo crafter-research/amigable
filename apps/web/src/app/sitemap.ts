@@ -20,6 +20,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.6,
     },
+    {
+      url: `${base}/changelog`,
+      lastModified,
+      changeFrequency: "daily",
+      priority: 0.6,
+    },
   ];
 
   const seenIds = new Set<string>();

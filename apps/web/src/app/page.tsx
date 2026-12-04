@@ -384,6 +384,12 @@ export default function HomePage() {
             >
               Metodología
             </Link>
+            <Link
+              href="/changelog"
+              className="hover:text-ink transition-colors"
+            >
+              Changelog
+            </Link>
             <a
               href="https://www.npmjs.com/package/amigable"
               target="_blank"

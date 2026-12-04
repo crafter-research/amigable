@@ -77,5 +77,15 @@ jobs:
             git push origin "v$VERSION"
           fi
           if ! gh release view "v$VERSION" >/dev/null 2>&1; then
-            gh release create "v$VERSION" --title "v$VERSION" --generate-notes
+            NOTES_FILE=$(mktemp)
+            awk -v ver="$VERSION" '
+              $0 ~ "^## \\[" ver "\\]" { found=1; next }
+              found && /^## \[/ { exit }
+              found { print }
+            ' CHANGELOG.md > "$NOTES_FILE" || true
+            if [ -s "$NOTES_FILE" ]; then
+              gh release create "v$VERSION" --title "v$VERSION" --notes-file "$NOTES_FILE"
+            else
+              gh release create "v$VERSION" --title "v$VERSION" --generate-notes
+            fi
           fi

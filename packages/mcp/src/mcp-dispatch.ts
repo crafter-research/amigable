@@ -237,7 +237,7 @@ async function callTool(
         };
         const lines = res.exact_match
           ? [
-              `Coincidencia única: \`${escapeMd(res.exact_match.id)}\` | ${escapeMd(res.exact_match.nombre)} (${fmtTags(res.exact_match)})${res.exact_match.replaced_by ? `\n- Nota histórica: ${escapeMd(res.exact_match.replaced_by.note)}` : ""}`,
+              `Coincidencia única: \`${escapeMd(res.exact_match.id)}\` | ${escapeMd(res.exact_match.nombre)} (${fmtTags(res.exact_match)})${res.exact_match.replaced_by ? `\n- Nota histórica: ${escapeMd(res.exact_match.replaced_by.note)}` : ""}\n- Web citable: https://amigable.crafter.ing/e/${encodeURIComponent(res.exact_match.id)}`,
             ]
           : [
               `${res.fuzzy_match ? "Sugerencias por similitud (errata detectada; confirma el entity_id)" : "Candidatos"} para "${escapeMd(parsed.data.query)}" (${res.candidates.length}):`,
@@ -296,6 +296,13 @@ async function callTool(
             : []),
           ...renderWarningsLines(res.warnings),
           "",
+          ...(res.entity
+            ? [
+                `Ficha web citable: https://amigable.crafter.ing/e/${encodeURIComponent(res.entity.id)}${Number(res.query.year) !== DEFAULT_YEAR ? `/${String(res.query.year)}` : ""}`,
+              ]
+            : [
+                "Ranking web citable: https://amigable.crafter.ing/cierre-2026",
+              ]),
           `Fuente (no oficial): ${res.provenance.citation}`,
         ];
         return {
@@ -358,6 +365,13 @@ async function callTool(
             : []),
           ...renderWarningsLines(res.warnings),
           "",
+          ...(res.entity
+            ? [
+                `Ficha web citable: https://amigable.crafter.ing/e/${encodeURIComponent(res.entity.id)}${Number(res.query.year) !== DEFAULT_YEAR ? `/${String(res.query.year)}` : ""}`,
+              ]
+            : [
+                "Ranking web citable: https://amigable.crafter.ing/cierre-2026",
+              ]),
           `Fuente (no oficial): ${res.provenance.citation}`,
         ];
         return {
@@ -498,6 +512,7 @@ async function callTool(
               ]
             : []),
           `- Invierte.pe SSI: ${res.data?.ssi_url ?? "n/a"}`,
+          `- Ficha web citable: https://amigable.crafter.ing/cui/${encodeURIComponent(parsed.data.cui)}`,
           `- Niveles ${String(res.query.year)}: ${(res.data?.por_nivel ?? []).map((n) => `${n.code} (PIM ${decToHuman(n.pim)}, ${n.avance_pct ?? "n/a"}%)`).join(", ") || "sin asignación en el año"}`,
           ...renderWarningsLines(res.warnings),
           "",

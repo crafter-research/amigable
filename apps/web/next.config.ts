@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
     "/**": [
       "../../data/**",
       "../../methodology/**",
+      "../../CHANGELOG.md",
       "../../package.json",
       "./src/assets/fonts/**",
     ],

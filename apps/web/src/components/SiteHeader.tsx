@@ -61,6 +61,12 @@ export function SiteHeader() {
           >
             Metodología
           </Link>
+          <Link
+            href="/changelog"
+            className="hidden lg:inline hover:text-ink transition-colors"
+          >
+            Changelog
+          </Link>
           <button
             type="button"
             onClick={cycleTheme}

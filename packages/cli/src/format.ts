@@ -511,6 +511,15 @@ export function renderBudgetHuman(
   }
   if (env.warnings.length > 0) lines.push("");
 
+  const webUrl = env.entity
+    ? `https://amigable.crafter.ing/e/${encodeURIComponent(env.entity.id)}${
+        typeof env.query.year === "number" &&
+        env.query.year !== new Date().getUTCFullYear()
+          ? `/${env.query.year}`
+          : ""
+      }`
+    : "https://amigable.crafter.ing/cierre-2026";
+  lines.push(`  ${muted("Web")}     ${info(webUrl)}`);
   lines.push(
     `  ${muted("Fuente")}  ${muted("MEF Consulta Amigable (no oficial)")}  ${faint(env.provenance.portal_url)}`,
   );

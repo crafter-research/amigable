@@ -382,6 +382,16 @@ export async function queryBudget(
       portalUrl: built.portal_url,
       noCache: bypassCache,
     });
+    // Fail-closed guard: if MEF silently falls back to a prior fiscal year for a not-yet-live year
+    const asOfYear = Number(mainRes.parsed.as_of.slice(0, 4));
+    if (Number.isFinite(asOfYear) && asOfYear < year) {
+      throw new AmigableError({
+        code: "UNSUPPORTED_YEAR",
+        message: `El año fiscal ${year} aún no está publicado en MEF Consulta Amigable (el portal respondió con corte ${mainRes.parsed.as_of}).`,
+        exitCode: 2,
+        details: { requested_year: year, portal_as_of: mainRes.parsed.as_of },
+      });
+    }
     if (mainRes.parsed.warnings?.length) {
       warnings.push(...mainRes.parsed.warnings);
     }
@@ -1673,7 +1683,7 @@ export function getCliSchema(command?: string) {
     ok: true as const,
     schemaVersion: "1" as const,
     name: "amigable",
-    version: "0.1.4",
+    version: "0.1.5",
     reglas_version: REGLAS_VERSION,
     supported_years: [MIN_SUPPORTED_YEAR, MAX_SUPPORTED_YEAR],
     max_psize: MAX_PSIZE,
