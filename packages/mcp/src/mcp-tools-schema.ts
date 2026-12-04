@@ -260,6 +260,7 @@ export const QuerySeriesArgs = z
     freq: z.enum(["anual", "mensual"]).optional(),
     source: z.enum(["diario", "mensual"]).optional(),
     by: z.string().optional(),
+    cursor: z.string().min(1).optional(),
     filters: FullFiltersZod.optional(),
     scope: z.enum(["todo", "actividades", "proyectos"]).optional(),
     format: z.enum(["full", "rows"]).optional(),
@@ -434,7 +435,7 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
             { type: "string", enum: ["all"] },
           ],
           description:
-            "Filas por página (1-200) o 'all' (>200 filas exporta automáticamente a recurso CSV amigable://export/{id}).",
+            "Filas por página (1-200) o 'all' (>200 filas exporta automáticamente a recurso CSV amigable://export/{id}; en cruces 2D sobre HTTP remoto, 'all' respeta el techo de 24s / 20 valores exteriores por llamada y devuelve next_cursor para continuar).",
         },
         cursor: {
           type: "string",
@@ -539,6 +540,11 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
           type: "string",
           description:
             "Desglose opcional en formato panel largo (pliego, ejecutora, generica, categoria, funcion, fuente, rubro, meta, etc.) en una sola llamada.",
+        },
+        cursor: {
+          type: "string",
+          description:
+            "Cursor devuelto en page.next_cursor cuando la serie se trunca por presupuesto de tiempo/peticiones para reanudar desde pending_years.",
         },
         filters: FULL_FILTERS_JSON_SCHEMA,
         scope: { type: "string", enum: ["todo", "actividades", "proyectos"] },

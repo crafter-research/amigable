@@ -1,5 +1,3 @@
-import { AmigableError, DEFAULT_YEAR, getProjectByCui } from "@amigable/core";
-import { NextResponse } from "next/server";
 import {
   ApiValidationError,
   assertAllowedParams,
@@ -9,6 +7,8 @@ import {
   parseSafeYear,
   withUpstreamGuard,
 } from "@/lib/server/guard";
+import { AmigableError, DEFAULT_YEAR, getProjectByCui } from "@amigable/core";
+import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const preferredRegion = ["gru1"];
@@ -23,9 +23,7 @@ export async function GET(req: Request) {
     const cui = parseSafeCui(searchParams.get("cui"));
     const year = parseSafeYear(searchParams.get("year"), DEFAULT_YEAR);
 
-    const data = await withUpstreamGuard(() =>
-      getProjectByCui({ cui, year }),
-    );
+    const data = await withUpstreamGuard(() => getProjectByCui({ cui, year }));
     return NextResponse.json(data, {
       status: 200,
       headers: cacheHeadersForStatus(200),

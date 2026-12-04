@@ -51,10 +51,12 @@ export type SortField =
 export type SortOrder = "asc" | "desc";
 
 export interface MetaFisica {
+  alcance: "meta_anual";
   cantidad: number | null;
   unidad_medida: string | null;
   avance_fisico: number | null;
   avance_fisico_pct: number | null;
+  nota: string;
 }
 
 export interface RawBudgetRow {

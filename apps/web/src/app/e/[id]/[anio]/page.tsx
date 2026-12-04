@@ -1,3 +1,19 @@
+import { FreshnessBadge } from "@/components/FreshnessBadge";
+import { EntityFichaClient } from "@/components/ficha/EntityFichaClient";
+import type { BudgetEnvelope } from "@/components/workbench/types";
+import { displayName, kindLabel } from "@/lib/display";
+import {
+  type SummaryLike,
+  fmtFechaCorte,
+  fmtMilMillones,
+  fmtPct,
+} from "@/lib/format";
+import { resolveEntityParam } from "@/lib/server/catalog";
+import {
+  getEntityBudget,
+  getLiveSnapshot,
+  getSupportedYearsDesc,
+} from "@/lib/server/data";
 import {
   DEFAULT_YEAR,
   MAX_SUPPORTED_YEAR,
@@ -6,17 +22,6 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { FreshnessBadge } from "@/components/FreshnessBadge";
-import { EntityFichaClient } from "@/components/ficha/EntityFichaClient";
-import type { BudgetEnvelope } from "@/components/workbench/types";
-import { displayName, kindLabel } from "@/lib/display";
-import { fmtFechaCorte, fmtMilMillones, fmtPct, type SummaryLike } from "@/lib/format";
-import { resolveEntityParam } from "@/lib/server/catalog";
-import {
-  getEntityBudget,
-  getLiveSnapshot,
-  getSupportedYearsDesc,
-} from "@/lib/server/data";
 
 export const revalidate = 604800; // Historical years: 7 days ISR
 export const dynamicParams = true;
@@ -46,14 +51,29 @@ export async function generateMetadata({
     return { title: "Ficha fiscal no encontrada", robots: { index: false } };
   }
   const name = displayName(resolved.entity.nombre);
+  const canonicalPath = `/e/${encodeURIComponent(resolved.entity.id)}/${year}`;
+  const fullUrl = `https://amigable.crafter.ing${canonicalPath}`;
   const res = await getEntityBudget(resolved.entity.id, year, "todo");
   if (res.state === "live" || res.state === "snapshot") {
     const s = res.env.summary;
+    const title = `${name} gastó ${fmtPct(s?.avance_pct)} en ${year}`;
+    const description = `Saldo sin gastar en ${year}: ${fmtMilMillones(s?.fases.saldo_por_devengar, { long: true })} (corte ${fmtFechaCorte(res.env.provenance.as_of)}). Fuente: MEF Consulta Amigable.`;
     return {
-      title: `${name} gastó ${fmtPct(s?.avance_pct)} en ${year}`,
-      description: `Saldo sin gastar en ${year}: ${fmtMilMillones(s?.fases.saldo_por_devengar, { long: true })} (corte ${fmtFechaCorte(res.env.provenance.as_of)}). Fuente: MEF Consulta Amigable.`,
-      alternates: {
-        canonical: `/e/${encodeURIComponent(resolved.entity.id)}/${year}`,
+      title,
+      description,
+      alternates: { canonical: canonicalPath },
+      openGraph: {
+        title: `${title} · amigable`,
+        description,
+        url: fullUrl,
+        siteName: "amigable · Crafter Research",
+        locale: "es_PE",
+        type: "website",
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: `${title} · amigable`,
+        description,
       },
     };
   }
@@ -70,7 +90,8 @@ export default async function EntityYearPage({
   if (!year) notFound();
 
   const resolved = resolveEntityParam(id);
-  if (resolved.kind === "not_found" || resolved.kind === "ambiguous") notFound();
+  if (resolved.kind === "not_found" || resolved.kind === "ambiguous")
+    notFound();
   if (resolved.kind === "redirect") {
     permanentRedirect(
       year === DEFAULT_YEAR
@@ -142,7 +163,9 @@ export default async function EntityYearPage({
         years={years}
         initialEnvelope={initialEnv}
         initialState={result.state}
-        initialError={result.state === "unavailable" ? result.reason : undefined}
+        initialError={
+          result.state === "unavailable" ? result.reason : undefined
+        }
         nationalAvancePct={natSummary.avance_pct ?? 80.7}
         nationalAsOf={snap.as_of_diario}
         peerRankText={null}

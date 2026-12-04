@@ -1,14 +1,29 @@
+import { CopyCommand } from "@/components/CopyCommand";
+import { EditorialMarkdown } from "@/components/EditorialMarkdown";
 import { METHODOLOGY_DOCS, getMethodologyDoc } from "@amigable/core";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CopyCommand } from "@/components/CopyCommand";
-import { EditorialMarkdown } from "@/components/EditorialMarkdown";
 
 export const metadata: Metadata = {
   title: "Metodología e invariantes SIAF",
   description:
     "Fases presupuestales PIA a Girado, trampas verificadas del portal MEF Consulta Amigable, reglas de saldos y alertas CUI, y catálogo de 26 dimensiones.",
   alternates: { canonical: "/metodologia" },
+  openGraph: {
+    title: "Metodología e invariantes SIAF · amigable",
+    description:
+      "Fases presupuestales PIA a Girado, trampas verificadas del portal MEF Consulta Amigable y reglas determinísticas.",
+    url: "https://amigable.crafter.ing/metodologia",
+    siteName: "amigable · Crafter Research",
+    locale: "es_PE",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Metodología e invariantes SIAF · amigable",
+    description:
+      "Fases presupuestales PIA a Girado, trampas verificadas del portal MEF Consulta Amigable y reglas determinísticas.",
+  },
 };
 
 const DOC_META: Record<

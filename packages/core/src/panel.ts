@@ -60,10 +60,10 @@ export function createFetchBudget(overrides?: {
   maxOuterPerCall?: number;
 }): FetchBudget {
   const isHttp = overrides?.isHttp ?? process.env.VERCEL === "1";
-  const maxRequests = overrides?.maxRequests ?? (isHttp ? 15 : 120);
+  const maxRequests = overrides?.maxRequests ?? (isHttp ? 22 : 120);
   const maxDurationMs =
     overrides?.maxDurationMs ?? (isHttp ? 24_000 : Number.POSITIVE_INFINITY);
-  const maxOuterPerCall = overrides?.maxOuterPerCall ?? (isHttp ? 12 : 60);
+  const maxOuterPerCall = overrides?.maxOuterPerCall ?? (isHttp ? 20 : 60);
   const budget: FetchBudget = {
     isHttp,
     maxRequests,
@@ -624,6 +624,7 @@ export interface QuerySeriesByDimInput {
   by: string;
   filters?: QueryFilters;
   scope?: ScopeKind;
+  cursor?: string;
   output?: "inline" | "resource";
   noCache?: boolean;
   onProgress?: (msg: string) => void;
@@ -638,11 +639,14 @@ export async function querySeriesByDimension(
     freq: "anual" | "mensual";
     from: number;
     to: number;
+    actual_from: number;
+    actual_to: number;
     by: DimensionKey;
     format: "rows";
     tidy_rows: TidyBudgetRow[];
     label_changes: Array<{ code: string; labels: string[] }>;
     absent_years: number[];
+    pending_years: number[];
     export?: ExportDescriptor;
   }>
 > {
@@ -701,11 +705,29 @@ export async function querySeriesByDimension(
 
   const warnings: WarningItem[] = [];
   const absentYears: number[] = [];
+  const pendingYears: number[] = [];
+  const coveredYears: number[] = [];
   const labelsByCode = new Map<string, Set<string>>();
   const tidyRows: TidyBudgetRow[] = [];
   const sourceHashes: string[] = [];
   let lastRes: FetchPageResult | null = null;
   let lastPortalUrl = "";
+
+  const qh = canonicalQueryHash({
+    op: "series_by",
+    entity: resolvedEntity?.id ?? null,
+    from,
+    to,
+    freq,
+    source,
+    scope,
+    by: byKey,
+    filters: buildFilterParams(input.filters, catalog),
+  });
+  const decodedCursor = input.cursor
+    ? decodeAndValidateCursor(input.cursor, qh)
+    : null;
+  const startYear = decodedCursor ? from + decodedCursor.off : from;
 
   if (resolvedEntity?.historical) {
     const range = resolvedEntity.active_years
@@ -717,12 +739,9 @@ export async function querySeriesByDimension(
     });
   }
 
-  for (let yr = from; yr <= to; yr++) {
+  for (let yr = startYear; yr <= to; yr++) {
     if (!budget.canSpend(1)) {
-      warnings.push({
-        code: "PARTIAL_RESULT",
-        message: `Presupuesto de tiempo/peticiones alcanzado antes del año ${yr}. Divide el rango (${yr}-${to}).`,
-      });
+      for (let rem = yr; rem <= to; rem++) pendingYears.push(rem);
       break;
     }
 
@@ -753,12 +772,14 @@ export async function querySeriesByDimension(
       } catch (err) {
         if (err instanceof AmigableError && err.code === "EMPTY_RESULT") {
           absentYears.push(yr);
+          coveredYears.push(yr);
           continue;
         }
         throw err;
       }
       if (res.parsed.rows.length === 0) {
         absentYears.push(yr);
+        coveredYears.push(yr);
         continue;
       }
       if (res.parsed.rows.length < res.parsed.total_records) {
@@ -771,6 +792,7 @@ export async function querySeriesByDimension(
       lastRes = res;
       lastPortalUrl = built.portal_url;
       sourceHashes.push(res.body_sha256);
+      coveredYears.push(yr);
 
       for (const r of res.parsed.rows) {
         const cleanLbl = stripCodePrefix(r.label, r.code);
@@ -887,6 +909,7 @@ export async function querySeriesByDimension(
           );
         }
       }
+      coveredYears.push(yr);
     }
   }
 
@@ -920,7 +943,37 @@ export async function querySeriesByDimension(
     });
   }
 
-  if (to === DEFAULT_YEAR && from < to && freq === "anual") {
+  const actualFrom = coveredYears[0] ?? startYear;
+  const actualTo = coveredYears[coveredYears.length - 1] ?? startYear;
+  const hasPendingYears = pendingYears.length > 0;
+  const nextCursor = hasPendingYears
+    ? encodeCursor({
+        v: 1,
+        qh,
+        as_of: lastRes.parsed.as_of,
+        off: (pendingYears[0] ?? to) - from,
+        lim: span,
+      })
+    : null;
+
+  if (hasPendingYears) {
+    warnings.push({
+      code: "PARTIAL_RESULT",
+      message: `Serie truncada por presupuesto de tiempo/peticiones: cubiertos ${actualFrom}-${actualTo} de ${from}-${to}; años pendientes: ${pendingYears.join(", ")}. Continúa con cursor="${nextCursor}" o divide el rango.`,
+      details: {
+        covered: [actualFrom, actualTo],
+        pending_years: pendingYears,
+        next_cursor: nextCursor,
+      },
+    });
+  }
+
+  if (
+    to === DEFAULT_YEAR &&
+    actualTo === DEFAULT_YEAR &&
+    from < to &&
+    freq === "anual"
+  ) {
     warnings.push({
       code: "YTD_VS_FULL_YEAR",
       message: `${to} corresponde a ejecución parcial al corte ${lastRes.parsed.as_of}, mientras los años anteriores son ejercicios cerrados.`,
@@ -928,23 +981,16 @@ export async function querySeriesByDimension(
   }
 
   const columns =
-    freq === "mensual" ? TIDY_SERIES_MONTHLY_COLUMNS : TIDY_1D_COLUMNS;
+    freq === "mensual"
+      ? TIDY_SERIES_MONTHLY_COLUMNS
+      : byKey === "meta"
+        ? TIDY_META_COLUMNS
+        : TIDY_1D_COLUMNS;
   const shouldExport = input.output === "resource" || tidyRows.length > 200;
   let exportDesc: ExportDescriptor | undefined;
   if (shouldExport) {
-    const qh = canonicalQueryHash({
-      op: "series_by",
-      entity: resolvedEntity?.id ?? null,
-      from,
-      to,
-      freq,
-      source,
-      scope,
-      by: byKey,
-      filters: buildFilterParams(input.filters, catalog),
-    });
     exportDesc = saveCsvExport({
-      queryHash: qh,
+      queryHash: `${qh}:from=${actualFrom}:to=${actualTo}`,
       asOf: lastRes.parsed.as_of,
       formatTag: `series_${freq}_${byKey}`,
       columns,
@@ -961,6 +1007,8 @@ export async function querySeriesByDimension(
       entity: resolvedEntity?.id ?? null,
       from,
       to,
+      actual_from: actualFrom,
+      actual_to: actualTo,
       freq,
       source,
       scope,
@@ -976,18 +1024,22 @@ export async function querySeriesByDimension(
       freq,
       from,
       to,
+      actual_from: actualFrom,
+      actual_to: actualTo,
       by: byKey,
       format: "rows",
       tidy_rows: shouldExport ? tidyRows.slice(0, 10) : tidyRows,
       label_changes: labelChanges,
       absent_years: absentYears,
+      pending_years: pendingYears,
       ...(exportDesc ? { export: exportDesc } : {}),
     },
     page: {
       total: tidyRows.length,
       returned: shouldExport ? Math.min(10, tidyRows.length) : tidyRows.length,
-      truncated: shouldExport,
+      truncated: hasPendingYears || shouldExport,
       rest: null,
+      ...(nextCursor ? { next_cursor: nextCursor } : {}),
     },
     warnings,
     provenance: makeProvenance(
@@ -996,6 +1048,23 @@ export async function querySeriesByDimension(
       "calculo_derivado",
       source,
     ),
-    nextSteps: [],
+    nextSteps: nextCursor
+      ? [
+          {
+            why: `Continuar con los años pendientes (${pendingYears.join(", ")})`,
+            mcp: {
+              tool: "query_series",
+              arguments: {
+                ...(resolvedEntity ? { entity: resolvedEntity.id } : {}),
+                from,
+                to,
+                freq,
+                by: byKey,
+                cursor: nextCursor,
+              },
+            },
+          },
+        ]
+      : [],
   };
 }

@@ -99,7 +99,8 @@ html[data-color-scheme="dark"] {
   --shadow-pop: var(--elev-2);
   --radius-card: 16px;
   --radius-control: 10px;
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system,
+    sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 

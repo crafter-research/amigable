@@ -1,12 +1,13 @@
-import { DEFAULT_YEAR } from "@amigable/core";
-import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound, permanentRedirect } from "next/navigation";
 import { FreshnessBadge } from "@/components/FreshnessBadge";
 import { EntityFichaClient } from "@/components/ficha/EntityFichaClient";
 import type { BudgetEnvelope } from "@/components/workbench/types";
 import { CUELLO_COPY, displayName, kindLabel } from "@/lib/display";
-import { fmtFechaCorte, fmtMilMillones, fmtPct, type SummaryLike } from "@/lib/format";
+import {
+  type SummaryLike,
+  fmtFechaCorte,
+  fmtMilMillones,
+  fmtPct,
+} from "@/lib/format";
 import { resolveEntityParam } from "@/lib/server/catalog";
 import {
   findCierrePeerContext,
@@ -14,6 +15,10 @@ import {
   getLiveSnapshot,
   getSupportedYearsDesc,
 } from "@/lib/server/data";
+import { DEFAULT_YEAR } from "@amigable/core";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, permanentRedirect } from "next/navigation";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -45,22 +50,51 @@ export async function generateMetadata({
   const name =
     resolved.kind === "ok" ? displayName(resolved.entity.nombre) : canonicalId;
 
+  const canonicalPath = `/e/${encodeURIComponent(canonicalId)}`;
+  const fullUrl = `https://amigable.crafter.ing${canonicalPath}`;
   const data = await getEntityBudget(canonicalId, DEFAULT_YEAR, "todo");
   if (data.state === "live" || data.state === "snapshot") {
     const s = data.env.summary;
     const avance = fmtPct(s?.avance_pct);
     const saldo = fmtMilMillones(s?.fases.saldo_por_devengar, { long: true });
-    const cuello = s?.cuello ? CUELLO_COPY[s.cuello] ?? s.cuello : null;
+    const cuello = s?.cuello ? (CUELLO_COPY[s.cuello] ?? s.cuello) : null;
+    const title = `${name} gastó ${avance} de su presupuesto ${DEFAULT_YEAR}`;
+    const description = `Le quedan ${saldo} por gastar al corte SIAF del ${fmtFechaCorte(data.env.provenance.as_of)}.${cuello ? ` Se traba en: ${cuello}.` : ""} Fuente: MEF Consulta Amigable.`;
     return {
-      title: `${name} gastó ${avance} de su presupuesto ${DEFAULT_YEAR}`,
-      description: `Le quedan ${saldo} por gastar al corte SIAF del ${fmtFechaCorte(data.env.provenance.as_of)}.${cuello ? ` Se traba en: ${cuello}.` : ""} Fuente: MEF Consulta Amigable.`,
-      alternates: { canonical: `/e/${encodeURIComponent(canonicalId)}` },
+      title,
+      description,
+      alternates: { canonical: canonicalPath },
+      openGraph: {
+        title: `${title} · amigable`,
+        description,
+        url: fullUrl,
+        siteName: "amigable · Crafter Research",
+        locale: "es_PE",
+        type: "website",
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: `${title} · amigable`,
+        description,
+      },
     };
   }
+  const fallbackTitle = `${name} · Ficha fiscal`;
   return {
-    title: `${name} · Ficha fiscal`,
+    title: fallbackTitle,
     robots: { index: false },
-    alternates: { canonical: `/e/${encodeURIComponent(canonicalId)}` },
+    alternates: { canonical: canonicalPath },
+    openGraph: {
+      title: `${fallbackTitle} · amigable`,
+      url: fullUrl,
+      siteName: "amigable · Crafter Research",
+      locale: "es_PE",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${fallbackTitle} · amigable`,
+    },
   };
 }
 
@@ -194,7 +228,9 @@ export default async function EntityPage({
         years={years}
         initialEnvelope={initialEnv}
         initialState={result.state}
-        initialError={result.state === "unavailable" ? result.reason : undefined}
+        initialError={
+          result.state === "unavailable" ? result.reason : undefined
+        }
         nationalAvancePct={natSummary.avance_pct ?? 80.7}
         nationalAsOf={snap.as_of_diario}
         peerRankText={

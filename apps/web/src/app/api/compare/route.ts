@@ -1,5 +1,3 @@
-import { AmigableError, DEFAULT_YEAR, compareEntities } from "@amigable/core";
-import { NextResponse } from "next/server";
 import {
   ApiValidationError,
   assertAllowedParams,
@@ -13,6 +11,8 @@ import {
   parseSafeYear,
   withUpstreamGuard,
 } from "@/lib/server/guard";
+import { AmigableError, DEFAULT_YEAR, compareEntities } from "@amigable/core";
+import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const preferredRegion = ["gru1"];
@@ -33,7 +33,11 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     assertAllowedParams(searchParams, ALLOWED);
 
-    const rawEntities = parseSafeText(searchParams.get("entities"), "entities", 240);
+    const rawEntities = parseSafeText(
+      searchParams.get("entities"),
+      "entities",
+      240,
+    );
     const entities = (rawEntities ?? "")
       .split(",")
       .map((s) => s.trim())
@@ -51,7 +55,9 @@ export async function GET(req: Request) {
     const top = parseSafeTop(searchParams.get("top"), 10, 30);
     const rawBy = parseSafeText(searchParams.get("by"), "by", 24);
     if (rawBy && !COMPARE_BY.has(rawBy)) {
-      throw new ApiValidationError(`Dimensión "by" inválida para compare: "${rawBy}".`);
+      throw new ApiValidationError(
+        `Dimensión "by" inválida para compare: "${rawBy}".`,
+      );
     }
 
     const data = await withUpstreamGuard(() =>

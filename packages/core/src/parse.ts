@@ -487,10 +487,12 @@ export function parseNavegarHtml(html: string, sourceUrl?: string): ParsedPage {
             return Number.isFinite(n) ? n : null;
           };
           meta_fisica = {
+            alcance: "meta_anual",
             cantidad: toNum(cantMatch?.[1]),
             unidad_medida: umMatch?.[1] ? sanitizeLabel(umMatch[1]) : null,
             avance_fisico: toNum(avMatch?.[1]),
             avance_fisico_pct: toNum(avMatch?.[2]),
+            nota: "Avance de la meta física anual del ejercicio; distinto del avance físico acumulado F12-B de la obra en Invierte.pe SSI.",
           };
         }
       }

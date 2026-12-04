@@ -1,15 +1,20 @@
-import { DEFAULT_YEAR } from "@amigable/core";
-import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
 import { CitableActions } from "@/components/CitableActions";
 import { CitationBox } from "@/components/CitationBox";
 import { FreshnessBadge } from "@/components/FreshnessBadge";
 import { PipelineBar } from "@/components/PipelineBar";
 import type { BudgetEnvelope } from "@/components/workbench/types";
 import { displayName, sentenceCaseObra } from "@/lib/display";
-import { fmtFechaCorte, fmtMilMillones, fmtMillonesCelda, fmtPct } from "@/lib/format";
+import {
+  fmtFechaCorte,
+  fmtMilMillones,
+  fmtMillonesCelda,
+  fmtPct,
+} from "@/lib/format";
 import { getProjectCached } from "@/lib/server/data";
+import { DEFAULT_YEAR } from "@amigable/core";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -38,13 +43,29 @@ export async function generateMetadata({
     ? `${sentenceCaseObra(ssi.nombre).slice(0, 68)} · CUI ${cui}`
     : `Obra CUI ${cui}`;
   const desc =
-    ssi && ssi.brecha_financiero_fisico_pp !== null && ssi.brecha_financiero_fisico_pp > 15
+    ssi &&
+    ssi.brecha_financiero_fisico_pp !== null &&
+    ssi.brecha_financiero_fisico_pp > 15
       ? `La plata va ${Math.round(ssi.brecha_financiero_fisico_pp)} puntos por delante de la obra. Costo actualizado: ${fmtMilMillones(ssi.costo_actualizado)}. Fuente: MEF SIAF e Invierte.pe.`
       : `Ejecución ${DEFAULT_YEAR}: ${fmtPct(res.env.summary?.avance_pct)} · ${fmtMilMillones(res.env.summary?.fases.saldo_por_devengar)} por gastar. Fuente: MEF SIAF e Invierte.pe.`;
+  const fullUrl = `https://amigable.crafter.ing/cui/${cui}`;
   return {
     title,
     description: desc,
     alternates: { canonical: `/cui/${cui}` },
+    openGraph: {
+      title: `${title} · amigable`,
+      description: desc,
+      url: fullUrl,
+      siteName: "amigable · Crafter Research",
+      locale: "es_PE",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} · amigable`,
+      description: desc,
+    },
   };
 }
 
@@ -154,14 +175,14 @@ export default async function CuiProjectPage({
         {ssi && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-2">
             {ssi.uei && <span>UEI: {displayName(ssi.uei)}</span>}
-            {ssi.departamento && (
-              <span>· {displayName(ssi.departamento)}</span>
-            )}
+            {ssi.departamento && <span>· {displayName(ssi.departamento)}</span>}
             {ssi.modalidad_ejecucion && (
               <span>· {displayName(ssi.modalidad_ejecucion)}</span>
             )}
             {ssi.beneficiarios && (
-              <span>· {ssi.beneficiarios.toLocaleString("en-US")} beneficiarios</span>
+              <span>
+                · {ssi.beneficiarios.toLocaleString("en-US")} beneficiarios
+              </span>
             )}
           </div>
         )}

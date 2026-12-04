@@ -436,12 +436,12 @@ async function callTool(
               ]
             : isMeta
               ? [
-                  "| Código | Meta | PIM | Devengado | Avance Fin. | Meta Física (Cant. / UM / Avance) |",
+                  "| Código | Meta | PIM | Devengado | Avance Fin. | Meta Física Anual (Cant. / UM / Avance del año) |",
                   "|---|---|---:|---:|---:|---|",
                   ...shownRows.map((r) => {
                     const mf = r.meta_fisica;
                     const mfStr = mf
-                      ? `${mf.cantidad ?? "-"} ${escapeMd(mf.unidad_medida ?? "")} · ${mf.avance_fisico ?? "-"} (${mf.avance_fisico_pct ?? "-"}%)`
+                      ? `${mf.cantidad ?? "-"} ${escapeMd(mf.unidad_medida ?? "")} · ${mf.avance_fisico ?? "-"} (${mf.avance_fisico_pct ?? "-"}% del año)`
                       : "-";
                     return `| ${escapeMd(r.code)} | ${escapeMd(r.label)} | ${decToHuman(r.pim)} | ${decToHuman(r.devengado)} | ${r.avance_pct ?? "n/a"}% | ${mfStr} |`;
                   }),
@@ -557,6 +557,7 @@ async function callTool(
             freq: parsed.data.freq,
             source: parsed.data.source,
             by: parsed.data.by,
+            cursor: parsed.data.cursor,
             filters: parsed.data.filters,
             scope: parsed.data.scope,
             output: parsed.data.output,
@@ -565,9 +566,19 @@ async function callTool(
           assertNotAborted(runtime.signal);
           const exp = panelRes.data?.export;
           const preview = panelRes.data?.tidy_rows ?? [];
+          const pending = panelRes.data?.pending_years ?? [];
+          const coveredRange =
+            panelRes.data?.actual_from !== undefined &&
+            panelRes.data?.actual_to !== undefined
+              ? `${panelRes.data.actual_from}-${panelRes.data.actual_to}`
+              : `${panelRes.data?.from}-${panelRes.data?.to}`;
+          const partialTag =
+            pending.length > 0
+              ? ` (parcial de ${panelRes.data?.from}-${panelRes.data?.to}; pendientes: ${pending.join(", ")})`
+              : "";
           const lines = [
-            `### Panel ${panelRes.data?.freq} ${panelRes.data?.from}-${panelRes.data?.to} por ${panelRes.data?.by} (${panelRes.entity ? `${escapeMd(panelRes.entity.nombre)} (${panelRes.entity.id})` : "Total Nacional"})`,
-            `- Filas en panel largo: ${panelRes.page.total} (mostrando ${Math.min(20, preview.length)})${exp ? ` | CSV descargable: \`${exp.uri}\` (${exp.row_count} filas)` : ""}`,
+            `### Panel ${panelRes.data?.freq} ${coveredRange}${partialTag} por ${panelRes.data?.by} (${panelRes.entity ? `${escapeMd(panelRes.entity.nombre)} (${panelRes.entity.id})` : "Total Nacional"})`,
+            `- Filas en panel largo: ${panelRes.page.total} (mostrando ${Math.min(20, preview.length)})${exp ? ` | CSV descargable: \`${exp.uri}\` (${exp.row_count} filas)` : ""}${panelRes.page.next_cursor ? ` | \`next_cursor\`: \`${panelRes.page.next_cursor}\`` : ""}`,
             "",
             "| Periodo | Código | Concepto | PIM | Devengado |",
             "|---|---|---|---:|---:|",
@@ -669,7 +680,7 @@ async function callTool(
           ...(ssi
             ? [
                 `- Obra (Invierte.pe SSI): ${escapeMd(ssi.nombre)}`,
-                `- Estado: ${escapeMd(ssi.situacion ?? "n/a")} / ${escapeMd(ssi.estado ?? "n/a")} | Avance físico F12-B: ${ssi.avance_fisico_pct ?? "n/a"}% | Avance financiero acum.: ${ssi.avance_financiero_acum_pct ?? "n/a"}%`,
+                `- Estado: ${escapeMd(ssi.situacion ?? "n/a")} / ${escapeMd(ssi.estado ?? "n/a")} | Avance físico acumulado de la obra (F12-B): ${ssi.avance_fisico_pct ?? "n/a"}% | Avance financiero acumulado: ${ssi.avance_financiero_acum_pct ?? "n/a"}%`,
                 `- Costo viable: ${decToHuman(ssi.monto_viable)} | Costo actualizado: ${decToHuman(ssi.costo_actualizado)}${ssi.variacion_costo_pct !== null ? ` (${ssi.variacion_costo_pct >= 0 ? "+" : ""}${ssi.variacion_costo_pct}%)` : ""} | Devengado acum.: ${decToHuman(ssi.devengado_acumulado)}`,
                 ...(ssi.fecha_inicio_ejecucion || ssi.fecha_fin_ejecucion
                   ? [

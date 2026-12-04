@@ -1,5 +1,3 @@
-import { AmigableError, DEFAULT_YEAR, queryBudget } from "@amigable/core";
-import { NextResponse } from "next/server";
 import {
   ApiValidationError,
   assertAllowedParams,
@@ -14,6 +12,8 @@ import {
   parseSafeYear,
   withUpstreamGuard,
 } from "@/lib/server/guard";
+import { AmigableError, DEFAULT_YEAR, queryBudget } from "@amigable/core";
+import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const preferredRegion = ["gru1"];

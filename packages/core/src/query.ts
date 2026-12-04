@@ -532,6 +532,23 @@ export function buildNavegarQuery(opts: BuildNavegarOptions): BuiltQuery {
     }
   }
 
+  // Guardrail I7b: filtering by trimestre (`22=`) also yields null PIA/PIM across all rows in MEF
+  if (
+    dimParams["22"] &&
+    opts.sortField &&
+    (opts.sortField === "pia" ||
+      opts.sortField === "pim" ||
+      opts.sortField === "avance" ||
+      opts.sortField === "saldo")
+  ) {
+    throw new AmigableError({
+      code: "METRIC_NOT_AVAILABLE_FOR_DIMENSION",
+      message: `Con filtro de trimestre (trimestre=${dimParams["22"]}), MEF devuelve PIA y PIM nulos. Ordena por devengado, certificacion o girado.`,
+      exitCode: 2,
+      details: { trimestre: dimParams["22"], sort: opts.sortField },
+    });
+  }
+
   validateAncestryParams(dimParams, breakdownCode ?? undefined);
 
   let ofParam: string | undefined;

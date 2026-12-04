@@ -1,9 +1,9 @@
-import { handleMcpWebRequest } from "@amigable/mcp/http";
-import { NextResponse } from "next/server";
 import {
   getCircuitRetryAfterSec,
   isUpstreamCircuitOpen,
 } from "@/lib/server/guard";
+import { handleMcpWebRequest } from "@amigable/mcp/http";
+import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const preferredRegion = ["gru1"];

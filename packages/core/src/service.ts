@@ -337,9 +337,13 @@ export async function queryBudget(
     : resolvedEntity
       ? "generica"
       : "nivel";
+  const hasNullPimDimension =
+    byKey === "mes" ||
+    byKey === "trimestre" ||
+    Boolean(input.filters?.trimestre);
   const sortSpec = input.sort
     ? parseSortSpec(input.sort)
-    : byKey === "mes" || byKey === "trimestre"
+    : hasNullPimDimension
       ? { field: "devengado" as const, order: "desc" as const }
       : { field: "pim" as const, order: "desc" as const };
 
@@ -1820,7 +1824,7 @@ export function getCliSchema(command?: string) {
     ok: true as const,
     schemaVersion: "1" as const,
     name: "amigable",
-    version: "0.1.7",
+    version: "0.1.8",
     reglas_version: REGLAS_VERSION,
     supported_years: [MIN_SUPPORTED_YEAR, MAX_SUPPORTED_YEAR],
     max_psize: MAX_PSIZE,

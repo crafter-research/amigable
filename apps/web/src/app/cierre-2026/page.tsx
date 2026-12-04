@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { CierreTable } from "@/components/CierreTable";
 import { FreshnessBadge } from "@/components/FreshnessBadge";
 import {
+  type SummaryLike,
   cierreMetrics,
   diasRestantes,
   fmtFechaCorte,
   fmtMilMillones,
-  type SummaryLike,
 } from "@/lib/format";
 import { getCierreDataset, getLiveSnapshot } from "@/lib/server/data";
+import type { Metadata } from "next";
+import Link from "next/link";
 
 export const revalidate = 3600;
 
@@ -21,10 +21,25 @@ export function generateMetadata(): Metadata {
   const saldo = fmtMilMillones(nat.summary.fases.saldo_por_devengar, {
     long: true,
   });
+  const title = `Cierre ${cierre.year}: quién deja más plata sin gastar`;
+  const description = `${saldo} siguen sin gastar${dias ? ` a ${dias} días del cierre` : ""}. Ranking verificable de sectores, 26 gobiernos regionales, municipalidades y obras con brecha F12-B al corte SIAF del ${fmtFechaCorte(cierre.as_of)}.`;
   return {
-    title: `Cierre ${cierre.year}: quién deja más plata sin gastar`,
-    description: `${saldo} siguen sin gastar${dias ? ` a ${dias} días del cierre` : ""}. Ranking verificable de sectores, 26 gobiernos regionales, municipalidades y obras con brecha F12-B al corte SIAF del ${fmtFechaCorte(cierre.as_of)}.`,
+    title,
+    description,
     alternates: { canonical: "/cierre-2026" },
+    openGraph: {
+      title: `${title} · amigable`,
+      description,
+      url: "https://amigable.crafter.ing/cierre-2026",
+      siteName: "amigable · Crafter Research",
+      locale: "es_PE",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} · amigable`,
+      description,
+    },
   };
 }
 
@@ -64,8 +79,8 @@ export default function Cierre2026Page() {
         <p className="text-[16px] leading-[1.6] text-ink-2 max-w-2xl">
           Ranking completo de sectores nacionales, los 26 gobiernos regionales,
           las {cierre.municipalidades.length} municipalidades con mayor saldo
-          pendiente y las {cierre.top_brecha_obras.length} obras con mayor brecha
-          entre pago financiero y avance físico F12-B.
+          pendiente y las {cierre.top_brecha_obras.length} obras con mayor
+          brecha entre pago financiero y avance físico F12-B.
         </p>
       </div>
 
@@ -79,8 +94,8 @@ export default function Cierre2026Page() {
             {fmtMilMillones(summary.fases.saldo_por_devengar)}
           </div>
           <div className="mt-1 text-xs text-ink-3">
-            de {fmtMilMillones(summary.pim)} presupuestados ({summary.avance_pct}%
-            ejecutado)
+            de {fmtMilMillones(summary.pim)} presupuestados (
+            {summary.avance_pct}% ejecutado)
           </div>
         </div>
 
@@ -120,8 +135,8 @@ export default function Cierre2026Page() {
         Las municipalidades listadas corresponden a las{" "}
         {cierre.municipalidades.length} con mayor saldo absoluto sin gastar
         sobre el universo de {cierre.totals.municipalidades_total_count}{" "}
-        municipalidades. Saldo = PIM menos devengado. Todas las cifras
-        comparten el mismo corte SIAF ({fmtFechaCorte(cierre.as_of)}).{" "}
+        municipalidades. Saldo = PIM menos devengado. Todas las cifras comparten
+        el mismo corte SIAF ({fmtFechaCorte(cierre.as_of)}).{" "}
         <Link
           href="/metodologia"
           className="text-accent underline underline-offset-4"

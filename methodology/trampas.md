@@ -34,6 +34,12 @@ Preguntar por "presupuesto de Cusco" tiene cuatro lecturas válidas y cifras dis
 
 Comparar el año en curso (ejecución acumulada hasta la fecha de corte) contra un año cerrado (12 meses completos) subestima el avance del año en curso. Usa `--by mes` con `--compare-year` para comparar avance acumulado al mismo mes.
 
-## 8. Qué NO tiene Consulta Amigable
+## 8. Meta Física Anual (`by: "meta"`, `13=`) vs Avance Físico Acumulado de la Obra (Invierte.pe SSI F12-B)
 
-No expone metas físicas detalladas, notas modificatorias presupuestales, detalle de proveedores/RUC ni expedientes SIAF individuales. Para detalle de obra de un CUI, usa el enlace a Invierte.pe SSI (`https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo={CUI}&tipo=2`).
+Son dos métricas distintas y **no deben compararse entre sí**:
+- **`meta_fisica.avance_fisico_pct` (`by: "meta"`, código `13=`):** porcentaje de cumplimiento de la **meta física anual del ejercicio** (por ejemplo, `9.1%` de la meta anual 2026 del CUI `2600073`).
+- **`ssi.avance_fisico_pct` (`get_project`, Invierte.pe SSI Formato 12-B):** porcentaje de **avance físico acumulado de la obra completa** desde su inicio hasta la fecha (por ejemplo, `39.3%` acumulado para el mismo CUI `2600073`).
+
+## 9. Qué NO tiene Consulta Amigable (y moneda nominal)
+
+Consulta Amigable reporta montos en **soles nominales (`PEN_nominal`)** sin deflactar por IPC. No expone notas modificatorias presupuestales, detalle de proveedores/contratos ni expedientes SIAF individuales (para cruzar con OECE/SEACE y Contraloría, usa el campo `ruc` validado por módulo-11 SUNAT de `search_entity`). Para detalle acumulado de obra de un CUI, usa `get_project` o el enlace a Invierte.pe SSI (`https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo={CUI}&tipo=2`).

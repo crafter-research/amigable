@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { CierreBoard } from "@/components/CierreBoard";
 import { ConnectStrip } from "@/components/ConnectStrip";
 import { CopyCommand } from "@/components/CopyCommand";
@@ -7,15 +6,39 @@ import { HeroSearch } from "@/components/HeroSearch";
 import { PipelineBar } from "@/components/PipelineBar";
 import { WorkbenchRoot } from "@/components/workbench/WorkbenchRoot";
 import {
+  type SummaryLike,
   cierreMetrics,
   diasRestantes,
   fmtMilMillones,
   fmtPct,
-  type SummaryLike,
 } from "@/lib/format";
 import { getCierreDataset, getLiveSnapshot } from "@/lib/server/data";
+import type { Metadata } from "next";
+import Link from "next/link";
 
 export const revalidate = 3600;
+
+export const metadata: Metadata = {
+  title: "amigable · Consulta Amigable, por fin amigable",
+  description:
+    "Busca cualquiera de las 3,262 entidades del Estado peruano (con RUC SUNAT y UEs históricas 2016-2026) y mira cuánto gastó, cuánto le falta y dónde se traba. Web citable, CLI y 10 tools MCP.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "amigable · Consulta Amigable, por fin amigable",
+    description:
+      "El presupuesto público del Perú al centavo exacto (2016-2026). Web citable, CLI y 10 tools MCP con integridad fail-closed.",
+    url: "https://amigable.crafter.ing",
+    siteName: "amigable · Crafter Research",
+    locale: "es_PE",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "amigable · Consulta Amigable, por fin amigable",
+    description:
+      "El presupuesto público del Perú al centavo exacto (MEF / SIAF). Web citable, CLI y 10 tools MCP.",
+  },
+};
 
 interface TrapItem {
   stat: string;
@@ -287,8 +310,8 @@ export default function HomePage() {
             </h2>
             <p className="text-[15px] leading-[1.6] text-ink-2">
               Filtra gasto operativo vs obras, compara hasta 10 entidades y
-              revisa series históricas 2020-2026 con el comando CLI y enlace
-              MEF reproducible.
+              revisa series históricas 2020-2026 con el comando CLI y enlace MEF
+              reproducible.
             </p>
           </div>
           <WorkbenchRoot />

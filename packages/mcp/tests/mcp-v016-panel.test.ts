@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   type AmigableError,
   MefTransport,
+  buildNavegarQuery,
   compareEntities,
   createFetchBudget,
   loadCatalog,
@@ -107,10 +108,12 @@ describe("v0.1.6 panel, cross 2D, cursor, rows/CSV export, meta fisica, sector v
     const parsed = parseNavegarHtml(html, "https://example.test/meta");
     expect(parsed.rows.length).toBe(1);
     expect(parsed.rows[0]?.meta_fisica).toEqual({
+      alcance: "meta_anual",
       cantidad: 200,
       unidad_medida: "INSPECCION",
       avance_fisico: 35.11,
       avance_fisico_pct: 17.6,
+      nota: "Avance de la meta física anual del ejercicio; distinto del avance físico acumulado F12-B de la obra en Invierte.pe SSI.",
     });
   });
 
@@ -474,5 +477,125 @@ describe("v0.1.6 panel, cross 2D, cursor, rows/CSV export, meta fisica, sector v
       catalog: cat,
     });
     expect(qMuniNoEntity.url).toContain("1=M&37=M&30=0068&7=&");
+  });
+
+  test("v0.1.8 regressions: partial series marks truncated+pending_years+cursor, trimestre defaults to -devengado, meta_fisica alcance=meta_anual", async () => {
+    // 1. Series with tight request budget stops cleanly, marks truncated:true, lists pending_years, and resumes via cursor
+    const html2023 = makePage("31 de diciembre de 2023", [
+      {
+        code: "001",
+        label: "001: PCM",
+        pia: "100.00",
+        pim: "100.00",
+        dev: "90.00",
+      },
+    ]);
+    const html2024 = makePage("31 de diciembre de 2024", [
+      {
+        code: "001",
+        label: "001: PCM",
+        pia: "120.00",
+        pim: "120.00",
+        dev: "110.00",
+      },
+    ]);
+    const html2025 = makePage("31 de diciembre de 2025", [
+      {
+        code: "001",
+        label: "001: PCM",
+        pia: "140.00",
+        pim: "140.00",
+        dev: "130.00",
+      },
+    ]);
+
+    const tSeries = new MefTransport({
+      minIntervalMs: 0,
+      fetchImpl: async (u) => {
+        const s = String(u);
+        if (s.includes("y=2023"))
+          return new Response(html2023, { status: 200 });
+        if (s.includes("y=2024"))
+          return new Response(html2024, { status: 200 });
+        return new Response(html2025, { status: 200 });
+      },
+    });
+
+    const p1 = await querySeriesByDimension({
+      entity: "E.01",
+      from: 2023,
+      to: 2025,
+      by: "pliego",
+      transport: tSeries,
+      noCache: true,
+      budget: createFetchBudget({ isHttp: true, maxRequests: 2 }),
+    });
+    expect(p1.page.truncated).toBe(true);
+    expect(p1.data?.actual_from).toBe(2023);
+    expect(p1.data?.actual_to).toBe(2024);
+    expect(p1.data?.pending_years).toEqual([2025]);
+    expect(p1.page.next_cursor).toBeDefined();
+    expect(p1.warnings.some((w) => w.code === "PARTIAL_RESULT")).toBe(true);
+
+    // Resume via cursor -> fetches 2025 cleanly with truncated:false
+    const p2 = await querySeriesByDimension({
+      entity: "E.01",
+      from: 2023,
+      to: 2025,
+      by: "pliego",
+      cursor: p1.page.next_cursor ?? undefined,
+      transport: tSeries,
+      noCache: true,
+      budget: createFetchBudget({ isHttp: true, maxRequests: 2 }),
+    });
+    expect(p2.page.truncated).toBe(false);
+    expect(p2.data?.actual_from).toBe(2025);
+    expect(p2.data?.actual_to).toBe(2025);
+    expect(p2.data?.pending_years).toEqual([]);
+    expect(p2.data?.tidy_rows.length).toBe(1);
+
+    // 2. Trimestre filter: default sort is -devengado (not -pim) and explicit sort=pim is rejected
+    const cat = loadCatalog(2026);
+    const minsa = resolveEntityOrThrow(cat, "E.11.011");
+    expect(() =>
+      buildNavegarQuery({
+        year: 2026,
+        entity: minsa,
+        by: "generica",
+        filters: { trimestre: "3" },
+        sortField: "pim",
+      }),
+    ).toThrow(/trimestre/i);
+
+    let capturedTrimUrl = "";
+    const tTrim = new MefTransport({
+      minIntervalMs: 0,
+      fetchImpl: async (u) => {
+        capturedTrimUrl = String(u);
+        return new Response(
+          makePage("04 de diciembre de 2026", [
+            {
+              code: "5-21",
+              label: "5-21: PERSONAL",
+              pia: "0.00",
+              pim: "0.00",
+              dev: "500.00",
+            },
+          ]),
+          { status: 200 },
+        );
+      },
+    });
+    const trimRes = await queryBudget({
+      entity: "E.11.011",
+      year: 2026,
+      by: "generica",
+      filters: { trimestre: "3" },
+      transport: tTrim,
+      noCache: true,
+    });
+    expect(trimRes.query.sort).toBe("-devengado");
+    expect(capturedTrimUrl).toContain("22=3");
+    expect(capturedTrimUrl).toContain("of=col5&od=1");
   });
 });

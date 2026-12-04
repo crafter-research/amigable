@@ -1,10 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { EditorialMarkdown } from "@/components/EditorialMarkdown";
+import { fmtFechaCorte } from "@/lib/format";
 import { PACKAGE_ROOT } from "@amigable/core";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EditorialMarkdown } from "@/components/EditorialMarkdown";
-import { fmtFechaCorte } from "@/lib/format";
 
 export const revalidate = 3600;
 
@@ -13,6 +13,21 @@ export const metadata: Metadata = {
   description:
     "Historial automático de versiones de amigable (CLI, servidor MCP 2026-07-28 y web amigable.crafter.ing) sincronizado con GitHub Releases y npm.",
   alternates: { canonical: "/changelog" },
+  openGraph: {
+    title: "Changelog y releases · amigable",
+    description:
+      "Historial automático de versiones de amigable (CLI, servidor MCP y web) sincronizado con GitHub Releases y npm.",
+    url: "https://amigable.crafter.ing/changelog",
+    siteName: "amigable · Crafter Research",
+    locale: "es_PE",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Changelog y releases · amigable",
+    description:
+      "Historial automático de versiones de amigable (CLI, servidor MCP y web).",
+  },
 };
 
 interface ReleaseEntry {

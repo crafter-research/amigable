@@ -2,6 +2,16 @@
 
 Todos los cambios relevantes de `amigable` (CLI, servidor MCP y web `https://amigable.crafter.ing`). Cada release publicado en `main` genera automáticamente un GitHub Release y actualiza `https://amigable.crafter.ing/changelog`.
 
+## [0.1.8] - 2026-12-04
+
+### Correcciones y mejoras
+
+- **Series parciales honestas con `cursor` (`query_series`):** si `query_series` (con o sin `by`) alcanza el presupuesto de tiempo/peticiones HTTP antes de completar todo el rango de años, ahora marca `page.truncated: true`, lista explícitamente `data.pending_years`, ajusta `actual_from`/`actual_to` en el encabezado y devuelve `page.next_cursor` para reanudar exactamente desde el año pendiente.
+- **Cruce 2D `top: "all"` en remoto:** amplía el techo de peticiones HTTP por llamada de 15 a 22 (manteniendo la guarda de 24s contra timeout de Vercel, de modo que cruces de hasta 20 valores exteriores como los 17 pliegos de PCM salen en 1 sola llamada) y documenta explícitamente cuándo `top: "all"` pagina con `next_cursor`.
+- **Etiquetado explícito de Meta Física Anual vs Obra F12-B:** `meta_fisica` ahora declara `alcance: "meta_anual"` + nota y encabezado `"Meta Física Anual (Cant. / UM / Avance del año)"`, diferenciándolo del `"Avance físico acumulado de la obra (F12-B)"` de Invierte.pe SSI (`get_project`).
+- **Orden por defecto con filtro de trimestre:** `query_budget` con `filters.trimestre` (donde MEF devuelve `PIA` y `PIM` nulos) ahora ordena por `-devengado` por defecto en vez de `-pim`, y rechaza explícitamente `--sort pim/pia/avance/saldo` con `METRIC_NOT_AVAILABLE_FOR_DIMENSION`.
+- **OpenGraph específico por entidad, año, obra y changelog:** corregida la herencia de `openGraph`/`twitter` en `layout.tsx` para que `/e/[id]`, `/e/[id]/[anio]`, `/cui/[cui]`, `/cierre-2026`, `/metodologia` y `/changelog` emitan su propio `og:title`, `og:description` y `og:url` en WhatsApp/X, más nuevas tarjetas OG dinámicas en `/e/[id]/[anio]/opengraph-image` y `/changelog/opengraph-image`.
+
 ## [0.1.7] - 2026-12-04
 
 ### Correcciones

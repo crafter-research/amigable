@@ -1,5 +1,5 @@
-import type { MetadataRoute } from "next";
 import { getCierreDataset } from "@/lib/server/data";
+import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://amigable.crafter.ing";
