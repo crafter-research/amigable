@@ -106,6 +106,14 @@ export const DIMENSIONS: Record<DimensionKey, DimensionDef> = {
     requiredParents: ["31"],
     piaPimNull: false,
   },
+  meta: {
+    key: "meta",
+    mefCode: "13",
+    labelEs: "Meta Presupuestal (Física)",
+    requiredParents: [],
+    piaPimNull: false,
+    requiresEntityForUnbounded: true,
+  },
   funcion: {
     key: "funcion",
     mefCode: "8",
@@ -223,6 +231,7 @@ export const CANONICAL_PARAM_ORDER: string[] = [
   "8",
   "33",
   "34",
+  "13",
   "14",
   "15",
   "17",
@@ -294,6 +303,11 @@ export function parseDimensionKey(input: string): DimensionKey {
     return norm as DimensionKey;
   }
   const shortcuts: Record<string, DimensionKey> = {
+    metas: "meta",
+    meta_fisica: "meta",
+    sec_func: "meta",
+    region: "departamento",
+    regiones: "departamento",
     dep: "departamento",
     dpto: "departamento",
     muni: "municipalidad",

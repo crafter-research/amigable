@@ -1,6 +1,11 @@
 import { parse } from "node-html-parser";
 import { AmigableError } from "./errors.ts";
-import type { ParsedPage, RawBudgetRow, WarningItem } from "./types.ts";
+import type {
+  MetaFisica,
+  ParsedPage,
+  RawBudgetRow,
+  WarningItem,
+} from "./types.ts";
 
 const MONTHS_ES: Record<string, string> = {
   enero: "01",
@@ -443,8 +448,10 @@ export function parseNavegarHtml(html: string, sourceUrl?: string): ParsedPage {
     const avance_visible = parseVisiblePercent(tds[9]?.text ?? "");
 
     // Check trailing tr.More for Invierte.pe SSI link (Producto/Proyecto rowspan="2")
+    // OR physical goal metadata (Meta 13=: Cantidad / Unidad de Medida / Avance Físico)
     let cui: string | null = null;
     let ssi_url: string | null = null;
+    let meta_fisica: MetaFisica | null = null;
     const nextTr = allTrs[i + 1];
     if (nextTr?.classList.contains("More")) {
       const link = nextTr.querySelector("a");
@@ -461,6 +468,31 @@ export function parseNavegarHtml(html: string, sourceUrl?: string): ParsedPage {
         }
         cui = cuiMatch[1];
         ssi_url = `https://ofi5.mef.gob.pe/ssi/Ssi/Index?codigo=${cui}&tipo=2`;
+      } else {
+        const moreHtml = nextTr.querySelector("td")?.innerHTML ?? "";
+        const moreLines = moreHtml
+          .replace(/<br\s*\/?>/gi, "\n")
+          .replace(/<[^>]+>/g, " ")
+          .replace(/&nbsp;/gi, " ");
+        const cantMatch = /Cantidad:\s*([0-9.,-]+)/i.exec(moreLines);
+        const umMatch = /Unidad\s+de\s+Medida:\s*([^\n]+)/i.exec(moreLines);
+        const avMatch =
+          /Avance\s+F[ií]sico:\s*([0-9.,-]+)\s*(?:\(([0-9.,-]+)\s*%\))?/i.exec(
+            moreLines,
+          );
+        if (cantMatch || umMatch || avMatch) {
+          const toNum = (s?: string) => {
+            if (!s) return null;
+            const n = Number(s.replace(/,/g, ""));
+            return Number.isFinite(n) ? n : null;
+          };
+          meta_fisica = {
+            cantidad: toNum(cantMatch?.[1]),
+            unidad_medida: umMatch?.[1] ? sanitizeLabel(umMatch[1]) : null,
+            avance_fisico: toNum(avMatch?.[1]),
+            avance_fisico_pct: toNum(avMatch?.[2]),
+          };
+        }
       }
     }
 
@@ -477,6 +509,7 @@ export function parseNavegarHtml(html: string, sourceUrl?: string): ParsedPage {
       avance_visible,
       cui,
       ssi_url,
+      ...(meta_fisica ? { meta_fisica } : {}),
     });
   }
 

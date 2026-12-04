@@ -24,6 +24,9 @@ export type AmigableErrorCode =
   | "INCOMPLETE_PAGINATION"
   | "MIXED_CUTOFF"
   | "TOTAL_MISMATCH"
+  | "CURSOR_STALE"
+  | "BUDGET_EXCEEDED"
+  | "EXPORT_NOT_FOUND"
   | "INTERNAL_ERROR";
 
 export type ExitCode = 0 | 1 | 2 | 3 | 4 | 5;
@@ -86,6 +89,7 @@ export class AmigableError extends Error {
 export function exitCodeForError(code: AmigableErrorCode): ExitCode {
   switch (code) {
     case "EMPTY_RESULT":
+    case "EXPORT_NOT_FOUND":
       return 3;
     case "UPSTREAM_BLOCKED":
     case "UPSTREAM_SOFT_404":
@@ -97,6 +101,7 @@ export function exitCodeForError(code: AmigableErrorCode): ExitCode {
     case "INCOMPLETE_PAGINATION":
     case "MIXED_CUTOFF":
     case "TOTAL_MISMATCH":
+    case "CURSOR_STALE":
       return 5;
     case "INTERNAL_ERROR":
       return 1;

@@ -2,6 +2,17 @@
 
 Todos los cambios relevantes de `amigable` (CLI, servidor MCP y web `https://amigable.crafter.ing`). Cada release publicado en `main` genera automáticamente un GitHub Release y actualiza `https://amigable.crafter.ing/changelog`.
 
+## [0.1.6] - 2026-12-04
+
+### Novedades (paneles económicos, metas físicas y exportaciones CSV)
+
+- **Consultas agrupadas sin fricción de jerarquía intermedia:** `entity: "M"` con `by: "region"` / `"departamento"` / `"municipalidad"` inyecta automáticamente `37=M` (y `37=N` para `mancomunidad`), `entity: "R"` con `by: "pliego"` inyecta `2=99` (los 26 GOREs) y `by: "region"` sobre Gobierno Nacional/Regional/Total mapea directo a `ubicacion` (`21=`).
+- **Metas Físicas del MEF (`by: "meta"`, código `13=`):** extrae directamente en 1 sola llamada la **cantidad programada**, **unidad de medida**, **avance físico** y **% físico** de `<tr class="More">` bajo cualquier entidad o programa presupuestal (ej. `0068`), sin atravesar los 8 pasos manuales del portal.
+- **Series temporales desglosadas (`query_series` con `by`):** extrae paneles anuales o mensuales en formato largo por `pliego`, `ejecutora`, `generica`, `categoria`, `meta`, etc. en 1 llamada, con avisos automáticos `LABEL_CHANGED` (cuando un código cambia de nombre entre años) y `ENTITY_ABSENT_YEARS` (omite años sin registro en vez de rellenar con `0.00`).
+- **Cruce de 2 dimensiones en formato largo (`by: ["pliego", "generica"]`):** soporta cruces 2D con verificación de suma padre/celdas (`TOTAL_MISMATCH` exit 5), presupuesto explícito anti-timeout (`HTTP 24s / 15 reqs` vs `stdio 120 reqs`) y continuación mediante `next_cursor`.
+- **Paginación con `cursor`, `top` hasta `200` o `"all"`, `format: "rows"` y recurso CSV `amigable://export/{id}`:** permite descargar tablas largas (municipalidades, proyectos, hasta 500 ejecutoras en `get_project`) solo con columnas puras del portal (`PIA..Girado` + año + códigos de jerarquía como texto con ceros preservados) y exportarlas a CSV UTF-8 BOM descargable vía `resources/read` sin inflar el contexto JSON del modelo.
+- **Visibilidad Sector vs Pliego en `search_entity` y guardrails preventivos:** `search_entity("PCM")` expone `hierarchy` y el sector padre `E.01` junto al pliego `E.01.001`; `search_entity("PCM", type: "sector")` y `"sector pcm"` resuelven directo a `E.01`; `compare_entities` alerta `ANCESTOR_OVERLAP` ante doble conteo jerárquico; `provenance.moneda = "PEN_nominal"` y `maxDuration = 30` en `/mcp`.
+
 ## [0.1.5] - 2026-12-04
 
 ### Novedades

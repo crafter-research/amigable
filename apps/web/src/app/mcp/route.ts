@@ -7,6 +7,7 @@ import {
 
 export const runtime = "nodejs";
 export const preferredRegion = ["gru1"];
+export const maxDuration = 30;
 export const dynamic = "force-dynamic";
 
 const MAX_MCP_BODY_BYTES = 64 * 1024; // 64 KiB cap on public cloud endpoint

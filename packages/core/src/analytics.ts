@@ -380,6 +380,35 @@ export async function compareEntities(input: CompareEntitiesInput): Promise<
     );
 
     const warnings: WarningItem[] = [];
+
+    // Detect ANCESTOR_OVERLAP (double-counting risk when comparing a Sector with one of its Pliegos, or a Nivel with a Pliego)
+    const isStrictSubset = (
+      parent: Record<string, string>,
+      child: Record<string, string>,
+    ): boolean => {
+      const pKeys = Object.keys(parent);
+      const cKeys = Object.keys(child);
+      if (pKeys.length >= cKeys.length) return false;
+      return pKeys.every((k) => child[k] === parent[k]);
+    };
+    const overlapPairs: string[] = [];
+    for (let i = 0; i < resolvedList.length; i++) {
+      for (let j = 0; j < resolvedList.length; j++) {
+        if (i === j) continue;
+        const a = resolvedList[i];
+        const b = resolvedList[j];
+        if (a && b && isStrictSubset(a.params, b.params)) {
+          overlapPairs.push(`${a.id} contiene a ${b.id}`);
+        }
+      }
+    }
+    if (overlapPairs.length > 0) {
+      warnings.push({
+        code: "ANCESTOR_OVERLAP",
+        message: `Solapamiento jerárquico detectado (${overlapPairs.join("; ")}). No sumes sus montos entre sí porque produciría doble conteo.`,
+        details: { overlaps: overlapPairs },
+      });
+    }
     if (comparison.some((c) => c.summary.secuencia_invertida)) {
       warnings.push({
         code: "SECUENCIA_INVERTIDA",
@@ -540,19 +569,34 @@ export async function querySeries(input: QuerySeriesInput): Promise<
     let prevPimC: number | null = null;
     let prevDevC: number | null = null;
 
+    const absentYears: number[] = [];
+
     for (let yr = from; yr <= to; yr++) {
       input.onProgress?.(
         `Consultando serie anual [${yr - from + 1}/${span}]: año ${yr}...`,
       );
-      const parent = await fetchParentTotals(transport, {
-        year: yr,
-        source,
-        scope,
-        entity: resolvedEntity,
-        filters: input.filters,
-        catalog,
-        noCache: input.noCache,
-      });
+      let parent: Awaited<ReturnType<typeof fetchParentTotals>>;
+      try {
+        parent = await fetchParentTotals(transport, {
+          year: yr,
+          source,
+          scope,
+          entity: resolvedEntity,
+          filters: input.filters,
+          catalog,
+          noCache: input.noCache,
+        });
+      } catch (err) {
+        if (err instanceof AmigableError && err.code === "EMPTY_RESULT") {
+          absentYears.push(yr);
+          continue;
+        }
+        throw err;
+      }
+      if (parent.pageRes.parsed.rows.length === 0) {
+        absentYears.push(yr);
+        continue;
+      }
       lastPageRes = parent.pageRes;
       lastPortalUrl = parent.portalUrl;
 
@@ -582,6 +626,14 @@ export async function querySeries(input: QuerySeriesInput): Promise<
 
       prevPimC = t.pim_c;
       prevDevC = t.devengado_c;
+    }
+
+    if (absentYears.length > 0) {
+      warnings.push({
+        code: "ENTITY_ABSENT_YEARS",
+        message: `Sin registro presupuestal en MEF para los años: ${absentYears.join(", ")} (omitidos de la serie en lugar de rellenar con S/ 0.00).`,
+        details: { absent_years: absentYears },
+      });
     }
 
     if (to === DEFAULT_YEAR && from < to) {

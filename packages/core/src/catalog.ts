@@ -54,18 +54,20 @@ function findPackageRoot(): string {
 
 export const PACKAGE_ROOT = findPackageRoot();
 
-let cachedCatalog: CatalogSnapshot | null = null;
+const cachedCatalogByKey = new Map<string, CatalogSnapshot>();
 
 export function clearCatalogMemoryCache(): void {
-  cachedCatalog = null;
+  cachedCatalogByKey.clear();
 }
 
 export function loadCatalog(
   year = DEFAULT_YEAR,
   transport?: MefTransport,
 ): CatalogSnapshot {
-  if (cachedCatalog && cachedCatalog.year === year) {
-    return cachedCatalog;
+  const memKey = `${year}`;
+  const memHit = cachedCatalogByKey.get(memKey);
+  if (memHit) {
+    return memHit;
   }
 
   // Prefer user-synced cache catalog if present and valid for that year
@@ -77,7 +79,7 @@ export function loadCatalog(
           readFileSync(syncedPath, "utf8"),
         ) as CatalogSnapshot;
         if (parsed.entities?.length > 0) {
-          cachedCatalog = parsed;
+          cachedCatalogByKey.set(memKey, parsed);
           return parsed;
         }
       } catch {
@@ -121,7 +123,7 @@ export function loadCatalog(
   }
 
   const snap = JSON.parse(readFileSync(chosen, "utf8")) as CatalogSnapshot;
-  cachedCatalog = snap;
+  cachedCatalogByKey.set(memKey, snap);
   return snap;
 }
 
@@ -540,6 +542,6 @@ export async function syncCatalogSnapshot(
 
   const dest = opts.outputPath ?? transport.cache.catalogPath(year);
   atomicWriteFile(dest, JSON.stringify(snapshot, null, 2));
-  cachedCatalog = snapshot;
+  cachedCatalogByKey.set(String(year), snapshot);
   return snapshot;
 }

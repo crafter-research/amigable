@@ -15,6 +15,7 @@ export type DimensionKey =
   | "categoria"
   | "proyecto"
   | "actividad_obra"
+  | "meta"
   | "funcion"
   | "division"
   | "grupo_funcional"
@@ -49,6 +50,13 @@ export type SortField =
 
 export type SortOrder = "asc" | "desc";
 
+export interface MetaFisica {
+  cantidad: number | null;
+  unidad_medida: string | null;
+  avance_fisico: number | null;
+  avance_fisico_pct: number | null;
+}
+
 export interface RawBudgetRow {
   code: string;
   label: string;
@@ -62,6 +70,7 @@ export interface RawBudgetRow {
   avance_visible: number | null;
   cui: string | null;
   ssi_url: string | null;
+  meta_fisica?: MetaFisica | null;
 }
 
 export interface ParsedPage {
@@ -117,6 +126,7 @@ export interface EnrichedBudgetRow {
   alertas: AlertCode[];
   cui: string | null;
   ssi_url: string | null;
+  meta_fisica?: MetaFisica | null;
 }
 
 export interface SummaryMetrics {
@@ -210,6 +220,12 @@ export interface CatalogSnapshot {
   entities: CatalogEntity[];
 }
 
+export interface EntityHierarchy {
+  nivel: "E" | "R" | "M" | null;
+  sector?: { id: string; code: string; nombre: string } | null;
+  pliego?: { id: string; code: string; nombre: string } | null;
+}
+
 export interface ResolvedEntity {
   id: string;
   kind: EntityKind;
@@ -219,6 +235,7 @@ export interface ResolvedEntity {
   departamento?: string;
   provincia?: string;
   ruc?: string;
+  hierarchy?: EntityHierarchy;
   historical?: boolean;
   active_years?: [number, number];
   replaced_by?: { id: string; note: string };
@@ -234,6 +251,7 @@ export interface EntityCandidate {
   departamento?: string;
   provincia?: string;
   ruc?: string;
+  hierarchy?: EntityHierarchy;
   historical?: boolean;
   active_years?: [number, number];
   replaced_by?: { id: string; note: string };
@@ -250,6 +268,10 @@ export interface WarningItem {
     | "PARTIAL_MONTH_YOY"
     | "BLANK_FIELD_ZERO"
     | "HISTORICAL_ENTITY"
+    | "LABEL_CHANGED"
+    | "ENTITY_ABSENT_YEARS"
+    | "ANCESTOR_OVERLAP"
+    | "PARTIAL_RESULT"
     | "CATALOG_STALE"
     | "RAW_QUERY"
     | "REST_UNAVAILABLE"
@@ -277,11 +299,55 @@ export interface PageInfo {
   truncated: boolean;
   rest: PageRestSummary | null;
   rest_reason?: string;
+  next_cursor?: string | null;
+}
+
+export interface TidyBudgetRow {
+  year: number;
+  period?: string;
+  mes?: number | null;
+  as_of: string;
+  nivel: string | null;
+  sector: string | null;
+  pliego: string | null;
+  ejecutora: string | null;
+  municipalidad: string | null;
+  dim: string;
+  code: string;
+  label: string;
+  b_dim?: string;
+  b_code?: string;
+  b_label?: string;
+  pia: ExactDecimalString | null;
+  pim: ExactDecimalString | null;
+  pim_anual?: ExactDecimalString | null;
+  certificacion: ExactDecimalString | null;
+  comp_anual: ExactDecimalString | null;
+  comp_mensual: ExactDecimalString | null;
+  devengado: ExactDecimalString | null;
+  girado: ExactDecimalString | null;
+  cantidad?: number | null;
+  unidad_medida?: string | null;
+  avance_fisico?: number | null;
+  avance_fisico_pct?: number | null;
+}
+
+export interface ExportDescriptor {
+  uri: string;
+  id: string;
+  mime_type: "text/csv";
+  row_count: number;
+  columns: string[];
+  csv_sha256: string;
+  size_bytes: number;
+  expires_at: string;
+  preview: Array<Record<string, unknown>>;
 }
 
 export interface QueryProvenance {
   source: "MEF Consulta Amigable (SIAF)";
   source_feed: SourceFeed;
+  moneda?: "PEN_nominal";
   label: "replica_oficial" | "calculo_derivado";
   unofficial: true;
   aviso: string;

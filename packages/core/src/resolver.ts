@@ -3,6 +3,7 @@ import type {
   CatalogEntity,
   CatalogSnapshot,
   EntityCandidate,
+  EntityHierarchy,
   EntityKind,
   ResolvedEntity,
 } from "./types.ts";
@@ -220,7 +221,48 @@ export function expandAbbreviations(norm: string): string {
     .trim();
 }
 
-function toCandidate(e: CatalogEntity): EntityCandidate {
+function buildHierarchy(
+  e: CatalogEntity,
+  catalog?: CatalogSnapshot,
+): EntityHierarchy {
+  const nivelRaw = e.nivel ?? e.params["1"];
+  const nivel: "E" | "R" | "M" | null =
+    nivelRaw === "E" || nivelRaw === "R" || nivelRaw === "M" ? nivelRaw : null;
+  const secCode = e.sector ?? e.params["2"];
+  const pliCode = e.pliego ?? e.params["3"];
+
+  const entitiesList = Array.isArray(catalog?.entities)
+    ? catalog.entities
+    : null;
+  let sector: EntityHierarchy["sector"] = null;
+  if (nivel && secCode) {
+    const secId = `${nivel}.${secCode}`;
+    const secEnt = entitiesList?.find((x) => x.id === secId);
+    sector = {
+      id: secId,
+      code: secCode,
+      nombre: secEnt?.nombre ?? secId,
+    };
+  }
+
+  let pliego: EntityHierarchy["pliego"] = null;
+  if (nivel && secCode && pliCode) {
+    const pliId = `${nivel}.${secCode}.${pliCode}`;
+    const pliEnt = entitiesList?.find((x) => x.id === pliId);
+    pliego = {
+      id: pliId,
+      code: pliCode,
+      nombre: pliEnt?.nombre ?? pliId,
+    };
+  }
+
+  return { nivel, sector, pliego };
+}
+
+function toCandidate(
+  e: CatalogEntity,
+  catalog?: CatalogSnapshot,
+): EntityCandidate {
   return {
     id: e.id,
     kind: e.kind,
@@ -229,6 +271,7 @@ function toCandidate(e: CatalogEntity): EntityCandidate {
     departamento: e.departamento,
     provincia: e.provincia,
     ruc: e.ruc,
+    hierarchy: buildHierarchy(e, catalog),
     ...(e.historical ? { historical: true } : {}),
     ...(e.active_years ? { active_years: e.active_years } : {}),
     ...(e.replaced_by ? { replaced_by: e.replaced_by } : {}),
@@ -241,6 +284,7 @@ function toResolved(
   e: CatalogEntity,
   resolvedFrom: string,
   match: ResolvedEntity["match"],
+  catalog?: CatalogSnapshot,
 ): ResolvedEntity {
   return {
     id: e.id,
@@ -251,6 +295,7 @@ function toResolved(
     departamento: e.departamento,
     provincia: e.provincia,
     ruc: e.ruc,
+    hierarchy: buildHierarchy(e, catalog),
     ...(e.historical ? { historical: true } : {}),
     ...(e.active_years ? { active_years: e.active_years } : {}),
     ...(e.replaced_by ? { replaced_by: e.replaced_by } : {}),
@@ -407,6 +452,7 @@ export function searchEntities(
   candidates: EntityCandidate[];
   territorial_disambiguation: boolean;
   fuzzy_match?: boolean;
+  related_sector?: EntityCandidate | null;
 } {
   const raw = opts.query.trim();
   const limit = Math.min(Math.max(opts.limit ?? 8, 1), 25);
@@ -417,10 +463,21 @@ export function searchEntities(
   const upper = raw.toUpperCase();
   const byId = catalog.entities.find((e) => e.id.toUpperCase() === upper);
   if (byId) {
+    const parentSectorId =
+      byId.kind === "pliego" && byId.nivel === "E" && byId.sector
+        ? `E.${byId.sector}`
+        : null;
+    const parentSector = parentSectorId
+      ? (catalog.entities.find((e) => e.id === parentSectorId) ?? null)
+      : null;
     return {
-      exact_match: toResolved(byId, raw, "exact_id"),
-      candidates: [toCandidate(byId)],
+      exact_match: toResolved(byId, raw, "exact_id", catalog),
+      candidates: [
+        toCandidate(byId, catalog),
+        ...(parentSector ? [toCandidate(parentSector, catalog)] : []),
+      ],
       territorial_disambiguation: false,
+      related_sector: parentSector ? toCandidate(parentSector, catalog) : null,
     };
   }
 
@@ -446,14 +503,16 @@ export function searchEntities(
       const topLevel = sorted.filter((e) => priority(e.kind) === 0);
       if (topLevel.length === 1 && topLevel[0]) {
         return {
-          exact_match: toResolved(topLevel[0], raw, "ruc"),
-          candidates: sorted.slice(0, limit).map(toCandidate),
+          exact_match: toResolved(topLevel[0], raw, "ruc", catalog),
+          candidates: sorted
+            .slice(0, limit)
+            .map((e) => toCandidate(e, catalog)),
           territorial_disambiguation: false,
         };
       }
       return {
         exact_match: null,
-        candidates: sorted.slice(0, limit).map(toCandidate),
+        candidates: sorted.slice(0, limit).map((e) => toCandidate(e, catalog)),
         territorial_disambiguation: false,
       };
     }
@@ -486,24 +545,60 @@ export function searchEntities(
         .slice(0, limit);
       return {
         exact_match: null,
-        candidates: sorted.map(toCandidate),
+        candidates: sorted.map((e) => toCandidate(e, catalog)),
         territorial_disambiguation: false,
       };
     }
   }
 
   const norm = normalizeText(raw);
+  const sectorPrefixMatch = /^sector\s+(.+)$/.exec(norm);
+  const effectiveType = opts.type ?? (sectorPrefixMatch ? "sector" : undefined);
+  const aliasLookupKey = sectorPrefixMatch?.[1]?.trim() ?? norm;
 
-  // 3. Direct acronym alias match (only if no narrowing type/dep filter conflicts)
-  if (!opts.type && !opts.departamento && norm in ACRONYM_MAP) {
-    const targetId = ACRONYM_MAP[norm];
+  // 3. Direct acronym alias match:
+  // - If caller explicitly asks for `type: "sector"` (or `"sector pcm"`), map acronym -> parent Sector (E.01, E.11, ...).
+  // - Otherwise resolve exact_match to the Pliego (keeps `avance minsa`/`pcm` working) AND include its parent Sector in candidates[1] + related_sector.
+  if (!opts.departamento && aliasLookupKey in ACRONYM_MAP) {
+    const targetId = ACRONYM_MAP[aliasLookupKey];
     const hit = catalog.entities.find((e) => e.id === targetId);
     if (hit) {
-      return {
-        exact_match: toResolved(hit, raw, "alias"),
-        candidates: [toCandidate(hit)],
-        territorial_disambiguation: false,
-      };
+      const parentSectorId =
+        hit.nivel === "E" && hit.sector ? `E.${hit.sector}` : null;
+      const parentSector = parentSectorId
+        ? (catalog.entities.find((e) => e.id === parentSectorId) ?? null)
+        : null;
+
+      if (
+        effectiveType &&
+        normalizeTypeFilter(effectiveType)?.includes("sector")
+      ) {
+        if (parentSector) {
+          return {
+            exact_match: toResolved(parentSector, raw, "alias", catalog),
+            candidates: [
+              toCandidate(parentSector, catalog),
+              toCandidate(hit, catalog),
+            ],
+            territorial_disambiguation: false,
+            related_sector: toCandidate(parentSector, catalog),
+          };
+        }
+      } else if (!effectiveType) {
+        const candidates = [toCandidate(hit, catalog)];
+        if (parentSector && parentSector.id !== hit.id) {
+          candidates.push(toCandidate(parentSector, catalog));
+        }
+        return {
+          exact_match: toResolved(hit, raw, "alias", catalog),
+          candidates,
+          territorial_disambiguation: false,
+          related_sector:
+            parentSector && parentSector.id !== hit.id
+              ? toCandidate(parentSector, catalog)
+              : null,
+        };
+      }
     }
   }
 
@@ -515,7 +610,7 @@ export function searchEntities(
       if (terr.length > 1) {
         return {
           exact_match: null,
-          candidates: terr.slice(0, limit).map(toCandidate),
+          candidates: terr.slice(0, limit).map((e) => toCandidate(e, catalog)),
           territorial_disambiguation: true,
         };
       }
@@ -543,8 +638,10 @@ export function searchEntities(
     }
   }
 
-  let kindsFilter = normalizeTypeFilter(opts.type);
-  let expanded = expandAbbreviations(normalizeText(searchText));
+  let kindsFilter = normalizeTypeFilter(effectiveType);
+  let expanded = expandAbbreviations(
+    normalizeText(sectorPrefixMatch?.[1] ?? searchText),
+  );
 
   // Infer type filter from strong prefix tokens ("muni ...", "gore ...")
   if (!kindsFilter) {

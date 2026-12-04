@@ -76,6 +76,7 @@ const VALID_BY = new Set([
   "municipalidad",
   "categoria",
   "proyecto",
+  "meta",
   "funcion",
   "division",
   "grupo_funcional",

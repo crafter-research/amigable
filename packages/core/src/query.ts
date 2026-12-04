@@ -376,8 +376,38 @@ export function buildNavegarQuery(opts: BuildNavegarOptions): BuiltQuery {
   };
 
   let breakdownCode: string | null = null;
-  if (opts.by) {
-    const dim = DIMENSIONS[opts.by];
+  let effectiveBy: DimensionKey | null | undefined = opts.by;
+  if (effectiveBy) {
+    // Deterministic auto-ancestry for grouped queries:
+    // - Local gov (`1=M`) by departamento/provincia/municipalidad -> auto-inject sole municipal subtype `37=M`
+    // - Local gov (`1=M`) by mancomunidad -> auto-inject `37=N`
+    // - Regional gov (`1=R`) by pliego -> auto-inject sole regional sector `2=99`
+    // - Non-local entity (or Total Nacional) asked `by: "departamento"` / `"region"` -> route to geographic `ubicacion` (`21=`)
+    if (
+      dimParams["1"] === "M" &&
+      !dimParams["37"] &&
+      (effectiveBy === "departamento" ||
+        effectiveBy === "provincia" ||
+        effectiveBy === "municipalidad")
+    ) {
+      dimParams["37"] = "M";
+    } else if (
+      dimParams["1"] === "M" &&
+      !dimParams["37"] &&
+      effectiveBy === "mancomunidad"
+    ) {
+      dimParams["37"] = "N";
+    } else if (
+      dimParams["1"] === "R" &&
+      !dimParams["2"] &&
+      effectiveBy === "pliego"
+    ) {
+      dimParams["2"] = "99";
+    } else if (dimParams["1"] !== "M" && effectiveBy === "departamento") {
+      effectiveBy = "ubicacion";
+    }
+
+    const dim = DIMENSIONS[effectiveBy];
     breakdownCode = dim.mefCode;
 
     // Guardrail: reject breakdown on a dimension already fixed by the entity or filters
@@ -389,14 +419,14 @@ export function buildNavegarQuery(opts: BuildNavegarOptions): BuiltQuery {
       const suggestions =
         opts.entity?.kind === "ejecutora" ||
         opts.entity?.kind === "municipalidad"
-          ? "generica, categoria, proyecto, fuente, rubro, funcion o mes"
-          : "ejecutora, generica, categoria, proyecto, fuente, rubro, funcion o mes";
+          ? "generica, categoria, proyecto, meta, fuente, rubro, funcion o mes"
+          : "ejecutora, generica, categoria, proyecto, meta, fuente, rubro, funcion o mes";
       throw new AmigableError({
         code: "INVALID_DIMENSION",
-        message: `No puedes desagregar por "${opts.by}" (${breakdownCode}=) porque ${entityLabel} ya fija esa dimensión (valor "${dimParams[breakdownCode]}"). Usa una dimensión inferior o de gasto: ${suggestions}.`,
+        message: `No puedes desagregar por "${effectiveBy}" (${breakdownCode}=) porque ${entityLabel} ya fija esa dimensión (valor "${dimParams[breakdownCode]}"). Usa una dimensión inferior o de gasto: ${suggestions}.`,
         exitCode: 2,
         details: {
-          by: opts.by,
+          by: effectiveBy,
           code: breakdownCode,
           fixed_value: dimParams[breakdownCode],
           entity_id: opts.entity?.id ?? null,
@@ -433,21 +463,21 @@ export function buildNavegarQuery(opts: BuildNavegarOptions): BuiltQuery {
     ]);
     if (
       (dimParams["1"] === "E" || dimParams["1"] === "R") &&
-      LOCAL_ONLY_BY.has(opts.by)
+      LOCAL_ONLY_BY.has(effectiveBy)
     ) {
       throw new AmigableError({
         code: "INVALID_DIMENSION",
-        message: `La dimensión "${opts.by}" solo aplica a Gobiernos Locales (1=M), no a nivel "${dimParams["1"]}". Usa generica, categoria, proyecto, funcion o ubicacion.`,
+        message: `La dimensión "${effectiveBy}" solo aplica a Gobiernos Locales (1=M), no a nivel "${dimParams["1"]}". Usa generica, categoria, proyecto, meta, funcion o ubicacion.`,
         exitCode: 2,
-        details: { by: opts.by, nivel: dimParams["1"] },
+        details: { by: effectiveBy, nivel: dimParams["1"] },
       });
     }
-    if (dimParams["1"] === "M" && NAT_REG_ONLY_BY.has(opts.by)) {
+    if (dimParams["1"] === "M" && NAT_REG_ONLY_BY.has(effectiveBy)) {
       throw new AmigableError({
         code: "INVALID_DIMENSION",
-        message: `La dimensión "${opts.by}" solo aplica a Gobierno Nacional/Regional (1=E o 1=R), no a Gobiernos Locales (1=M). Usa generica, categoria, proyecto, fuente o mes.`,
+        message: `La dimensión "${effectiveBy}" solo aplica a Gobierno Nacional/Regional (1=E o 1=R), no a Gobiernos Locales (1=M). Usa generica, categoria, proyecto, meta, fuente o mes.`,
         exitCode: 2,
-        details: { by: opts.by, nivel: dimParams["1"] },
+        details: { by: effectiveBy, nivel: dimParams["1"] },
       });
     }
 

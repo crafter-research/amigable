@@ -196,11 +196,16 @@ export const QueryBudgetArgs = z
       .max(MAX_SUPPORTED_YEAR)
       .optional(),
     source: z.enum(["diario", "mensual"]).optional(),
-    by: z.string().optional(),
+    by: z.union([z.string(), z.tuple([z.string(), z.string()])]).optional(),
     filters: FullFiltersZod.optional(),
     scope: z.enum(["todo", "actividades", "proyectos"]).optional(),
     sort: z.string().optional(),
-    top: z.number().int().min(1).max(50).optional(),
+    top: z
+      .union([z.number().int().min(1).max(200), z.literal("all")])
+      .optional(),
+    cursor: z.string().min(1).optional(),
+    format: z.enum(["full", "rows"]).optional(),
+    output: z.enum(["inline", "resource"]).optional(),
     compareYear: z
       .number()
       .int()
@@ -254,8 +259,11 @@ export const QuerySeriesArgs = z
       .optional(),
     freq: z.enum(["anual", "mensual"]).optional(),
     source: z.enum(["diario", "mensual"]).optional(),
+    by: z.string().optional(),
     filters: FullFiltersZod.optional(),
     scope: z.enum(["todo", "actividades", "proyectos"]).optional(),
+    format: z.enum(["full", "rows"]).optional(),
+    output: z.enum(["inline", "resource"]).optional(),
   })
   .strict();
 
@@ -269,7 +277,13 @@ export const ProjectAlertsArgs = z
       .max(MAX_SUPPORTED_YEAR)
       .optional(),
     source: z.enum(["diario", "mensual"]).optional(),
-    top: z.number().int().min(1).max(50).optional(),
+    filters: FullFiltersZod.optional(),
+    top: z
+      .union([z.number().int().min(1).max(200), z.literal("all")])
+      .optional(),
+    cursor: z.string().min(1).optional(),
+    format: z.enum(["full", "rows"]).optional(),
+    output: z.enum(["inline", "resource"]).optional(),
     minPim: z.number().min(0).optional(),
     avanceMax: z.number().min(0).max(100).optional(),
   })
@@ -284,6 +298,7 @@ export const GetProjectArgs = z
       .min(MIN_SUPPORTED_YEAR)
       .max(MAX_SUPPORTED_YEAR)
       .optional(),
+    limit: z.number().int().min(1).max(500).optional(),
   })
   .strict();
 
@@ -398,14 +413,46 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
         },
         source: { type: "string", enum: ["diario", "mensual"] },
         by: {
-          type: "string",
+          oneOf: [
+            { type: "string" },
+            {
+              type: "array",
+              items: { type: "string" },
+              minItems: 2,
+              maxItems: 2,
+            },
+          ],
           description:
-            "Dimensión de desglose (debe ser inferior o distinta a la entidad/filtros): generica, fuente, rubro, funcion, division, grupo_funcional, categoria, proyecto, subgenerica, especifica, mes, trimestre, nivel, sector, pliego, ejecutora, municipalidad, departamento, provincia, ubicacion.",
+            "Dimensión 1D (generica, fuente, rubro, funcion, division, grupo_funcional, categoria, proyecto, meta [con cantidad/unidad/avance físico], subgenerica, especifica, mes, trimestre, nivel, sector, pliego, ejecutora, municipalidad, departamento, provincia, ubicacion) o cruce 2D en formato largo ej. ['pliego','generica'].",
         },
         filters: FULL_FILTERS_JSON_SCHEMA,
         scope: { type: "string", enum: ["todo", "actividades", "proyectos"] },
         sort: { type: "string" },
-        top: { type: "integer", minimum: 1, maximum: 50 },
+        top: {
+          oneOf: [
+            { type: "integer", minimum: 1, maximum: 200 },
+            { type: "string", enum: ["all"] },
+          ],
+          description:
+            "Filas por página (1-200) o 'all' (>200 filas exporta automáticamente a recurso CSV amigable://export/{id}).",
+        },
+        cursor: {
+          type: "string",
+          description:
+            "Cursor devuelto en page.next_cursor para continuar paginando bajo el mismo corte as_of.",
+        },
+        format: {
+          type: "string",
+          enum: ["full", "rows"],
+          description:
+            "'full' (default, enriquecido) o 'rows' (solo columnas puras del portal PIA..Girado + año + jerarquía para joins).",
+        },
+        output: {
+          type: "string",
+          enum: ["inline", "resource"],
+          description:
+            "'inline' (default) o 'resource' (guarda CSV descargable en amigable://export/{id} + muestra 10 filas).",
+        },
         compareYear: {
           type: "integer",
           minimum: MIN_SUPPORTED_YEAR,
@@ -488,8 +535,15 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
         },
         freq: { type: "string", enum: ["anual", "mensual"] },
         source: { type: "string", enum: ["diario", "mensual"] },
+        by: {
+          type: "string",
+          description:
+            "Desglose opcional en formato panel largo (pliego, ejecutora, generica, categoria, funcion, fuente, rubro, meta, etc.) en una sola llamada.",
+        },
         filters: FULL_FILTERS_JSON_SCHEMA,
         scope: { type: "string", enum: ["todo", "actividades", "proyectos"] },
+        format: { type: "string", enum: ["full", "rows"] },
+        output: { type: "string", enum: ["inline", "resource"] },
       },
       additionalProperties: false,
     },
@@ -515,7 +569,16 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
           maximum: MAX_SUPPORTED_YEAR,
         },
         source: { type: "string", enum: ["diario", "mensual"] },
-        top: { type: "integer", minimum: 1, maximum: 50 },
+        filters: FULL_FILTERS_JSON_SCHEMA,
+        top: {
+          oneOf: [
+            { type: "integer", minimum: 1, maximum: 200 },
+            { type: "string", enum: ["all"] },
+          ],
+        },
+        cursor: { type: "string" },
+        format: { type: "string", enum: ["full", "rows"] },
+        output: { type: "string", enum: ["inline", "resource"] },
         minPim: { type: "number", minimum: 0 },
         avanceMax: { type: "number", minimum: 0, maximum: 100 },
       },
@@ -534,7 +597,7 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
     title:
       "Inspeccionar proyecto de inversión por CUI (SIAF + Invierte.pe SSI)",
     description:
-      "Desagrega un proyecto de inversión por CUI (7 dígitos) por nivel de gobierno (E/R/M) y unidades ejecutoras, e integra la ficha técnica de Invierte.pe SSI (avance físico F12-B vs financiero, costo viable vs actualizado, plazo y beneficiarios).",
+      "Desagrega un proyecto de inversión por CUI (7 dígitos) por nivel de gobierno (E/R/M) y unidades ejecutoras (hasta 500), e integra la ficha técnica de Invierte.pe SSI (avance físico F12-B vs financiero, costo viable vs actualizado, plazo y beneficiarios).",
     inputSchema: {
       type: "object",
       properties: {
@@ -543,6 +606,12 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
           type: "integer",
           minimum: MIN_SUPPORTED_YEAR,
           maximum: MAX_SUPPORTED_YEAR,
+        },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: 500,
+          description: "Máximo de ejecutoras a retornar (default 50, max 500).",
         },
       },
       required: ["cui"],

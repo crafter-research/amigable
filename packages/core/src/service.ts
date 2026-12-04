@@ -16,6 +16,13 @@ import {
   validateYear,
 } from "./dimensions.ts";
 import { AmigableError, type NextStep } from "./errors.ts";
+import {
+  canonicalQueryHash,
+  decodeAndValidateCursor,
+  encodeCursor,
+  saveCsvExport,
+} from "./export-store.ts";
+import { TIDY_1D_COLUMNS, TIDY_META_COLUMNS, toTidyRow } from "./panel.ts";
 import { formatCentavos } from "./parse.ts";
 import {
   buildFilterParams,
@@ -106,6 +113,7 @@ export function makeProvenance(
   return {
     source: "MEF Consulta Amigable (SIAF)",
     source_feed: sourceFeed,
+    moneda: "PEN_nominal",
     label,
     unofficial: true,
     aviso: DISCLAIMER,
@@ -274,7 +282,10 @@ export interface QueryBudgetInput {
   filters?: QueryFilters;
   scope?: ScopeKind;
   sort?: string;
-  top?: number;
+  top?: number | "all";
+  cursor?: string;
+  format?: "full" | "rows";
+  output?: "inline" | "resource";
   minPim?: number;
   avanceMax?: number;
   compareYear?: number;
@@ -296,13 +307,21 @@ export async function queryBudget(
   }
 
   const scope: ScopeKind = input.scope ?? "todo";
-  const top = input.top ?? 20;
-  if (!Number.isInteger(top) || top < 1 || top > MAX_PSIZE) {
+  const wantAll = input.top === "all";
+  const requestedNumericTop: number | undefined =
+    typeof input.top === "number" ? input.top : undefined;
+  const topNum: number = wantAll
+    ? MAX_PSIZE * MAX_PAGES_PER_CALL
+    : (requestedNumericTop ?? 20);
+  if (
+    !wantAll &&
+    (!Number.isInteger(topNum) || topNum < 1 || topNum > MAX_PSIZE)
+  ) {
     throw new AmigableError({
       code: "PAGE_CAP",
-      message: `--top debe estar entre 1 y ${MAX_PSIZE} (recibido ${top}).`,
+      message: `--top debe estar entre 1 y ${MAX_PSIZE} o "all" (recibido ${String(input.top)}).`,
       exitCode: 2,
-      details: { top, max: MAX_PSIZE },
+      details: { top: input.top, max: MAX_PSIZE },
     });
   }
 
@@ -324,16 +343,42 @@ export async function queryBudget(
       ? { field: "devengado" as const, order: "desc" as const }
       : { field: "pim" as const, order: "desc" as const };
 
+  const formatMode: "full" | "rows" = input.format ?? "full";
+  const outputMode: "inline" | "resource" = input.output ?? "inline";
+  const resolvedFilterParams = buildFilterParams(input.filters, catalog);
+  const qh = canonicalQueryHash({
+    op: "budget_get",
+    entity: resolvedEntity?.id ?? null,
+    year,
+    source,
+    scope,
+    by: byKey,
+    filters: resolvedFilterParams,
+    sort: `${sortSpec.order === "desc" ? "-" : "+"}${sortSpec.field}`,
+    format: formatMode,
+    minPim: input.minPim ?? null,
+    avanceMax: input.avanceMax ?? null,
+  });
+
+  const decodedCursor = input.cursor
+    ? decodeAndValidateCursor(input.cursor, qh, requestedNumericTop)
+    : null;
+  const offset = decodedCursor?.off ?? 0;
+  const pageLim = decodedCursor?.lim ?? topNum;
+
   const forceFresh = Boolean(input.noCache || input.evidenceDir);
 
-  // If client-side filtering (minPim/avanceMax) or sort="saldo" is requested, request up to MAX_PSIZE rows to rank accurately.
+  // If client-side filtering, sort="saldo", top="all", or cursor pagination beyond page 1 is requested,
+  // use MAX_PSIZE rows per page to retrieve full slices cleanly.
   const needsLargerWindow =
+    wantAll ||
+    offset + pageLim > 50 ||
     sortSpec.field === "saldo" ||
     input.minPim !== undefined ||
     input.avanceMax !== undefined;
   const psize = needsLargerWindow
     ? MAX_PSIZE
-    : Math.min(Math.max(top, 50), MAX_PSIZE);
+    : Math.min(Math.max(pageLim, 50), MAX_PSIZE);
 
   // On mes/trimestre, keep chronological order (no server `of`) unless caller explicitly passed `--sort`.
   const serverSortField =
@@ -376,12 +421,30 @@ export async function queryBudget(
         },
       });
     }
-    const mainRes = await transport.fetchParsedPage(built.url, {
-      year,
-      source,
-      portalUrl: built.portal_url,
-      noCache: bypassCache,
-    });
+    let mainRes: FetchPageResult;
+    try {
+      mainRes = await transport.fetchParsedPage(built.url, {
+        year,
+        source,
+        portalUrl: built.portal_url,
+        noCache: bypassCache,
+        expectedAsOf: decodedCursor?.as_of,
+      });
+    } catch (err) {
+      if (
+        decodedCursor &&
+        err instanceof AmigableError &&
+        err.code === "MIXED_CUTOFF"
+      ) {
+        throw new AmigableError({
+          code: "CURSOR_STALE",
+          message: `El corte SIAF cambió desde que se emitió el cursor (esperado ${decodedCursor.as_of}). Reinicia la consulta sin cursor.`,
+          exitCode: 5,
+          details: { expected_as_of: decodedCursor.as_of },
+        });
+      }
+      throw err;
+    }
     // Fail-closed guard: if MEF silently falls back to a prior fiscal year for a not-yet-live year
     const asOfYear = Number(mainRes.parsed.as_of.slice(0, 4));
     if (Number.isFinite(asOfYear) && asOfYear < year) {
@@ -412,6 +475,8 @@ export async function queryBudget(
     let rawRows = [...mainRes.parsed.rows];
     const totalFromServer = mainRes.parsed.total_records;
     const needsFullUniverse =
+      wantAll ||
+      offset + pageLim > rawRows.length ||
       sortSpec.field === "saldo" ||
       input.minPim !== undefined ||
       input.avanceMax !== undefined;
@@ -435,7 +500,7 @@ export async function queryBudget(
           nextSteps: [
             {
               why: "Ordenar en el servidor por PIM descendente (1 sola página)",
-              cli: `amigable budget get${resolvedEntity ? ` --entity ${resolvedEntity.id}` : ""} --year ${year} --by ${byKey} --sort -pim --top ${top}`,
+              cli: `amigable budget get${resolvedEntity ? ` --entity ${resolvedEntity.id}` : ""} --year ${year} --by ${byKey} --sort -pim --top ${wantAll ? 50 : pageLim}`,
             },
           ],
         });
@@ -518,8 +583,21 @@ export async function queryBudget(
       input.minPim !== undefined || input.avanceMax !== undefined
         ? rawRows.length
         : Math.max(totalFromServer, rawRows.length);
-    const slicedRaw = rawRows.slice(0, top);
-    const isTruncated = isServerTruncated || slicedRaw.length < rawRows.length;
+    const slicedRaw = wantAll
+      ? rawRows
+      : rawRows.slice(offset, offset + pageLim);
+    const isTruncated =
+      isServerTruncated || offset + slicedRaw.length < rawRows.length;
+    const nextCursor =
+      !wantAll && offset + slicedRaw.length < totalCandidateCount
+        ? encodeCursor({
+            v: 1,
+            qh,
+            as_of: mainRes.parsed.as_of,
+            off: offset + slicedRaw.length,
+            lim: pageLim,
+          })
+        : null;
 
     // Obtain authoritative parent totals:
     // - Whenever we already have the complete server universe (`!isServerTruncated`) and the
@@ -635,7 +713,11 @@ export async function queryBudget(
         total: totalCandidateCount,
         returned: enrichedRows.length,
         truncated: true,
-        rest: computeExactRest(parentTotals, slicedRaw, totalCandidateCount),
+        rest:
+          offset === 0
+            ? computeExactRest(parentTotals, slicedRaw, totalCandidateCount)
+            : null,
+        ...(nextCursor ? { next_cursor: nextCursor } : {}),
       };
     } else {
       pageInfo = {
@@ -643,6 +725,7 @@ export async function queryBudget(
         returned: enrichedRows.length,
         truncated: isTruncated,
         rest: null,
+        ...(nextCursor ? { next_cursor: nextCursor } : {}),
         ...(isTruncated
           ? {
               rest_reason:
@@ -799,7 +882,10 @@ export async function queryBudget(
         ap: scopeToAp(scope),
         filters: input.filters ?? {},
         sort: `${sortSpec.order === "desc" ? "-" : "+"}${sortSpec.field}`,
-        top,
+        top: wantAll ? "all" : pageLim,
+        ...(offset > 0 ? { offset } : {}),
+        format: formatMode,
+        output: outputMode,
         ...(input.minPim !== undefined ? { min_pim: input.minPim } : {}),
         ...(input.avanceMax !== undefined
           ? { avance_max: input.avanceMax }
@@ -823,6 +909,45 @@ export async function queryBudget(
       nextSteps,
     };
 
+    const shouldAutoResource =
+      outputMode === "resource" || (wantAll && slicedRaw.length > 200);
+    if (formatMode === "rows" || shouldAutoResource) {
+      const tidyRows = slicedRaw.map((r) =>
+        toTidyRow(r, {
+          year,
+          asOf: mainRes.parsed.as_of,
+          entity: resolvedEntity,
+          dim: byKey,
+        }),
+      );
+      if (shouldAutoResource) {
+        const exportDesc = saveCsvExport({
+          queryHash: `${qh}:off=${offset}:lim=${wantAll ? "all" : pageLim}`,
+          asOf: mainRes.parsed.as_of,
+          formatTag: `budget_${byKey}_${formatMode}`,
+          columns: byKey === "meta" ? TIDY_META_COLUMNS : TIDY_1D_COLUMNS,
+          rows: tidyRows as unknown as Array<Record<string, unknown>>,
+          sourceSha256s: [mainRes.body_sha256],
+        });
+        envelope.data = {
+          ...(envelope.data ?? {}),
+          format: formatMode,
+          tidy_rows: tidyRows.slice(0, 10),
+          export: exportDesc,
+        };
+        if (formatMode === "rows") {
+          envelope.rows = [];
+        }
+      } else {
+        envelope.data = {
+          ...(envelope.data ?? {}),
+          format: "rows",
+          tidy_rows: tidyRows,
+        };
+        envelope.rows = [];
+      }
+    }
+
     if (input.evidenceDir) {
       const saved = writeEvidenceArtifact(input.evidenceDir, {
         command: "budget.get",
@@ -843,11 +968,12 @@ export async function queryBudget(
   try {
     return await executeOnce(forceFresh);
   } catch (err) {
-    // Auto-retry ONCE on MIXED_CUTOFF by bypassing stale cache
+    // Auto-retry ONCE on MIXED_CUTOFF by bypassing stale cache (NEVER auto-retry when a cursor pins as_of!)
     if (
       err instanceof AmigableError &&
       err.code === "MIXED_CUTOFF" &&
-      !forceFresh
+      !forceFresh &&
+      !decodedCursor
     ) {
       return executeOnce(true);
     }
@@ -952,7 +1078,11 @@ export async function getProjectAlerts(input: {
   entity: string;
   year?: number;
   source?: SourceFeed;
-  top?: number;
+  filters?: QueryFilters;
+  top?: number | "all";
+  cursor?: string;
+  format?: "full" | "rows";
+  output?: "inline" | "resource";
   minPim?: number;
   avanceMax?: number;
   noCache?: boolean;
@@ -963,7 +1093,8 @@ export async function getProjectAlerts(input: {
   const year = input.year ?? DEFAULT_YEAR;
   const source: SourceFeed = input.source ?? "diario";
   validateYear(year);
-  const top = Math.min(Math.max(input.top ?? 15, 1), 100);
+  const top: number | "all" =
+    input.top === "all" ? "all" : Math.min(Math.max(input.top ?? 15, 1), 200);
   const catalog = loadCatalog(year, transport);
   const resolved = resolveEntityOrThrow(catalog, input.entity);
 
@@ -973,8 +1104,12 @@ export async function getProjectAlerts(input: {
     source,
     by: "proyecto",
     scope: "proyectos",
+    filters: input.filters,
     sort: "-saldo",
     top,
+    cursor: input.cursor,
+    format: input.format,
+    output: input.output,
     minPim: input.minPim,
     avanceMax: input.avanceMax,
     noCache: input.noCache,
@@ -1018,6 +1153,7 @@ export async function getProjectAlerts(input: {
 export async function getProjectByCui(input: {
   cui: string;
   year?: number;
+  limit?: number;
   noCache?: boolean;
   evidenceDir?: string;
   includeSsi?: boolean;
@@ -1130,7 +1266,8 @@ export async function getProjectByCui(input: {
     }),
   );
 
-  // 2. Fetch concrete executing units per active level (max 3 GETs, <= 20 units returned; total_records summed across active levels)
+  // 2. Fetch concrete executing units per active level (configurable limit, default 50, max 500)
+  const maxExecs = Math.min(Math.max(input.limit ?? 50, 1), 500);
   const ejecutoras: Array<{ nivel: string; row: EnrichedBudgetRow }> = [];
   let totalExecutorsDeclared = 0;
   for (const nr of nivelRes.parsed.rows) {
@@ -1140,7 +1277,7 @@ export async function getProjectByCui(input: {
             year,
             ap: "Proyecto",
             cpage: 1,
-            psize: 20,
+            psize: maxExecs,
             of: "col2",
             od: "1",
           })
@@ -1148,7 +1285,7 @@ export async function getProjectByCui(input: {
             year,
             ap: "Proyecto",
             cpage: 1,
-            psize: 20,
+            psize: maxExecs,
             of: "col2",
             od: "1",
           });
@@ -1165,7 +1302,7 @@ export async function getProjectByCui(input: {
     );
     totalExecutorsDeclared += execRes.parsed.total_records;
     for (const er of execRes.parsed.rows) {
-      if (ejecutoras.length >= 20) break;
+      if (ejecutoras.length >= maxExecs) break;
       ejecutoras.push({
         nivel: nr.code,
         row: enrichRow(er, {
@@ -1683,7 +1820,7 @@ export function getCliSchema(command?: string) {
     ok: true as const,
     schemaVersion: "1" as const,
     name: "amigable",
-    version: "0.1.5",
+    version: "0.1.6",
     reglas_version: REGLAS_VERSION,
     supported_years: [MIN_SUPPORTED_YEAR, MAX_SUPPORTED_YEAR],
     max_psize: MAX_PSIZE,

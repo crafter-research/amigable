@@ -3,20 +3,26 @@ import {
   AMIGABLE_VERSION,
   AmigableError,
   DEFAULT_YEAR,
+  type ExportDescriptor,
+  type TidyBudgetRow,
   type WarningItem,
   compareEntities,
   defaultTransport,
   getAvance,
+  getCsvExportById,
   getEvidenceBySha256,
   getMethodologyDoc,
   getProjectAlerts,
   getProjectByCui,
   listCatalogDimension,
   listRecentEvidence,
+  listRecentExports,
   loadCatalog,
   parseCentavos,
   queryBudget,
+  queryBudgetCross2D,
   querySeries,
+  querySeriesByDimension,
   runDoctor,
   searchEntities,
 } from "../../core/src/index.ts";
@@ -214,6 +220,7 @@ async function callTool(
           catalog_as_of: catalog.as_of,
           ruc_matched_count: catalog.ruc_matched_count ?? null,
           exact_match: res.exact_match,
+          related_sector: res.related_sector ?? null,
           territorial_disambiguation: res.territorial_disambiguation,
           fuzzy_match: Boolean(res.fuzzy_match),
           candidates: res.candidates,
@@ -237,7 +244,13 @@ async function callTool(
         };
         const lines = res.exact_match
           ? [
-              `Coincidencia única: \`${escapeMd(res.exact_match.id)}\` | ${escapeMd(res.exact_match.nombre)} (${fmtTags(res.exact_match)})${res.exact_match.replaced_by ? `\n- Nota histórica: ${escapeMd(res.exact_match.replaced_by.note)}` : ""}\n- Web citable: https://amigable.crafter.ing/e/${encodeURIComponent(res.exact_match.id)}`,
+              `Coincidencia única: \`${escapeMd(res.exact_match.id)}\` | ${escapeMd(res.exact_match.nombre)} (${fmtTags(res.exact_match)})${res.exact_match.replaced_by ? `\n- Nota histórica: ${escapeMd(res.exact_match.replaced_by.note)}` : ""}`,
+              ...(res.related_sector
+                ? [
+                    `- Sector padre (cifras distintas; agrupa todos los pliegos del sector): \`${escapeMd(res.related_sector.id)}\` | ${escapeMd(res.related_sector.nombre)} (usa \`type: "sector"\` o \`entity: "${escapeMd(res.related_sector.id)}"\`)`,
+                  ]
+                : []),
+              `- Web citable: https://amigable.crafter.ing/e/${encodeURIComponent(res.exact_match.id)}`,
             ]
           : [
               `${res.fuzzy_match ? "Sugerencias por similitud (errata detectada; confirma el entity_id)" : "Candidatos"} para "${escapeMd(parsed.data.query)}" (${res.candidates.length}):`,
@@ -315,9 +328,68 @@ async function callTool(
       case "query_budget": {
         const parsed = QueryBudgetArgs.safeParse(rawArgs ?? {});
         if (!parsed.success) return invalidInputResult(name, parsed.error);
+
+        // 2D Cross-tab: by = [dimA, dimB]
+        if (Array.isArray(parsed.data.by)) {
+          const crossRes = await queryBudgetCross2D({
+            entity: parsed.data.entity,
+            year: parsed.data.year,
+            source: parsed.data.source,
+            by: parsed.data.by,
+            filters: parsed.data.filters,
+            scope: parsed.data.scope,
+            cursor: parsed.data.cursor,
+            limit:
+              typeof parsed.data.top === "number" ? parsed.data.top : undefined,
+            output: parsed.data.output,
+            onProgress: runtime.onProgress,
+          });
+          assertNotAborted(runtime.signal);
+          const title = crossRes.entity
+            ? `${escapeMd(crossRes.entity.nombre)} (${escapeMd(crossRes.entity.id)})`
+            : "Total Nacional";
+          const exp = crossRes.data?.export;
+          const preview = crossRes.data?.tidy_rows ?? [];
+          const [dimA, dimB] = crossRes.data?.cross ?? parsed.data.by;
+          const lines = [
+            `### Cruce 2D (${dimA} x ${dimB}): ${title} (${String(crossRes.query.year)}, corte ${crossRes.provenance.as_of})`,
+            `- Filas generadas: ${crossRes.page.total} (eje exterior ${crossRes.data?.outer_processed}/${crossRes.data?.outer_total})`,
+            ...(exp
+              ? [
+                  `- Recurso CSV descargable (\`resources/read\`): \`${exp.uri}\` (${exp.row_count} filas, ${exp.size_bytes} bytes, sha256=${exp.csv_sha256.slice(0, 16)}...)`,
+                  `- Columnas: \`${exp.columns.join(", ")}\``,
+                ]
+              : []),
+            "",
+            `| ${dimA} | ${dimB} | PIM | Devengado |`,
+            "|---|---|---:|---:|",
+            ...preview
+              .slice(0, 20)
+              .map(
+                (r) =>
+                  `| ${escapeMd(r.code)}: ${escapeMd(r.label)} | ${escapeMd(r.b_code ?? "")}: ${escapeMd(r.b_label ?? "")} | ${decToHuman(r.pim)} | ${decToHuman(r.devengado)} |`,
+              ),
+            ...(crossRes.page.next_cursor
+              ? [
+                  "",
+                  `- Más páginas disponibles -> \`next_cursor\`: \`${crossRes.page.next_cursor}\``,
+                ]
+              : []),
+            ...renderWarningsLines(crossRes.warnings),
+            "",
+            `Fuente (no oficial): ${crossRes.provenance.citation}`,
+          ];
+          return {
+            content: [{ type: "text", text: lines.join("\n") }],
+            structuredContent: crossRes as unknown as Record<string, unknown>,
+            _meta: { "pe.crafter.amigable/provenance": crossRes.provenance },
+          };
+        }
+
         const res = await queryBudget({
           ...parsed.data,
-          top: Math.min(parsed.data.top ?? 15, 50),
+          by: parsed.data.by,
+          top: parsed.data.top ?? 20,
           onProgress: runtime.onProgress,
         });
         assertNotAborted(runtime.signal);
@@ -325,6 +397,18 @@ async function callTool(
           ? `${escapeMd(res.entity.nombre)} (${escapeMd(res.entity.id)}${res.entity.ruc ? `, RUC ${res.entity.ruc}` : ""})`
           : "Total Nacional";
         const cmp = res.compare;
+        const extraData = res.data as
+          | {
+              format?: string;
+              tidy_rows?: TidyBudgetRow[];
+              export?: ExportDescriptor;
+            }
+          | undefined;
+        const exp = extraData?.export;
+        const tidy = extraData?.tidy_rows;
+        const isMeta = res.rows.some((r) => Boolean(r.meta_fisica));
+        const shownRows = res.rows.slice(0, 50);
+
         const lines = [
           `### ${title} (${String(res.query.year)}, corte ${res.provenance.as_of})`,
           ...(res.summary
@@ -332,19 +416,51 @@ async function callTool(
                 `- PIM: ${decToHuman(res.summary.pim)} | Devengado: ${decToHuman(res.summary.devengado)} (${res.summary.avance_pct ?? "n/a"}%) | Saldo: ${decToHuman(res.summary.fases.saldo_por_devengar)}`,
               ]
             : []),
+          `- Mostrando ${res.page.returned} de ${res.page.total} filas${res.page.next_cursor ? " (usa `cursor` para continuar)" : ""}`,
+          ...(exp
+            ? [
+                `- Recurso CSV descargable (\`resources/read\`): \`${exp.uri}\` (${exp.row_count} filas, ${exp.size_bytes} bytes, sha256=${exp.csv_sha256.slice(0, 16)}...)`,
+              ]
+            : []),
           "",
-          "| Código | Concepto | PIM | Devengado | Avance % |",
-          "|---|---|---:|---:|---:|",
-          ...res.rows
-            .slice(0, 15)
-            .map(
-              (r) =>
-                `| ${escapeMd(r.alias ?? r.code)} | ${escapeMd(r.label)} | ${decToHuman(r.pim)} | ${decToHuman(r.devengado)} | ${r.avance_pct ?? "n/a"} |`,
-            ),
+          ...(tidy && res.rows.length === 0
+            ? [
+                "| Código | Concepto | PIM | Devengado |",
+                "|---|---|---:|---:|",
+                ...tidy
+                  .slice(0, 20)
+                  .map(
+                    (r) =>
+                      `| ${escapeMd(r.code)} | ${escapeMd(r.label)} | ${decToHuman(r.pim)} | ${decToHuman(r.devengado)} |`,
+                  ),
+              ]
+            : isMeta
+              ? [
+                  "| Código | Meta | PIM | Devengado | Avance Fin. | Meta Física (Cant. / UM / Avance) |",
+                  "|---|---|---:|---:|---:|---|",
+                  ...shownRows.map((r) => {
+                    const mf = r.meta_fisica;
+                    const mfStr = mf
+                      ? `${mf.cantidad ?? "-"} ${escapeMd(mf.unidad_medida ?? "")} · ${mf.avance_fisico ?? "-"} (${mf.avance_fisico_pct ?? "-"}%)`
+                      : "-";
+                    return `| ${escapeMd(r.code)} | ${escapeMd(r.label)} | ${decToHuman(r.pim)} | ${decToHuman(r.devengado)} | ${r.avance_pct ?? "n/a"}% | ${mfStr} |`;
+                  }),
+                ]
+              : [
+                  "| Código | Concepto | PIM | Devengado | Avance % |",
+                  "|---|---|---:|---:|---:|",
+                  ...shownRows.map(
+                    (r) =>
+                      `| ${escapeMd(r.code)} | ${escapeMd(r.label)} | ${decToHuman(r.pim)} | ${decToHuman(r.devengado)} | ${r.avance_pct ?? "n/a"} |`,
+                  ),
+                ]),
           ...(res.page?.truncated && res.page.rest
             ? [
                 `- Resto (${res.page.rest.rows_omitted} filas omitidas): PIM ${decToHuman(res.page.rest.pim)} | Devengado ${decToHuman(res.page.rest.devengado)} (${res.page.rest.avance_pct ?? "n/a"}%)`,
               ]
+            : []),
+          ...(res.page?.next_cursor
+            ? [`- \`next_cursor\`: \`${res.page.next_cursor}\``]
             : []),
           ...(cmp
             ? [
@@ -432,6 +548,46 @@ async function callTool(
       case "query_series": {
         const parsed = QuerySeriesArgs.safeParse(rawArgs ?? {});
         if (!parsed.success) return invalidInputResult(name, parsed.error);
+
+        if (parsed.data.by) {
+          const panelRes = await querySeriesByDimension({
+            entity: parsed.data.entity,
+            from: parsed.data.from,
+            to: parsed.data.to,
+            freq: parsed.data.freq,
+            source: parsed.data.source,
+            by: parsed.data.by,
+            filters: parsed.data.filters,
+            scope: parsed.data.scope,
+            output: parsed.data.output,
+            onProgress: runtime.onProgress,
+          });
+          assertNotAborted(runtime.signal);
+          const exp = panelRes.data?.export;
+          const preview = panelRes.data?.tidy_rows ?? [];
+          const lines = [
+            `### Panel ${panelRes.data?.freq} ${panelRes.data?.from}-${panelRes.data?.to} por ${panelRes.data?.by} (${panelRes.entity ? `${escapeMd(panelRes.entity.nombre)} (${panelRes.entity.id})` : "Total Nacional"})`,
+            `- Filas en panel largo: ${panelRes.page.total} (mostrando ${Math.min(20, preview.length)})${exp ? ` | CSV descargable: \`${exp.uri}\` (${exp.row_count} filas)` : ""}`,
+            "",
+            "| Periodo | Código | Concepto | PIM | Devengado |",
+            "|---|---|---|---:|---:|",
+            ...preview
+              .slice(0, 20)
+              .map(
+                (r) =>
+                  `| ${r.period ?? r.year} | ${escapeMd(r.code)} | ${escapeMd(r.label)} | ${decToHuman(r.pim ?? r.pim_anual ?? null)} | ${decToHuman(r.devengado)} |`,
+              ),
+            ...renderWarningsLines(panelRes.warnings),
+            "",
+            `Fuente (no oficial): ${panelRes.provenance.citation}`,
+          ];
+          return {
+            content: [{ type: "text", text: lines.join("\n") }],
+            structuredContent: panelRes as unknown as Record<string, unknown>,
+            _meta: { "pe.crafter.amigable/provenance": panelRes.provenance },
+          };
+        }
+
         const res = await querySeries({
           ...parsed.data,
           onProgress: runtime.onProgress,
@@ -465,9 +621,13 @@ async function callTool(
         if (!parsed.success) return invalidInputResult(name, parsed.error);
         const res = await getProjectAlerts({
           ...parsed.data,
-          top: Math.min(parsed.data.top ?? 15, 50),
+          top: parsed.data.top ?? 15,
         });
         assertNotAborted(runtime.signal);
+        const extraData = res.data as
+          | { export?: ExportDescriptor; tidy_rows?: TidyBudgetRow[] }
+          | undefined;
+        const exp = extraData?.export;
         const lines = [
           `### Alertas de inversión: ${escapeMd(res.entity?.nombre ?? parsed.data.entity)} (corte ${res.provenance.as_of})`,
           ...(res.summary
@@ -475,11 +635,17 @@ async function callTool(
                 `- Total inversión entidad: PIM ${decToHuman(res.summary.pim)} | Devengado ${decToHuman(res.summary.devengado)} (${res.summary.avance_pct ?? "n/a"}%) | Saldo ${decToHuman(res.summary.fases.saldo_por_devengar)}`,
               ]
             : []),
+          `- Mostrando ${res.page.returned} de ${res.page.total} proyectos${exp ? ` | CSV descargable: \`${exp.uri}\`` : ""}`,
           "",
-          ...res.rows.map(
-            (r) =>
-              `- \`${escapeMd(r.cui ?? r.code)}\`: ${escapeMd(r.label)} | PIM ${decToHuman(r.pim)} | Avance ${r.avance_pct ?? "n/a"}% | Saldo ${decToHuman(r.fases.saldo_por_devengar)}${r.alertas.length > 0 ? ` | Alertas: [${r.alertas.join(", ")}]` : ""}`,
-          ),
+          ...res.rows
+            .slice(0, 50)
+            .map(
+              (r) =>
+                `- \`${escapeMd(r.cui ?? r.code)}\`: ${escapeMd(r.label)} | PIM ${decToHuman(r.pim)} | Avance ${r.avance_pct ?? "n/a"}% | Saldo ${decToHuman(r.fases.saldo_por_devengar)}${r.alertas.length > 0 ? ` | Alertas: [${r.alertas.join(", ")}]` : ""}`,
+            ),
+          ...(res.page.next_cursor
+            ? [`- \`next_cursor\`: \`${res.page.next_cursor}\``]
+            : []),
           ...renderWarningsLines(res.warnings),
           "",
           `Fuente (no oficial): ${res.provenance.citation}`,
@@ -497,6 +663,7 @@ async function callTool(
         const res = await getProjectByCui(parsed.data);
         assertNotAborted(runtime.signal);
         const ssi = res.data?.ssi;
+        const execs = res.data?.ejecutoras ?? [];
         const lines = [
           `### Proyecto CUI ${escapeMd(parsed.data.cui)} (${String(res.query.year)}, corte ${res.provenance.as_of})`,
           ...(ssi
@@ -514,6 +681,18 @@ async function callTool(
           `- Invierte.pe SSI: ${res.data?.ssi_url ?? "n/a"}`,
           `- Ficha web citable: https://amigable.crafter.ing/cui/${encodeURIComponent(parsed.data.cui)}`,
           `- Niveles ${String(res.query.year)}: ${(res.data?.por_nivel ?? []).map((n) => `${n.code} (PIM ${decToHuman(n.pim)}, ${n.avance_pct ?? "n/a"}%)`).join(", ") || "sin asignación en el año"}`,
+          ...(execs.length > 0
+            ? [
+                "",
+                `Ejecutoras (mostrando ${execs.length} de ${res.page.total}):`,
+                ...execs
+                  .slice(0, 30)
+                  .map(
+                    (e) =>
+                      `- [${e.nivel}] \`${escapeMd(e.row.code)}\` ${escapeMd(e.row.label)} | PIM ${decToHuman(e.row.pim)} | Devengado ${decToHuman(e.row.devengado)} (${e.row.avance_pct ?? "n/a"}%)`,
+                  ),
+              ]
+            : []),
           ...renderWarningsLines(res.warnings),
           "",
           `Fuente (no oficial): ${res.provenance.citation}`,
@@ -672,9 +851,16 @@ export async function dispatchMcpRequest(
         description: `HTML crudo verificable MEF (corte ${ev.as_of}, ${ev.size_bytes} bytes, sha256=${ev.body_sha256})`,
         mimeType: "text/html",
       }));
+      const recentExports = listRecentExports().map((ex) => ({
+        uri: ex.uri,
+        name: `export-${ex.id.slice(0, 12)}.csv`,
+        description: `CSV descargable (${ex.row_count} filas, ${ex.size_bytes} bytes, corte ${ex.as_of}, sha256=${ex.csv_sha256.slice(0, 16)}...)`,
+        mimeType: "text/csv",
+      }));
       const resources = [
         ...LEGACY_RESOURCES.map(({ docId: _docId, ...rest }) => rest),
         ...listAllSkillResources(),
+        ...recentExports,
         ...recentEvidence,
       ];
       const payload: Record<string, unknown> = {
@@ -695,6 +881,13 @@ export async function dispatchMcpRequest(
             "HTML crudo original de MEF Consulta Amigable cuyo SHA-256 coincide con provenance.body_sha256 (verificación independiente OCI).",
           mimeType: "text/html",
         },
+        {
+          uriTemplate: "amigable://export/{id}",
+          name: "mef-csv-export",
+          description:
+            "Archivo CSV UTF-8 BOM generado por consultas grandes, cruces 2D o output='resource'.",
+          mimeType: "text/csv",
+        },
       ];
       return session.wrapResult(context, { resourceTemplates });
     }
@@ -707,6 +900,42 @@ export async function dispatchMcpRequest(
         );
       }
       const uri = params.uri;
+      if (uri.startsWith("amigable://export/")) {
+        const id = uri.slice("amigable://export/".length);
+        let rec: ReturnType<typeof getCsvExportById>;
+        try {
+          rec = getCsvExportById(id);
+        } catch (err) {
+          throw new ProtocolError(
+            -32602,
+            err instanceof Error ? err.message : `Invalid export URI: ${uri}`,
+            { uri },
+          );
+        }
+        if (!rec) {
+          throw new ProtocolError(
+            -32602,
+            `[EXPORT_NOT_FOUND] Exportación "${id}" no encontrada o expirada. Vuelve a ejecutar la consulta con output="resource" para regenerarla.`,
+            { uri, id, code: "EXPORT_NOT_FOUND" },
+          );
+        }
+        return session.wrapResult(context, {
+          contents: [
+            {
+              uri,
+              mimeType: "text/csv",
+              text: rec.csv,
+              _meta: {
+                csv_sha256: rec.csv_sha256,
+                row_count: rec.row_count,
+                columns: rec.columns,
+                as_of: rec.as_of,
+                expires_at: rec.expires_at,
+              },
+            },
+          ],
+        });
+      }
       if (uri.startsWith("amigable://evidence/")) {
         const hash = uri.slice("amigable://evidence/".length);
         const rec = getEvidenceBySha256(hash);

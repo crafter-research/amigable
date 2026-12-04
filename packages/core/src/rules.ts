@@ -168,6 +168,7 @@ export function enrichRow(
     alertas,
     cui: row.cui,
     ssi_url: row.ssi_url,
+    ...(row.meta_fisica ? { meta_fisica: row.meta_fisica } : {}),
   };
 }
 
