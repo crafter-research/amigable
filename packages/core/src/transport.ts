@@ -5,7 +5,7 @@ import { parseNavegarHtml } from "./parse.ts";
 import { BASE_ORIGIN, pathsForSource } from "./query.ts";
 import type { ParsedPage, SourceFeed } from "./types.ts";
 
-export const AMIGABLE_VERSION = "0.1.0";
+export const AMIGABLE_VERSION = "0.1.1";
 export const USER_AGENT = `amigable/${AMIGABLE_VERSION} (+https://github.com/crafter-research/amigable)`;
 const MAX_BODY_BYTES = 25 * 1024 * 1024;
 
@@ -107,15 +107,28 @@ export class MefTransport {
   async fetchRawHtml(
     url: string,
     portalUrl?: string,
+    externalSignal?: AbortSignal,
   ): Promise<{ html: string; fetched_at: string; body_sha256: string }> {
     let attempt = 0;
     let lastErr: unknown;
 
     while (attempt <= this.maxRetries) {
+      if (externalSignal?.aborted) {
+        const abortErr = new Error("Request cancelled");
+        abortErr.name = "AbortError";
+        throw abortErr;
+      }
       try {
         // Keep the AbortController timer and serial queue active until the full response body is consumed!
         const html = await enqueueSerial(this.minIntervalMs, async () => {
+          if (externalSignal?.aborted) {
+            const abortErr = new Error("Request cancelled");
+            abortErr.name = "AbortError";
+            throw abortErr;
+          }
           const controller = new AbortController();
+          const onAbort = () => controller.abort();
+          externalSignal?.addEventListener("abort", onAbort, { once: true });
           const timer = setTimeout(() => controller.abort(), this.timeoutMs);
           try {
             const res = await this.fetchImpl(url, {
@@ -181,6 +194,7 @@ export class MefTransport {
             return await readTextBounded(res, MAX_BODY_BYTES);
           } finally {
             clearTimeout(timer);
+            externalSignal?.removeEventListener("abort", onAbort);
           }
         });
 
@@ -188,6 +202,9 @@ export class MefTransport {
         const body_sha256 = sha256Hex(html);
         return { html, fetched_at, body_sha256 };
       } catch (err) {
+        if (externalSignal?.aborted) {
+          throw err;
+        }
         if (
           err instanceof AmigableError &&
           (!err.retryable || err.code === "UPSTREAM_BLOCKED")

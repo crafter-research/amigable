@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
-import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { createAmigableMcpServer } from "./server.ts";
+import { dispatchMcpRequest } from "./mcp-dispatch.ts";
+import { McpSession, ProtocolError, isObject } from "./mcp-session.ts";
 
 const MAX_BODY_BYTES = 1 * 1024 * 1024; // 1 MB cap
 
@@ -24,9 +24,24 @@ function isAllowedOrigin(originHeader: string | undefined): boolean {
   }
 }
 
+function isRequestId(value: unknown): value is string | number {
+  return (
+    typeof value === "string" ||
+    (typeof value === "number" && Number.isSafeInteger(value))
+  );
+}
+
+function jsonRpcResponse(payload: unknown, status = 200): Response {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
 /**
- * Web-standard stateless Streamable HTTP MCP handler usable in Next.js Route Handlers
- * (`apps/web/src/app/mcp/route.ts`) and local Node HTTP servers.
+ * Web-standard stateless Streamable HTTP MCP handler speaking both MCP 2026-07-28
+ * (server/discover, stateless _meta, SEP-2640 Skills over MCP) and legacy 2025-11-25..2024-11-05.
+ * Mounted directly in Next.js (`apps/web/src/app/mcp/route.ts`) and local `amigable mcp --http`.
  */
 export async function handleMcpWebRequest(req: Request): Promise<Response> {
   if (req.method === "GET") {
@@ -57,18 +72,130 @@ export async function handleMcpWebRequest(req: Request): Promise<Response> {
     });
   }
 
-  const server = createAmigableMcpServer();
-  const transport = new WebStandardStreamableHTTPServerTransport({
-    sessionIdGenerator: undefined,
-    enableJsonResponse: true,
-  });
+  const contentLength = Number(req.headers.get("content-length") ?? "0");
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    return jsonRpcResponse(
+      {
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32600, message: "Payload exceeds 1 MiB limit" },
+      },
+      413,
+    );
+  }
 
+  const rawBuf = Buffer.from(await req.arrayBuffer());
+  if (rawBuf.byteLength > MAX_BODY_BYTES) {
+    return jsonRpcResponse(
+      {
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32600, message: "Payload exceeds 1 MiB limit" },
+      },
+      413,
+    );
+  }
+
+  let bodyText: string;
   try {
-    await server.connect(transport);
-    return await transport.handleRequest(req);
-  } finally {
-    await transport.close().catch(() => undefined);
-    await server.close().catch(() => undefined);
+    bodyText = new TextDecoder("utf-8", { fatal: true }).decode(rawBuf);
+  } catch {
+    return jsonRpcResponse(
+      {
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32700, message: "Parse error: invalid UTF-8" },
+      },
+      400,
+    );
+  }
+
+  let msg: unknown;
+  try {
+    msg = JSON.parse(bodyText);
+  } catch {
+    return jsonRpcResponse(
+      {
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32700, message: "Parse error: invalid JSON" },
+      },
+      400,
+    );
+  }
+
+  if (
+    !isObject(msg) ||
+    msg.jsonrpc !== "2.0" ||
+    typeof msg.method !== "string"
+  ) {
+    const id = isObject(msg) && isRequestId(msg.id) ? msg.id : null;
+    return jsonRpcResponse(
+      {
+        jsonrpc: "2.0",
+        id,
+        error: {
+          code: -32600,
+          message:
+            "Invalid Request: expected JSON-RPC 2.0 object with string method",
+        },
+      },
+      400,
+    );
+  }
+
+  // Client notifications (e.g. notifications/initialized, notifications/cancelled) -> 202 Accepted
+  if (!Object.hasOwn(msg, "id") || msg.id === undefined) {
+    return new Response(null, { status: 202 });
+  }
+
+  if (!isRequestId(msg.id)) {
+    return jsonRpcResponse(
+      {
+        jsonrpc: "2.0",
+        id: null,
+        error: {
+          code: -32600,
+          message: "Invalid Request: id must be a string or safe integer",
+        },
+      },
+      400,
+    );
+  }
+
+  const id = msg.id;
+  const session = new McpSession();
+  try {
+    const result = await dispatchMcpRequest(session, msg.method, msg.params, {
+      signal: req.signal,
+    });
+    return jsonRpcResponse({ jsonrpc: "2.0", id, result }, 200);
+  } catch (err) {
+    if (err instanceof ProtocolError) {
+      return jsonRpcResponse(
+        {
+          jsonrpc: "2.0",
+          id,
+          error: {
+            code: err.code,
+            message: err.message,
+            ...(err.data !== undefined ? { data: err.data } : {}),
+          },
+        },
+        200,
+      );
+    }
+    return jsonRpcResponse(
+      {
+        jsonrpc: "2.0",
+        id,
+        error: {
+          code: -32603,
+          message: err instanceof Error ? err.message : String(err),
+        },
+      },
+      200,
+    );
   }
 }
 
@@ -105,6 +232,8 @@ export async function startMcpHttp(port = 8787): Promise<void> {
           ok: true,
           server: "amigable-mef-peru",
           transport: "http",
+          protocol: "2026-07-28",
+          extensions: ["io.modelcontextprotocol/skills"],
         }),
       );
       return;
@@ -114,21 +243,6 @@ export async function startMcpHttp(port = 8787): Promise<void> {
       res.writeHead(404, { "content-type": "application/json" });
       res.end(
         JSON.stringify({ error: "NOT_FOUND", endpoints: ["/mcp", "/health"] }),
-      );
-      return;
-    }
-
-    if (method === "GET") {
-      res.writeHead(405, {
-        "content-type": "application/json",
-        allow: "POST, DELETE",
-      });
-      res.end(
-        JSON.stringify({
-          error: "METHOD_NOT_ALLOWED",
-          message:
-            "Este servidor MCP HTTP opera en modo JSON stateless por POST /mcp (sin stream SSE persistente en GET).",
-        }),
       );
       return;
     }
@@ -182,7 +296,7 @@ export async function startMcpHttp(port = 8787): Promise<void> {
   await new Promise<void>((resolve) => {
     httpServer.listen(port, "127.0.0.1", () => {
       process.stderr.write(
-        `amigable MCP HTTP escuchando en http://127.0.0.1:${port}/mcp (health: /health)\n`,
+        `amigable MCP HTTP (2026-07-28 + SEP-2640 skills) escuchando en http://127.0.0.1:${port}/mcp\n`,
       );
       resolve();
     });

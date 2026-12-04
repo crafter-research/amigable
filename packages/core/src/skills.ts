@@ -73,7 +73,11 @@ amigable mcp
 - \`mensual\`: \`/transparencia/mensual/Navegar_6.aspx\`, corte de cierre mensual oficial.
 - Consulta Amigable no tiene desagregación por día calendario; la granularidad temporal más fina es \`mes\` (\`23=\`, flujo mensual exacto).
 
-## Tools MCP (\`amigable mcp\`, 7 tools read-only + 4 resources)
+## Tools y Skills sobre MCP (\`amigable mcp\` y \`https://amigable.crafter.ing/mcp\`)
+
+Protocolo **MCP \`2026-07-28\`** (\`server/discover\`, \`_meta\` stateless, \`notifications/cancelled\`, \`notifications/progress\`) con compatibilidad legacy \`2025-11-25\`..\`2024-11-05\` y extensión **SEP-2640 Skills over MCP** (\`io.modelcontextprotocol/skills\`, \`skills/list\`, \`skills/get\`, \`resources/directory/read\`, URIs \`skill://amigable/SKILL.md\`, \`skill://operario/SKILL.md\`, \`skill://auditoria/SKILL.md\` con digests \`sha256:\`).
+
+7 tools read-only:
 
 - \`search_entity\`: busca entidades en el catálogo 2026 (0 GETs).
 - \`query_budget\`: consulta una entidad/dimensión con los 6 grupos de filtros MEF y \`--source\`.

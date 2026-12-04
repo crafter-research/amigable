@@ -9,10 +9,10 @@ const CARDS = [
     command: "npx amigable avance minsa",
   },
   {
-    eyebrow: "MCP remoto",
+    eyebrow: "MCP 2026-07-28 + Skills",
     title: "Claude, Codex y Cursor",
     description:
-      "7 tools de solo lectura por Streamable HTTP, o corre local con npx -y amigable mcp.",
+      "7 tools read-only, server/discover y Skills over MCP (SEP-2640: skills/list, skills/get, skill:// con SHA-256).",
     command: "claude mcp add --transport http amigable https://amigable.crafter.ing/mcp",
   },
   {
