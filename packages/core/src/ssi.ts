@@ -257,7 +257,8 @@ export async function fetchSsiProjectFicha(
     });
   }
 
-  const timeoutMs = opts.timeoutMs ?? 10_000;
+  const defaultTimeout = process.env.VERCEL === "1" ? 5_000 : 10_000;
+  const timeoutMs = opts.timeoutMs ?? defaultTimeout;
   const body = `id=${encodeURIComponent(cui)}&tipo=SSI`;
   try {
     let status: number;

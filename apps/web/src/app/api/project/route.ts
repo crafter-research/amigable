@@ -2,6 +2,7 @@ import { AmigableError, getProjectByCui } from "@amigable/core";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
+export const preferredRegion = ["gru1"];
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);

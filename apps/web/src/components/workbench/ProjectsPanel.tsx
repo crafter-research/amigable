@@ -204,6 +204,49 @@ export function ProjectsPanel({
               </a>
             </div>
 
+            {!ssi && activeProject.summary && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="rounded-control bg-paper-card border border-rule px-3.5 py-3">
+                    <div className="text-xs text-ink-3">PIM {activeProject.query.year}</div>
+                    <div className="text-base font-semibold tabular-nums text-ink mt-0.5">
+                      {fmtVal(activeProject.summary.pim)}
+                    </div>
+                  </div>
+                  <div className="rounded-control bg-paper-card border border-rule px-3.5 py-3">
+                    <div className="text-xs text-ink-3">Gastado {activeProject.query.year}</div>
+                    <div className="text-base font-semibold tabular-nums text-ink mt-0.5">
+                      {fmtVal(activeProject.summary.devengado)}
+                    </div>
+                  </div>
+                  <div className="rounded-control bg-paper-card border border-rule px-3.5 py-3">
+                    <div className="text-xs text-ink-3">Avance {activeProject.query.year}</div>
+                    <div className="text-base font-semibold tabular-nums text-accent mt-0.5">
+                      {fmtPct(activeProject.summary.avance_pct)}
+                    </div>
+                  </div>
+                  <div className="rounded-control bg-paper-card border border-rule px-3.5 py-3">
+                    <div className="text-xs text-ink-3">Por gastar</div>
+                    <div className="text-base font-semibold tabular-nums text-ink mt-0.5">
+                      {fmtVal(activeProject.summary.fases.saldo_por_devengar)}
+                    </div>
+                  </div>
+                </div>
+                <div className="rounded-control bg-brass-tint px-4 py-2.5 text-xs text-ink-2">
+                  <strong className="font-semibold text-brass-ink">
+                    Ficha física F12-B (Invierte.pe SSI):{" "}
+                  </strong>
+                  <code className="font-mono text-ink">ofi5.mef.gob.pe</code> bloqueó
+                  o agotó el tiempo desde el servidor en la nube. Abre el enlace
+                  oficial arriba o corre{" "}
+                  <code className="font-mono text-ink">
+                    npx amigable project get {activeProject.data.cui}
+                  </code>{" "}
+                  en tu terminal local desde Perú.
+                </div>
+              </div>
+            )}
+
             {ssi && (
               <>
                 {/* Dual progress comparison: Physical F12-B vs Financial */}

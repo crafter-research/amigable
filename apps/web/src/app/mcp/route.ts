@@ -1,6 +1,7 @@
 import { handleMcpWebRequest } from "@amigable/mcp/http";
 
 export const runtime = "nodejs";
+export const preferredRegion = ["gru1"];
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
