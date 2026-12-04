@@ -138,6 +138,11 @@ export const FULL_FILTERS_JSON_SCHEMA = {
       type: "string",
       description: "Departamento de ejecución geográfica (ej. 'cusco', '08').",
     },
+    provincia: {
+      type: "string",
+      description:
+        "Provincia municipal por nombre o código DD.PP / DDPP (ej. 'huamalies', '10.05', '1005'). Activa automáticamente nivel municipal 1=M&37=M&5=DD&6=PP.",
+    },
     trimestre: {
       type: "string",
       description: "Trimestre (1 a 4).",
@@ -160,6 +165,7 @@ export const FullFiltersZod = z
     subgenerica_detalle: z.string().optional(),
     especifica: z.string().optional(),
     ubicacion: z.string().optional(),
+    provincia: z.string().optional(),
     trimestre: z.string().optional(),
   })
   .strict();
@@ -217,7 +223,7 @@ export const QueryBudgetArgs = z
 
 export const CompareEntitiesArgs = z
   .object({
-    entities: z.array(z.string().min(1)).min(2).max(10),
+    entities: z.array(z.string().min(1)).min(2).max(25),
     year: z
       .number()
       .int()
@@ -481,7 +487,7 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
           type: "array",
           items: { type: "string", minLength: 1 },
           minItems: 2,
-          maxItems: 10,
+          maxItems: 25,
         },
         year: {
           type: "integer",

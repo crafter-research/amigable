@@ -2,6 +2,16 @@
 
 Todos los cambios relevantes de `amigable` (CLI, servidor MCP y web `https://amigable.crafter.ing`). Cada release publicado en `main` genera automáticamente un GitHub Release y actualiza `https://amigable.crafter.ing/changelog`.
 
+## [0.1.9] - 2026-12-04
+
+### Novedades y correcciones
+
+- **196 provincias municipales en catálogo (`MUNIS.<dep>.<prov>`) + `filters.provincia`:** cosechadas las 196 provincias oficiales del MEF (`3,458` entidades totales, `1,892/1,892` municipalidades enriquecidas con nombre de `provincia`). Ya puedes buscar `"huamalies"` o usar `entity: "MUNIS.10.05"` (o `filters: { provincia: "huamalies" }`) con `by: "municipalidad"` para traer todas las municipalidades de una provincia en 1 sola llamada.
+- **`ubigeo`, `departamento` y `provincia` en `format: "rows"` y CSV:** las filas de municipalidades ahora incluyen `ubigeo` (6 dígitos), `departamento_code`, `departamento`, `provincia_code` y `provincia` listos para agrupar y cruzar sin lookups manuales.
+- **`query_series` 1D (sin `by`) con presupuesto de tiempo y `cursor`:** elimina los HTTP 504 de Vercel en series largas de un solo proyecto o entidad (`2016-2026`); ante el límite de 24s devuelve resultado parcial honesto (`page.truncated: true`, `actual_from`/`actual_to`, `pending_years`, `page.next_cursor`) para reanudar sin pérdida.
+- **`compare_entities` ampliado de 10 a 25 entidades:** permite comparar provincias completas (ej. las 11 municipalidades de Huamalíes) u otros grupos grandes, además de sugerir `MUNIS.<dep>.<prov>` `by: "municipalidad"` en 1 solo GET.
+- **Parser `meta_fisica` blindado + columnas físicas en cruces 2D:** corregida la regex `Unidad de Medida:[ \t]*` en `parse.ts` para que nunca capture `"Avance Físico: 0 (0.0 %)"` cuando MEF omite la unidad de medida, agregado fallback a `aria-label` si `td[1]` viene vacío, aviso `META_FISICA_INCOMPLETA`, y preservación de `cantidad`/`unidad_medida`/`avance_fisico` en cruces 2D `by: [A, "meta"]`.
+
 ## [0.1.8] - 2026-12-04
 
 ### Correcciones y mejoras

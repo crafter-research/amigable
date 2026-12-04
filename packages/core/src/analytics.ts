@@ -10,8 +10,14 @@ import {
   validateYear,
 } from "./dimensions.ts";
 import { AmigableError } from "./errors.ts";
+import {
+  canonicalQueryHash,
+  decodeAndValidateCursor,
+  encodeCursor,
+} from "./export-store.ts";
+import { type FetchBudget, createFetchBudget } from "./panel.ts";
 import { formatCentavos, parseCentavos } from "./parse.ts";
-import { buildNavegarQuery } from "./query.ts";
+import { buildFilterParams, buildNavegarQuery } from "./query.ts";
 import { resolveEntityOrThrow } from "./resolver.ts";
 import { buildSummaryMetrics, calcPct, sumRawRows } from "./rules.ts";
 import {
@@ -85,12 +91,12 @@ export async function compareEntities(input: CompareEntitiesInput): Promise<
   validateYear(year);
 
   const rawEntities = input.entities.map((s) => s.trim()).filter(Boolean);
-  if (rawEntities.length < 2 || rawEntities.length > 10) {
+  if (rawEntities.length < 2 || rawEntities.length > 25) {
     throw new AmigableError({
       code: "INVALID_PARAMS",
-      message: `compare requiere entre 2 y 10 entidades (recibidas ${rawEntities.length}).`,
+      message: `compare requiere entre 2 y 25 entidades (recibidas ${rawEntities.length}). Para listar todas las municipalidades de una provincia (ej. Huamalíes) en 1 sola llamada usa query_budget(entity: "MUNIS.10.05", by: "municipalidad").`,
       exitCode: 2,
-      details: { count: rawEntities.length, min: 2, max: 10 },
+      details: { count: rawEntities.length, min: 2, max: 25 },
     });
   }
 
@@ -503,9 +509,11 @@ export interface QuerySeriesInput {
   source?: SourceFeed;
   filters?: QueryFilters;
   scope?: ScopeKind;
+  cursor?: string;
   noCache?: boolean;
   onProgress?: (msg: string) => void;
   transport?: MefTransport;
+  budget?: FetchBudget;
 }
 
 export async function querySeries(input: QuerySeriesInput): Promise<
@@ -513,10 +521,14 @@ export async function querySeries(input: QuerySeriesInput): Promise<
     freq: "anual" | "mensual";
     from: number;
     to: number;
+    actual_from: number;
+    actual_to: number;
+    pending_years: number[];
     series: SeriesPoint[];
   }>
 > {
   const transport = input.transport ?? defaultTransport;
+  const budget = input.budget ?? createFetchBudget();
   const freq: "anual" | "mensual" = input.freq ?? "anual";
   const source: SourceFeed = input.source ?? "diario";
   const scope: ScopeKind = input.scope ?? "todo";
@@ -562,8 +574,25 @@ export async function querySeries(input: QuerySeriesInput): Promise<
 
   const series: SeriesPoint[] = [];
   const warnings: WarningItem[] = [];
+  const pendingYears: number[] = [];
+  const coveredYears: number[] = [];
   let lastPageRes: FetchPageResult | null = null;
   let lastPortalUrl = "";
+
+  const qh = canonicalQueryHash({
+    op: "series_1d",
+    entity: resolvedEntity?.id ?? null,
+    from,
+    to,
+    freq,
+    source,
+    scope,
+    filters: buildFilterParams(input.filters, catalog, resolvedEntity?.params),
+  });
+  const decodedCursor = input.cursor
+    ? decodeAndValidateCursor(input.cursor, qh)
+    : null;
+  const startYear = decodedCursor ? from + decodedCursor.off : from;
 
   if (freq === "anual") {
     let prevPimC: number | null = null;
@@ -571,10 +600,15 @@ export async function querySeries(input: QuerySeriesInput): Promise<
 
     const absentYears: number[] = [];
 
-    for (let yr = from; yr <= to; yr++) {
+    for (let yr = startYear; yr <= to; yr++) {
+      if (!budget.canSpend(1)) {
+        for (let rem = yr; rem <= to; rem++) pendingYears.push(rem);
+        break;
+      }
       input.onProgress?.(
         `Consultando serie anual [${yr - from + 1}/${span}]: año ${yr}...`,
       );
+      budget.spend(1);
       let parent: Awaited<ReturnType<typeof fetchParentTotals>>;
       try {
         parent = await fetchParentTotals(transport, {
@@ -589,16 +623,19 @@ export async function querySeries(input: QuerySeriesInput): Promise<
       } catch (err) {
         if (err instanceof AmigableError && err.code === "EMPTY_RESULT") {
           absentYears.push(yr);
+          coveredYears.push(yr);
           continue;
         }
         throw err;
       }
       if (parent.pageRes.parsed.rows.length === 0) {
         absentYears.push(yr);
+        coveredYears.push(yr);
         continue;
       }
       lastPageRes = parent.pageRes;
       lastPortalUrl = parent.portalUrl;
+      coveredYears.push(yr);
 
       const t = parent.totals;
       const saldoC = t.pim_c !== null ? t.pim_c - t.devengado_c : null;
@@ -646,10 +683,15 @@ export async function querySeries(input: QuerySeriesInput): Promise<
     // Monthly continuous series YYYY-MM across from..to
     const devByYearMonth = new Map<string, number>();
 
-    for (let yr = from; yr <= to; yr++) {
+    for (let yr = startYear; yr <= to; yr++) {
+      if (!budget.canSpend(2)) {
+        for (let rem = yr; rem <= to; rem++) pendingYears.push(rem);
+        break;
+      }
       input.onProgress?.(
         `Consultando serie mensual [${yr - from + 1}/${span}]: año ${yr}...`,
       );
+      budget.spend(2);
       const mesBuilt = buildNavegarQuery({
         year: yr,
         source,
@@ -685,6 +727,7 @@ export async function querySeries(input: QuerySeriesInput): Promise<
 
       lastPageRes = mesRes;
       lastPortalUrl = mesBuilt.portal_url;
+      coveredYears.push(yr);
 
       const sortedMes = [...mesRes.parsed.rows].sort(
         (a, b) => Number(a.code) - Number(b.code),
@@ -763,6 +806,31 @@ export async function querySeries(input: QuerySeriesInput): Promise<
     });
   }
 
+  const actualFrom = coveredYears[0] ?? startYear;
+  const actualTo = coveredYears[coveredYears.length - 1] ?? startYear;
+  const hasPendingYears = pendingYears.length > 0;
+  const nextCursor = hasPendingYears
+    ? encodeCursor({
+        v: 1,
+        qh,
+        as_of: lastPageRes.parsed.as_of,
+        off: (pendingYears[0] ?? to) - from,
+        lim: span,
+      })
+    : null;
+
+  if (hasPendingYears) {
+    warnings.push({
+      code: "PARTIAL_RESULT",
+      message: `Serie truncada por presupuesto de tiempo/peticiones: cubiertos ${actualFrom}-${actualTo} de ${from}-${to}; años pendientes: ${pendingYears.join(", ")}. Continúa con cursor="${nextCursor}".`,
+      details: {
+        covered: [actualFrom, actualTo],
+        pending_years: pendingYears,
+        next_cursor: nextCursor,
+      },
+    });
+  }
+
   return {
     ok: true,
     schemaVersion: "1",
@@ -771,6 +839,8 @@ export async function querySeries(input: QuerySeriesInput): Promise<
       entity: resolvedEntity?.id ?? null,
       from,
       to,
+      actual_from: actualFrom,
+      actual_to: actualTo,
       freq,
       source,
       scope,
@@ -784,13 +854,17 @@ export async function querySeries(input: QuerySeriesInput): Promise<
       freq,
       from,
       to,
+      actual_from: actualFrom,
+      actual_to: actualTo,
+      pending_years: pendingYears,
       series,
     },
     page: {
       total: series.length,
       returned: series.length,
-      truncated: false,
+      truncated: hasPendingYears,
       rest: null,
+      ...(nextCursor ? { next_cursor: nextCursor } : {}),
     },
     warnings,
     provenance: makeProvenance(
@@ -799,12 +873,28 @@ export async function querySeries(input: QuerySeriesInput): Promise<
       "calculo_derivado",
       source,
     ),
-    nextSteps: [
-      {
-        why: "Exportar esta serie a CSV (UTF-8 BOM para Excel / R / Python)",
-        cli: `amigable budget series${resolvedEntity ? ` --entity ${resolvedEntity.id}` : ""} --from ${from} --to ${to} --freq ${freq} --format csv --out /tmp/serie-${from}-${to}.csv`,
-      },
-    ],
+    nextSteps: nextCursor
+      ? [
+          {
+            why: `Continuar con los años pendientes (${pendingYears.join(", ")})`,
+            mcp: {
+              tool: "query_series",
+              arguments: {
+                ...(resolvedEntity ? { entity: resolvedEntity.id } : {}),
+                from,
+                to,
+                freq,
+                cursor: nextCursor,
+              },
+            },
+          },
+        ]
+      : [
+          {
+            why: "Exportar esta serie a CSV (UTF-8 BOM para Excel / R / Python)",
+            cli: `amigable budget series${resolvedEntity ? ` --entity ${resolvedEntity.id}` : ""} --from ${from} --to ${to} --freq ${freq} --format csv --out /tmp/serie-${from}-${to}.csv`,
+          },
+        ],
   };
 }
 

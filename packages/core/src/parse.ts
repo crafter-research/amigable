@@ -252,6 +252,7 @@ export function parseNavegarHtml(html: string, sourceUrl?: string): ParsedPage {
   const parseWarnings: WarningItem[] = [];
   const blankPiaCodes: string[] = [];
   const blankZeroPimCodes: string[] = [];
+  const incompleteMetaCodes: string[] = [];
 
   for (let i = 0; i < allTrs.length; i++) {
     const tr = allTrs[i];
@@ -367,7 +368,15 @@ export function parseNavegarHtml(html: string, sourceUrl?: string): ParsedPage {
       blankZeroPimCodes.push(code);
     }
 
-    const label = sanitizeLabel(tds[1]?.text ?? "");
+    let label = sanitizeLabel(tds[1]?.text ?? "");
+    if (!label || /^\d+(?:-\d+)?:\s*$/.test(label)) {
+      const aria = radio.getAttribute("aria-label") ?? "";
+      const beforePia = aria.split(/,\s*PIA:/i)[0]?.trim() ?? "";
+      if (beforePia) {
+        const prefix = label ? `${label} ` : code ? `${code}: ` : "";
+        label = sanitizeLabel(`${prefix}${beforePia}`);
+      }
+    }
 
     // Runtime integrity assertion (I3): verify EVERY non-null monetary column against visible rounded <td> (< 1 sol).
     // Visual table column order:
@@ -474,10 +483,12 @@ export function parseNavegarHtml(html: string, sourceUrl?: string): ParsedPage {
           .replace(/<br\s*\/?>/gi, "\n")
           .replace(/<[^>]+>/g, " ")
           .replace(/&nbsp;/gi, " ");
-        const cantMatch = /Cantidad:\s*([0-9.,-]+)/i.exec(moreLines);
-        const umMatch = /Unidad\s+de\s+Medida:\s*([^\n]+)/i.exec(moreLines);
+        const cantMatch = /Cantidad:[ \t]*([0-9.,-]+)/i.exec(moreLines);
+        const umMatch = /Unidad\s+de\s+Medida:[ \t]*([^\r\n]+)/i.exec(
+          moreLines,
+        );
         const avMatch =
-          /Avance\s+F[ií]sico:\s*([0-9.,-]+)\s*(?:\(([0-9.,-]+)\s*%\))?/i.exec(
+          /Avance\s+F[ií]sico:[ \t]*([0-9.,-]+)[ \t]*(?:\(([0-9.,-]+)[ \t]*%\))?/i.exec(
             moreLines,
           );
         if (cantMatch || umMatch || avMatch) {
@@ -486,14 +497,20 @@ export function parseNavegarHtml(html: string, sourceUrl?: string): ParsedPage {
             const n = Number(s.replace(/,/g, ""));
             return Number.isFinite(n) ? n : null;
           };
+          const rawUm = umMatch?.[1] ? sanitizeLabel(umMatch[1]) : "";
+          const cleanUm =
+            rawUm && !/^Avance\s+F[ií]sico/i.test(rawUm) ? rawUm : null;
           meta_fisica = {
             alcance: "meta_anual",
             cantidad: toNum(cantMatch?.[1]),
-            unidad_medida: umMatch?.[1] ? sanitizeLabel(umMatch[1]) : null,
+            unidad_medida: cleanUm,
             avance_fisico: toNum(avMatch?.[1]),
             avance_fisico_pct: toNum(avMatch?.[2]),
             nota: "Avance de la meta física anual del ejercicio; distinto del avance físico acumulado F12-B de la obra en Invierte.pe SSI.",
           };
+          if (!cleanUm || !label || /^\d+(?:-\d+)?:\s*$/.test(label)) {
+            incompleteMetaCodes.push(code);
+          }
         }
       }
     }
@@ -575,6 +592,16 @@ export function parseNavegarHtml(html: string, sourceUrl?: string): ParsedPage {
       code: "BLANK_FIELD_ZERO",
       message: `MEF dejó celdas de ejecución vacías en ${blankZeroPimCodes.length} fila(s) con PIM = S/ 0.00 (${blankZeroPimCodes.slice(0, 6).join(", ")}); se interpretan como S/ 0.00.`,
       details: { field: "execution_zero_pim", codes: blankZeroPimCodes },
+    });
+  }
+  if (incompleteMetaCodes.length > 0) {
+    parseWarnings.push({
+      code: "META_FISICA_INCOMPLETA",
+      message: `MEF devolvió meta física sin unidad de medida o sin descripción en ${incompleteMetaCodes.length} fila(s) (${incompleteMetaCodes.slice(0, 6).join(", ")}).`,
+      details: {
+        field: "meta_fisica",
+        codes: incompleteMetaCodes.slice(0, 20),
+      },
     });
   }
 

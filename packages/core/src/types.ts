@@ -166,6 +166,7 @@ export interface CatalogEntity {
   label_mef: string;
   nombre: string;
   params: Record<string, string>;
+  aliases?: string[];
   nivel?: "E" | "R" | "M";
   sector?: string;
   pliego?: string;
@@ -205,6 +206,7 @@ export interface CatalogSnapshot {
     municipalidades: number;
     mancomunidades: number;
     departamentos: number;
+    provincias_municipales?: number;
     categorias?: number;
     funciones?: number;
   };
@@ -269,6 +271,7 @@ export interface WarningItem {
     | "YTD_VS_FULL_YEAR"
     | "PARTIAL_MONTH_YOY"
     | "BLANK_FIELD_ZERO"
+    | "META_FISICA_INCOMPLETA"
     | "HISTORICAL_ENTITY"
     | "LABEL_CHANGED"
     | "ENTITY_ABSENT_YEARS"
@@ -314,6 +317,11 @@ export interface TidyBudgetRow {
   pliego: string | null;
   ejecutora: string | null;
   municipalidad: string | null;
+  ubigeo?: string | null;
+  departamento_code?: string | null;
+  departamento?: string | null;
+  provincia_code?: string | null;
+  provincia?: string | null;
   dim: string;
   code: string;
   label: string;
@@ -424,6 +432,7 @@ export interface QueryFilters {
   subgenerica_detalle?: string;
   especifica?: string;
   ubicacion?: string;
+  provincia?: string;
   trimestre?: string;
 }
 

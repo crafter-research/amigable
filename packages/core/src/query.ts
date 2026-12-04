@@ -154,9 +154,88 @@ export function resolveFuncionFilter(
   });
 }
 
+export function resolveProvinciaFilter(
+  raw: string,
+  catalog?: CatalogSnapshot | null,
+  depCodeHint?: string,
+): { depCode: string; provCode: string } {
+  const clean = raw.trim();
+  // Direct "DD.PP" or "DDPP" (4 digits)
+  const dotted = /^(\d{2})\.(\d{2})$/.exec(clean);
+  if (dotted?.[1] && dotted[2]) {
+    return { depCode: dotted[1], provCode: dotted[2] };
+  }
+  const four = /^(\d{2})(\d{2})$/.exec(clean);
+  if (four?.[1] && four[2]) {
+    return { depCode: four[1], provCode: four[2] };
+  }
+  // 2-digit province code when department context is already fixed
+  if (/^\d{2}$/.test(clean) && depCodeHint) {
+    return { depCode: depCodeHint, provCode: clean };
+  }
+
+  const provs = (catalog?.entities ?? []).filter(
+    (e) =>
+      e.kind === "provincia_municipal" &&
+      e.departamento_code &&
+      e.provincia_code,
+  );
+  const scoped = depCodeHint
+    ? provs.filter((e) => e.departamento_code === depCodeHint)
+    : provs;
+  const q = normSearch(clean).replace(/^provincia\s+(?:de\s+)?/, "");
+  const exact = scoped.find(
+    (e) =>
+      normSearch(e.provincia ?? "") === q ||
+      e.id.toLowerCase() === clean.toLowerCase() ||
+      (e.aliases ?? []).some((a) => normSearch(a) === q),
+  );
+  if (exact?.departamento_code && exact.provincia_code) {
+    return { depCode: exact.departamento_code, provCode: exact.provincia_code };
+  }
+  const partial = scoped.filter((e) =>
+    normSearch(e.provincia ?? "").includes(q),
+  );
+  if (
+    partial.length === 1 &&
+    partial[0]?.departamento_code &&
+    partial[0].provincia_code
+  ) {
+    return {
+      depCode: partial[0].departamento_code,
+      provCode: partial[0].provincia_code,
+    };
+  }
+  if (partial.length > 1) {
+    throw new AmigableError({
+      code: "AMBIGUOUS_ALIAS",
+      message: `Provincia "${raw}" coincide con ${partial.length} provincias (${partial
+        .slice(0, 6)
+        .map((p) => `${p.provincia} [${p.id}]`)
+        .join(", ")}). Especifica DD.PP o el ID MUNIS.DD.PP.`,
+      exitCode: 2,
+      details: {
+        input: raw,
+        candidates: partial.slice(0, 8).map((p) => ({
+          id: p.id,
+          provincia: p.provincia,
+          departamento: p.departamento,
+        })),
+      },
+    });
+  }
+  throw new AmigableError({
+    code: "UNKNOWN_ALIAS",
+    message: `Provincia desconocida: "${raw}". Usa un nombre (ej. "huamalies"), código "10.05" o entidad "MUNIS.10.05".`,
+    exitCode: 2,
+    details: { input: raw },
+  });
+}
+
 export function buildFilterParams(
   filters?: QueryFilters,
   catalog?: CatalogSnapshot | null,
+  entityParams?: Record<string, string>,
 ): Record<string, string> {
   if (!filters) return {};
   const out: Record<string, string> = {};
@@ -175,6 +254,18 @@ export function buildFilterParams(
     out["26"] = filters.subgenerica_detalle.trim();
   if (filters.especifica) out["27"] = filters.especifica.trim();
   if (filters.ubicacion) out["21"] = resolveUbicacionAlias(filters.ubicacion);
+  if (filters.provincia) {
+    const depHint = entityParams?.["5"];
+    const resolved = resolveProvinciaFilter(
+      filters.provincia,
+      catalog,
+      depHint,
+    );
+    out["1"] = "M";
+    out["37"] = "M";
+    out["5"] = resolved.depCode;
+    out["6"] = resolved.provCode;
+  }
   if (filters.trimestre) out["22"] = filters.trimestre.trim();
   return out;
 }
@@ -371,7 +462,7 @@ export function buildNavegarQuery(opts: BuildNavegarOptions): BuiltQuery {
 
   const dimParams: Record<string, string> = {
     ...(opts.entity?.params ?? {}),
-    ...buildFilterParams(opts.filters, opts.catalog),
+    ...buildFilterParams(opts.filters, opts.catalog, opts.entity?.params),
     ...(opts.extraParams ?? {}),
   };
 

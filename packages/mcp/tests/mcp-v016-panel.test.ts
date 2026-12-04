@@ -9,6 +9,7 @@ import {
   parseNavegarHtml,
   queryBudget,
   queryBudgetCross2D,
+  querySeries,
   querySeriesByDimension,
   resolveEntityOrThrow,
   searchEntities,
@@ -597,5 +598,166 @@ describe("v0.1.6 panel, cross 2D, cursor, rows/CSV export, meta fisica, sector v
     expect(trimRes.query.sort).toBe("-devengado");
     expect(capturedTrimUrl).toContain("22=3");
     expect(capturedTrimUrl).toContain("of=col5&od=1");
+  });
+
+  test("v0.1.9 regressions: 196 MUNIS provinces, filters.provincia, ubigeo/provincia in rows, 1D series cursor, and empty Unidad de Medida parser guard", async () => {
+    const cat = loadCatalog(2026);
+    // 1. MUNIS.10.05 & 'huamalies' resolve cleanly
+    const byId = searchEntities(cat, { query: "MUNIS.10.05" });
+    expect(byId.exact_match?.id).toBe("MUNIS.10.05");
+    expect(byId.exact_match?.params).toEqual({
+      "1": "M",
+      "37": "M",
+      "5": "10",
+      "6": "05",
+    });
+    const byName = searchEntities(cat, { query: "huamalies" });
+    expect(byName.candidates.some((c) => c.id === "MUNIS.10.05")).toBe(true);
+
+    // 2. filters.provincia builds exact 1=M&37=M&5=10&6=05&7= URL
+    const qProv = buildNavegarQuery({
+      year: 2026,
+      by: "municipalidad",
+      filters: { provincia: "huamalies" },
+      catalog: cat,
+    });
+    expect(qProv.url).toContain("1=M&37=M&5=10&6=05&7=&");
+
+    // 3. format:"rows" on municipalidades populates ubigeo, departamento, provincia
+    const monzon = cat.entities.find(
+      (e) =>
+        e.kind === "municipalidad" &&
+        e.departamento === "HUANUCO" &&
+        e.nombre.includes("MONZON"),
+    );
+    expect(monzon).toBeDefined();
+    const monzonUbigeo = monzon?.label_mef.slice(0, 6) ?? "";
+    const muniHtml = makePage("03 de diciembre de 2026", [
+      {
+        code: monzon?.code ?? "",
+        label: monzon?.label_mef ?? "",
+        pia: "5000000.00",
+        pim: "8000000.00",
+        dev: "6000000.00",
+      },
+    ]);
+    const tMuni = new MefTransport({
+      minIntervalMs: 0,
+      fetchImpl: async () => new Response(muniHtml, { status: 200 }),
+    });
+    const muniRows = await queryBudget({
+      entity: "MUNIS.10.05",
+      year: 2026,
+      by: "municipalidad",
+      format: "rows",
+      transport: tMuni,
+      noCache: true,
+    });
+    const tidy0 = (
+      muniRows.data as { tidy_rows?: Array<Record<string, unknown>> } | null
+    )?.tidy_rows?.[0];
+    expect(tidy0?.ubigeo).toBe(monzonUbigeo);
+    expect(tidy0?.departamento_code).toBe("10");
+    expect(tidy0?.departamento).toBe("HUANUCO");
+    expect(tidy0?.provincia_code).toBe("05");
+    expect(tidy0?.provincia).toBe("HUAMALIES");
+
+    // 4. 1D querySeries (without by) enforces budget, marks truncated + pending_years + next_cursor, and resumes
+    const s2023 = makePage("31 de diciembre de 2023", [
+      {
+        code: "5-23",
+        label: "5-23: BIENES",
+        pia: "100.00",
+        pim: "100.00",
+        dev: "80.00",
+      },
+    ]);
+    const s2024 = makePage("31 de diciembre de 2024", [
+      {
+        code: "5-23",
+        label: "5-23: BIENES",
+        pia: "120.00",
+        pim: "120.00",
+        dev: "90.00",
+      },
+    ]);
+    const s2025 = makePage("31 de diciembre de 2025", [
+      {
+        code: "5-23",
+        label: "5-23: BIENES",
+        pia: "140.00",
+        pim: "140.00",
+        dev: "110.00",
+      },
+    ]);
+    const t1d = new MefTransport({
+      minIntervalMs: 0,
+      fetchImpl: async (u) => {
+        const s = String(u);
+        if (s.includes("y=2023")) return new Response(s2023, { status: 200 });
+        if (s.includes("y=2024")) return new Response(s2024, { status: 200 });
+        return new Response(s2025, { status: 200 });
+      },
+    });
+    const ser1 = await querySeries({
+      entity: "MUNI.300865",
+      from: 2023,
+      to: 2025,
+      transport: t1d,
+      noCache: true,
+      budget: createFetchBudget({ isHttp: true, maxRequests: 2 }),
+    });
+    expect(ser1.page.truncated).toBe(true);
+    expect(ser1.data?.actual_from).toBe(2023);
+    expect(ser1.data?.actual_to).toBe(2024);
+    expect(ser1.data?.pending_years).toEqual([2025]);
+    expect(ser1.page.next_cursor).toBeDefined();
+
+    const ser2 = await querySeries({
+      entity: "MUNI.300865",
+      from: 2023,
+      to: 2025,
+      cursor: ser1.page.next_cursor ?? undefined,
+      transport: t1d,
+      noCache: true,
+      budget: createFetchBudget({ isHttp: true, maxRequests: 2 }),
+    });
+    expect(ser2.page.truncated).toBe(false);
+    expect(ser2.data?.actual_from).toBe(2025);
+    expect(ser2.data?.pending_years).toEqual([]);
+    expect(ser2.data?.series.length).toBe(1);
+
+    // 5. Empty Unidad de Medida in tr.More NEVER captures "Avance Físico: 0 (0.0 %)" AND blank td[1] recovers from aria-label
+    const emptyUnitHtml = `<!doctype html><html><body>
+      <span id="ctl00_CPH1_LblLastUpdate">Información actualizada al 03 de diciembre de 2026</span>
+      <span id="ctl00_CPH1_Pager1_LblFirstRecord">1</span>
+      <span id="ctl00_CPH1_Pager1_LblLastRecord">1</span>
+      <span id="ctl00_CPH1_Pager1_LblItemCount">1</span>
+      <table class="Data">
+        <tr id="tr0">
+          <td rowspan="2"><input type="radio" name="grp1" value="300025-41/0/91398/0/0/0/0/0" aria-label="LIMPIEZA DE CAUCES Y DEFENSAS, PIA: 0, PIM: 91,398"></td>
+          <td>00001-300025: </td>
+          <td>0</td><td>91,398</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0.0</td>
+        </tr>
+        <tr class="More">
+          <td colspan="9">Cantidad: 0<br>Unidad de Medida: <br>Avance Físico: 0 (0.0 %)&nbsp;</td>
+        </tr>
+      </table>
+    </body></html>`;
+    const parsedEmpty = parseNavegarHtml(
+      emptyUnitHtml,
+      "https://example.test/empty-meta",
+    );
+    expect(parsedEmpty.rows[0]?.meta_fisica?.unidad_medida).toBeNull();
+    expect(parsedEmpty.rows[0]?.meta_fisica?.cantidad).toBe(0);
+    expect(parsedEmpty.rows[0]?.meta_fisica?.avance_fisico).toBe(0);
+    expect(parsedEmpty.rows[0]?.label).toContain(
+      "LIMPIEZA DE CAUCES Y DEFENSAS",
+    );
+    expect(
+      (parsedEmpty.warnings ?? []).some(
+        (w) => w.code === "META_FISICA_INCOMPLETA",
+      ),
+    ).toBe(true);
   });
 });

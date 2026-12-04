@@ -22,7 +22,12 @@ import {
   encodeCursor,
   saveCsvExport,
 } from "./export-store.ts";
-import { TIDY_1D_COLUMNS, TIDY_META_COLUMNS, toTidyRow } from "./panel.ts";
+import {
+  TIDY_1D_COLUMNS,
+  TIDY_META_COLUMNS,
+  TIDY_MUNI_COLUMNS,
+  toTidyRow,
+} from "./panel.ts";
 import { formatCentavos } from "./parse.ts";
 import {
   buildFilterParams,
@@ -922,6 +927,7 @@ export async function queryBudget(
           asOf: mainRes.parsed.as_of,
           entity: resolvedEntity,
           dim: byKey,
+          catalog,
         }),
       );
       if (shouldAutoResource) {
@@ -929,7 +935,12 @@ export async function queryBudget(
           queryHash: `${qh}:off=${offset}:lim=${wantAll ? "all" : pageLim}`,
           asOf: mainRes.parsed.as_of,
           formatTag: `budget_${byKey}_${formatMode}`,
-          columns: byKey === "meta" ? TIDY_META_COLUMNS : TIDY_1D_COLUMNS,
+          columns:
+            byKey === "meta"
+              ? TIDY_META_COLUMNS
+              : byKey === "municipalidad"
+                ? TIDY_MUNI_COLUMNS
+                : TIDY_1D_COLUMNS,
           rows: tidyRows as unknown as Array<Record<string, unknown>>,
           sourceSha256s: [mainRes.body_sha256],
         });
@@ -1824,7 +1835,7 @@ export function getCliSchema(command?: string) {
     ok: true as const,
     schemaVersion: "1" as const,
     name: "amigable",
-    version: "0.1.8",
+    version: "0.1.9",
     reglas_version: REGLAS_VERSION,
     supported_years: [MIN_SUPPORTED_YEAR, MAX_SUPPORTED_YEAR],
     max_psize: MAX_PSIZE,

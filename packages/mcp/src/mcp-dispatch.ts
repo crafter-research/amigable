@@ -605,8 +605,21 @@ async function callTool(
         });
         assertNotAborted(runtime.signal);
         const pts = res.data?.series ?? [];
+        const pending = res.data?.pending_years ?? [];
+        const coveredRange =
+          res.data?.actual_from !== undefined &&
+          res.data?.actual_to !== undefined
+            ? `${res.data.actual_from}-${res.data.actual_to}`
+            : `${res.data?.from}-${res.data?.to}`;
+        const partialTag =
+          pending.length > 0
+            ? ` (parcial de ${res.data?.from}-${res.data?.to}; pendientes: ${pending.join(", ")})`
+            : "";
         const lines = [
-          `### Serie ${res.data?.freq} ${res.data?.from}-${res.data?.to} (${res.entity ? `${escapeMd(res.entity.nombre)} (${res.entity.id})` : "Total Nacional"})`,
+          `### Serie ${res.data?.freq} ${coveredRange}${partialTag} (${res.entity ? `${escapeMd(res.entity.nombre)} (${res.entity.id})` : "Total Nacional"})`,
+          ...(res.page.next_cursor
+            ? [`- \`next_cursor\`: \`${res.page.next_cursor}\``]
+            : []),
           "",
           "| Periodo | PIM | Devengado | Avance % | YoY Dev. |",
           "|---|---:|---:|---:|---:|",

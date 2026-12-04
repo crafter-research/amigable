@@ -31,6 +31,8 @@ import {
 } from "./transport.ts";
 import type {
   AmigableEnvelope,
+  CatalogEntity,
+  CatalogSnapshot,
   DimensionKey,
   ExportDescriptor,
   QueryFilters,
@@ -120,6 +122,79 @@ export function extractHierarchyCols(
   return cols;
 }
 
+const muniCatalogIndexCache = new WeakMap<
+  CatalogSnapshot,
+  Map<string, CatalogEntity>
+>();
+
+function getMuniByCode(
+  catalog: CatalogSnapshot | null | undefined,
+  code: string,
+): CatalogEntity | undefined {
+  if (!catalog) return undefined;
+  let map = muniCatalogIndexCache.get(catalog);
+  if (!map) {
+    map = new Map<string, CatalogEntity>();
+    for (const e of catalog.entities) {
+      if (e.kind === "municipalidad") {
+        map.set(e.code, e);
+      }
+    }
+    muniCatalogIndexCache.set(catalog, map);
+  }
+  return map.get(code);
+}
+
+function extractMunicipalGeoCols(
+  entity: ResolvedEntity | null,
+  dim: DimensionKey,
+  code: string,
+  label: string,
+  outer: { dim: DimensionKey; code: string; label: string } | undefined,
+  catalog: CatalogSnapshot | null | undefined,
+): Partial<
+  Pick<
+    TidyBudgetRow,
+    | "ubigeo"
+    | "departamento_code"
+    | "departamento"
+    | "provincia_code"
+    | "provincia"
+  >
+> {
+  const muniCode =
+    dim === "municipalidad"
+      ? code
+      : outer?.dim === "municipalidad"
+        ? outer.code
+        : entity?.kind === "municipalidad"
+          ? (entity.params["7"] ?? null)
+          : null;
+  if (!muniCode) return {};
+  const muniLabel =
+    dim === "municipalidad"
+      ? label
+      : outer?.dim === "municipalidad"
+        ? outer.label
+        : (entity?.label_mef ?? "");
+  const catEnt = getMuniByCode(catalog, muniCode);
+  const ubigeoMatch =
+    /^(\d{6})-\d+:/.exec(muniLabel) ??
+    /^(\d{6})-\d+:/.exec(catEnt?.label_mef ?? "");
+  const ubigeo = ubigeoMatch?.[1] ?? null;
+  const departamento_code =
+    catEnt?.departamento_code ?? (ubigeo ? ubigeo.slice(0, 2) : null);
+  const provincia_code =
+    catEnt?.provincia_code ?? (ubigeo ? ubigeo.slice(2, 4) : null);
+  return {
+    ubigeo,
+    departamento_code,
+    departamento: catEnt?.departamento ?? null,
+    provincia_code,
+    provincia: catEnt?.provincia ?? null,
+  };
+}
+
 export function toTidyRow(
   raw: RawBudgetRow,
   ctx: {
@@ -131,6 +206,7 @@ export function toTidyRow(
     mes?: number | null;
     pimAnual?: string | null;
     outer?: { dim: DimensionKey; code: string; label: string };
+    catalog?: CatalogSnapshot | null;
   },
 ): TidyBudgetRow {
   const assignments: Array<{ dim: DimensionKey; code: string }> = ctx.outer
@@ -141,11 +217,22 @@ export function toTidyRow(
     : [{ dim: ctx.dim, code: raw.code }];
   const hier = extractHierarchyCols(ctx.entity, assignments);
 
+  // Build municipal geo metadata (ubigeo, departamento, provincia) from label_mef prefix (`100506-300865:`) + catalog
+  const muniGeo = extractMunicipalGeoCols(
+    ctx.entity,
+    ctx.dim,
+    raw.code,
+    raw.label,
+    ctx.outer,
+    ctx.catalog,
+  );
+
   if (ctx.outer) {
     return {
       year: ctx.year,
       as_of: ctx.asOf,
       ...hier,
+      ...muniGeo,
       dim: ctx.outer.dim,
       code: ctx.outer.code,
       label: stripCodePrefix(ctx.outer.label, ctx.outer.code),
@@ -159,6 +246,14 @@ export function toTidyRow(
       comp_mensual: formatCentavos(raw.comp_mensual_c),
       devengado: formatCentavos(raw.devengado_c),
       girado: formatCentavos(raw.girado_c),
+      ...(raw.meta_fisica
+        ? {
+            cantidad: raw.meta_fisica.cantidad,
+            unidad_medida: raw.meta_fisica.unidad_medida,
+            avance_fisico: raw.meta_fisica.avance_fisico,
+            avance_fisico_pct: raw.meta_fisica.avance_fisico_pct,
+          }
+        : {}),
     };
   }
 
@@ -168,6 +263,7 @@ export function toTidyRow(
     ...(ctx.mes !== undefined ? { mes: ctx.mes } : {}),
     as_of: ctx.asOf,
     ...hier,
+    ...muniGeo,
     dim: ctx.dim,
     code: raw.code,
     label: stripCodePrefix(raw.label, raw.code),
@@ -198,6 +294,31 @@ export const TIDY_1D_COLUMNS = [
   "pliego",
   "ejecutora",
   "municipalidad",
+  "dim",
+  "code",
+  "label",
+  "pia",
+  "pim",
+  "certificacion",
+  "comp_anual",
+  "comp_mensual",
+  "devengado",
+  "girado",
+];
+
+export const TIDY_MUNI_COLUMNS = [
+  "year",
+  "as_of",
+  "nivel",
+  "sector",
+  "pliego",
+  "ejecutora",
+  "municipalidad",
+  "ubigeo",
+  "departamento_code",
+  "departamento",
+  "provincia_code",
+  "provincia",
   "dim",
   "code",
   "label",
@@ -260,6 +381,14 @@ export const TIDY_CROSS_2D_COLUMNS = [
   "comp_mensual",
   "devengado",
   "girado",
+];
+
+export const TIDY_CROSS_META_COLUMNS = [
+  ...TIDY_CROSS_2D_COLUMNS,
+  "cantidad",
+  "unidad_medida",
+  "avance_fisico",
+  "avance_fisico_pct",
 ];
 
 const ALLOWED_CROSS_OUTER = new Set<DimensionKey>([
@@ -551,7 +680,8 @@ export async function queryBudgetCross2D(input: QueryBudgetCrossInput): Promise<
       queryHash: `${qh}:off=${outerOffset}:n=${processedInThisCall}`,
       asOf: expectedAsOf,
       formatTag: "cross2d_rows",
-      columns: TIDY_CROSS_2D_COLUMNS,
+      columns:
+        dimB === "meta" ? TIDY_CROSS_META_COLUMNS : TIDY_CROSS_2D_COLUMNS,
       rows: tidyRows as unknown as Array<Record<string, unknown>>,
       sourceSha256s: sourceHashes,
     });
@@ -806,6 +936,7 @@ export async function querySeriesByDimension(
             asOf: res.parsed.as_of,
             entity: resolvedEntity,
             dim: byKey,
+            catalog,
           }),
         );
       }
@@ -985,7 +1116,9 @@ export async function querySeriesByDimension(
       ? TIDY_SERIES_MONTHLY_COLUMNS
       : byKey === "meta"
         ? TIDY_META_COLUMNS
-        : TIDY_1D_COLUMNS;
+        : byKey === "municipalidad"
+          ? TIDY_MUNI_COLUMNS
+          : TIDY_1D_COLUMNS;
   const shouldExport = input.output === "resource" || tidyRows.length > 200;
   let exportDesc: ExportDescriptor | undefined;
   if (shouldExport) {
