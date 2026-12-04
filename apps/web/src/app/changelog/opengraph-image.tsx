@@ -197,7 +197,7 @@ export default async function Image() {
           display: "flex",
           flexDirection: "column",
           gap: 12,
-          backgroundColor: OG_COLORS.surface,
+          backgroundColor: OG_COLORS.card,
           border: `1.5px solid ${OG_COLORS.rule}`,
           borderRadius: 14,
           padding: "22px 26px",
