@@ -54,9 +54,15 @@ function norm(s: string): string {
 export function EntitySearchBox({
   onSelectEntity,
   onSelectCui,
+  inputId = "buscar-explorador",
+  placeholder = "Busca entidad, RUC o CUI de obra: MINSA, Cusco, 20131373237, 2600073...",
+  showPrompts = true,
 }: {
   onSelectEntity: (id: string, label?: string) => void;
   onSelectCui?: (cui: string) => void;
+  inputId?: string;
+  placeholder?: string;
+  showPrompts?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [searchText, setSearchText] = useState("");
@@ -64,6 +70,7 @@ export function EntitySearchBox({
   const [activeIdx, setActiveIdx] = useState(0);
 
   useEffect(() => {
+    if (inputId !== "buscar") return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (
         e.key === "/" &&
@@ -78,7 +85,7 @@ export function EntitySearchBox({
       }
     };
     const onHash = () => {
-      if (window.location.hash === "#buscar") {
+      if (window.location.hash === `#${inputId}`) {
         setTimeout(() => inputRef.current?.focus(), 120);
       }
     };
@@ -88,12 +95,12 @@ export function EntitySearchBox({
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("hashchange", onHash);
     };
-  }, []);
+  }, [inputId]);
 
   const searchResult = useMemo(() => {
     const q = norm(searchText);
     if (!q) return null;
-    if (/^2\d{6}$/.test(q) && onSelectCui) {
+    if (/^\d{6,8}$/.test(q) && onSelectCui) {
       return { type: "cui" as const, cui: q };
     }
     for (const [k, reason] of Object.entries(NEGATIVE_ENTITIES)) {
@@ -203,11 +210,11 @@ export function EntitySearchBox({
         </svg>
         <input
           ref={inputRef}
-          id="buscar"
+          id={inputId}
           type="text"
           role="combobox"
           aria-expanded={isVisible}
-          aria-controls="entity-listbox"
+          aria-controls={`${inputId}-listbox`}
           aria-autocomplete="list"
           value={searchText}
           onFocus={() => setDropdownOpen(true)}
@@ -217,7 +224,7 @@ export function EntitySearchBox({
             setDropdownOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Busca entidad o CUI de obra: MINSA, Cusco, 2600073…"
+          placeholder={placeholder}
           className="w-full h-[52px] rounded-control border border-rule-strong bg-paper pl-11 pr-12 text-[15px] text-ink placeholder:text-ink-3 focus:border-accent focus:outline-none transition-colors"
         />
         <kbd
@@ -346,48 +353,50 @@ export function EntitySearchBox({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-3">
-        <span>Prueba:</span>
-        <button
-          type="button"
-          onClick={() => tryPrompt("Cusco")}
-          className="text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-accent hover:decoration-accent transition-colors cursor-pointer"
-        >
-          Cusco
-        </button>
-        <span aria-hidden="true">·</span>
-        <button
-          type="button"
-          onClick={() => tryPrompt("EsSalud")}
-          className="text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-accent hover:decoration-accent transition-colors cursor-pointer"
-        >
-          EsSalud
-        </button>
-        <span aria-hidden="true">·</span>
-        <button
-          type="button"
-          onClick={() => choose("E.11.011", "M. DE SALUD")}
-          className="text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-accent hover:decoration-accent transition-colors cursor-pointer"
-        >
-          MINSA
-        </button>
-        <span aria-hidden="true">·</span>
-        <button
-          type="button"
-          onClick={() => tryPrompt("Miraflores")}
-          className="text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-accent hover:decoration-accent transition-colors cursor-pointer"
-        >
-          Miraflores
-        </button>
-        <span aria-hidden="true">·</span>
-        <button
-          type="button"
-          onClick={() => choose("NATIONAL", "República del Perú")}
-          className="text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-accent hover:decoration-accent transition-colors cursor-pointer"
-        >
-          Total nacional
-        </button>
-      </div>
+      {showPrompts && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-3">
+          <span>Prueba:</span>
+          <button
+            type="button"
+            onClick={() => tryPrompt("Cusco")}
+            className="text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-accent hover:decoration-accent transition-colors cursor-pointer"
+          >
+            Cusco
+          </button>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            onClick={() => tryPrompt("EsSalud")}
+            className="text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-accent hover:decoration-accent transition-colors cursor-pointer"
+          >
+            EsSalud
+          </button>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            onClick={() => choose("E.11.011", "M. DE SALUD")}
+            className="text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-accent hover:decoration-accent transition-colors cursor-pointer"
+          >
+            MINSA
+          </button>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            onClick={() => tryPrompt("Miraflores")}
+            className="text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-accent hover:decoration-accent transition-colors cursor-pointer"
+          >
+            Miraflores
+          </button>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            onClick={() => choose("NATIONAL", "República del Perú")}
+            className="text-ink-2 underline decoration-rule-strong underline-offset-4 hover:text-accent hover:decoration-accent transition-colors cursor-pointer"
+          >
+            Total nacional
+          </button>
+        </div>
+      )}
     </div>
   );
 }

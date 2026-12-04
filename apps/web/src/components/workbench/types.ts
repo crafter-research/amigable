@@ -36,6 +36,7 @@ export interface BudgetEnvelope {
     page: string;
     portal_url: string;
     body_sha256: string;
+    citation?: string;
   };
 }
 

@@ -1,4 +1,11 @@
-import { type CachedHtmlEntry, DiskCache, sha256Hex } from "./cache.ts";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  type CachedHtmlEntry,
+  DiskCache,
+  getDefaultCacheDir,
+  sha256Hex,
+} from "./cache.ts";
 import { DEFAULT_YEAR } from "./dimensions.ts";
 import { AmigableError } from "./errors.ts";
 import { parseNavegarHtml } from "./parse.ts";
@@ -99,6 +106,10 @@ export interface StoredEvidenceRecord {
 const MAX_EVIDENCE_LRU = 32;
 const evidenceLru = new Map<string, StoredEvidenceRecord>();
 
+function evidenceDiskPath(sha256: string): string {
+  return join(getDefaultCacheDir(), "evidence", `${sha256}.json`);
+}
+
 export function recordEvidenceHtml(rec: StoredEvidenceRecord): void {
   if (evidenceLru.has(rec.body_sha256)) {
     evidenceLru.delete(rec.body_sha256);
@@ -108,6 +119,18 @@ export function recordEvidenceHtml(rec: StoredEvidenceRecord): void {
     const oldest = evidenceLru.keys().next().value;
     if (oldest) evidenceLru.delete(oldest);
   }
+  // Best-effort durable disk copy under cacheDir/evidence/<sha256>.json
+  try {
+    const dir = join(getDefaultCacheDir(), "evidence");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(
+      evidenceDiskPath(rec.body_sha256),
+      JSON.stringify(rec),
+      "utf8",
+    );
+  } catch {
+    // Non-fatal in read-only sandboxes
+  }
 }
 
 export function getEvidenceBySha256(
@@ -115,7 +138,21 @@ export function getEvidenceBySha256(
 ): StoredEvidenceRecord | null {
   const key = sha256.trim().toLowerCase();
   if (!/^[a-f0-9]{64}$/.test(key)) return null;
-  return evidenceLru.get(key) ?? null;
+  const mem = evidenceLru.get(key);
+  if (mem) return mem;
+  try {
+    const p = evidenceDiskPath(key);
+    if (existsSync(p)) {
+      const rec = JSON.parse(readFileSync(p, "utf8")) as StoredEvidenceRecord;
+      if (rec.body_sha256 === key && typeof rec.html === "string") {
+        evidenceLru.set(key, rec);
+        return rec;
+      }
+    }
+  } catch {
+    // Ignore corrupted cache entry
+  }
+  return null;
 }
 
 export function listRecentEvidence(): Array<

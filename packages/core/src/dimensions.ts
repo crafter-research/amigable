@@ -1,9 +1,13 @@
 import { AmigableError } from "./errors.ts";
 import type { ApParam, DimensionKey, ScopeKind, SortField } from "./types.ts";
 
+const CURRENT_CALENDAR_YEAR = new Date().getUTCFullYear();
 export const MIN_SUPPORTED_YEAR = 2016;
-export const MAX_SUPPORTED_YEAR = 2026;
-export const DEFAULT_YEAR = 2026;
+export const MAX_SUPPORTED_YEAR = Math.max(2027, CURRENT_CALENDAR_YEAR + 1);
+export const DEFAULT_YEAR = Math.min(
+  Math.max(2026, CURRENT_CALENDAR_YEAR),
+  MAX_SUPPORTED_YEAR,
+);
 export const MAX_PSIZE = 1000;
 export const MAX_PAGES_PER_CALL = 5;
 export const REGLAS_VERSION = "2026.1";

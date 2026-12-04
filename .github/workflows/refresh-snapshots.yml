@@ -1,0 +1,43 @@
+name: Refresh Daily Snapshots
+
+on:
+  schedule:
+    # 12:30 UTC = 07:30 Lima (after MEF SIAF D-1 overnight refresh)
+    - cron: "30 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+
+      - name: Refresh live national/featured snapshot
+        run: bun run scripts/build-web-snapshot.ts
+
+      - name: Refresh Cierre ranking and Datos Abiertos Invierte.pe top CUIs
+        run: bun run scripts/build-cierre-snapshot.ts
+
+      - name: Run live canary smoke check
+        run: bun run packages/cli/src/cli.ts doctor --json | head -c 500
+
+      - name: Commit updated snapshots if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/web/src/data/live-snapshot.json apps/web/src/data/cierre-2026.json apps/web/src/data/entity-index.json data/ssi-top-snapshot.json
+          if git diff --cached --quiet; then
+            echo "No snapshot changes today."
+          else
+            AS_OF=$(node -e 'const s = JSON.parse(require("fs").readFileSync("apps/web/src/data/live-snapshot.json","utf8")); console.log(s.as_of_diario || "daily");')
+            git commit -m "chore(data): refresh SIAF & Invierte.pe daily snapshots (${AS_OF})"
+            git push origin HEAD:main
+          fi

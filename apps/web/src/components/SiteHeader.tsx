@@ -45,15 +45,11 @@ export function SiteHeader() {
           aria-label="Navegación principal"
           className="flex items-center gap-4 sm:gap-6 text-[14px] font-medium tracking-[-0.005em] text-ink-2 whitespace-nowrap"
         >
-          <Link href="/#buscar" className="hover:text-ink transition-colors">
-            <span className="sm:hidden">Explorar</span>
-            <span className="hidden sm:inline">Explorador</span>
+          <Link href="/cierre-2026" className="text-brass-ink hover:text-ink transition-colors">
+            Cierre 2026
           </Link>
-          <Link
-            href="/#trampas"
-            className="hidden md:inline hover:text-ink transition-colors"
-          >
-            Errores MEF
+          <Link href="/#explorar" className="hidden sm:inline hover:text-ink transition-colors">
+            Explorador
           </Link>
           <Link href="/#conectar" className="hover:text-ink transition-colors">
             <span className="sm:hidden">CLI / MCP</span>
@@ -61,7 +57,7 @@ export function SiteHeader() {
           </Link>
           <Link
             href="/metodologia"
-            className="hidden sm:inline hover:text-ink transition-colors"
+            className="hidden md:inline hover:text-ink transition-colors"
           >
             Metodología
           </Link>

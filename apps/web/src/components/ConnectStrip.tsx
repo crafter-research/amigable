@@ -37,6 +37,12 @@ const MCP_TOOLS = [
   "get_methodology",
 ];
 
+const MCP_PROMPTS = [
+  "auditoria_entidad",
+  "comparar_entidades",
+  "investigar_obra_cui",
+];
+
 const EXTRA_COMMANDS = `# Comparar entidades y cruzar sus programas presupuestales en común
 npx amigable budget compare --entities "minsa,minedu,mtc" --by categoria
 
@@ -87,18 +93,33 @@ export function ConnectStrip() {
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 pt-1">
-        <span className="text-xs font-medium text-ink-3 mr-1">
-          7 tools MCP:
-        </span>
-        {MCP_TOOLS.map((tool) => (
-          <span
-            key={tool}
-            className="rounded-full border border-rule bg-paper-card px-2.5 py-1 font-mono text-[12px] text-ink-2"
-          >
-            {tool}
+      <div className="space-y-2.5 pt-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-ink-3 mr-1">
+            10 tools MCP:
           </span>
-        ))}
+          {MCP_TOOLS.map((tool) => (
+            <span
+              key={tool}
+              className="rounded-full border border-rule bg-paper-card px-2.5 py-1 font-mono text-[12px] text-ink-2"
+            >
+              {tool}
+            </span>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-ink-3 mr-1">
+            3 prompts:
+          </span>
+          {MCP_PROMPTS.map((p) => (
+            <span
+              key={p}
+              className="rounded-full border border-rule bg-paper-well/60 px-2.5 py-1 font-mono text-[12px] text-ink-2"
+            >
+              {p}
+            </span>
+          ))}
+        </div>
       </div>
 
       <details className="rounded-card border border-rule bg-paper-card px-5 py-3.5 text-sm">

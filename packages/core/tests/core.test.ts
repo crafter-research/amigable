@@ -8,6 +8,7 @@ import {
   type AmigableErrorCode,
   DiskCache,
   type ExitCode,
+  MAX_SUPPORTED_YEAR,
   MefTransport,
   PACKAGE_ROOT,
   buildNavegarQuery,
@@ -166,7 +167,7 @@ describe("query validation, aliases, and static guardrails", () => {
       2,
     );
     expectAmigableError(
-      () => buildNavegarQuery({ year: 2027 }),
+      () => buildNavegarQuery({ year: MAX_SUPPORTED_YEAR + 1 }),
       "UNSUPPORTED_YEAR",
       2,
     );

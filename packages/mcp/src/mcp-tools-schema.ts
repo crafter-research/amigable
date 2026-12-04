@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { METHODOLOGY_DOCS } from "../../core/src/index.ts";
+import {
+  MAX_SUPPORTED_YEAR,
+  METHODOLOGY_DOCS,
+  MIN_SUPPORTED_YEAR,
+} from "../../core/src/index.ts";
 
 export interface ToolDescriptor {
   name: string;
@@ -172,7 +176,12 @@ export const SearchEntityArgs = z
 export const GetOverviewArgs = z
   .object({
     entity: z.string().optional(),
-    year: z.number().int().min(2016).max(2026).optional(),
+    year: z
+      .number()
+      .int()
+      .min(MIN_SUPPORTED_YEAR)
+      .max(MAX_SUPPORTED_YEAR)
+      .optional(),
     source: z.enum(["diario", "mensual"]).optional(),
   })
   .strict();
@@ -180,21 +189,36 @@ export const GetOverviewArgs = z
 export const QueryBudgetArgs = z
   .object({
     entity: z.string().optional(),
-    year: z.number().int().min(2016).max(2026).optional(),
+    year: z
+      .number()
+      .int()
+      .min(MIN_SUPPORTED_YEAR)
+      .max(MAX_SUPPORTED_YEAR)
+      .optional(),
     source: z.enum(["diario", "mensual"]).optional(),
     by: z.string().optional(),
     filters: FullFiltersZod.optional(),
     scope: z.enum(["todo", "actividades", "proyectos"]).optional(),
     sort: z.string().optional(),
     top: z.number().int().min(1).max(50).optional(),
-    compareYear: z.number().int().min(2016).max(2026).optional(),
+    compareYear: z
+      .number()
+      .int()
+      .min(MIN_SUPPORTED_YEAR)
+      .max(MAX_SUPPORTED_YEAR)
+      .optional(),
   })
   .strict();
 
 export const CompareEntitiesArgs = z
   .object({
     entities: z.array(z.string().min(1)).min(2).max(10),
-    year: z.number().int().min(2016).max(2026).optional(),
+    year: z
+      .number()
+      .int()
+      .min(MIN_SUPPORTED_YEAR)
+      .max(MAX_SUPPORTED_YEAR)
+      .optional(),
     source: z.enum(["diario", "mensual"]).optional(),
     by: z
       .enum([
@@ -216,8 +240,18 @@ export const CompareEntitiesArgs = z
 export const QuerySeriesArgs = z
   .object({
     entity: z.string().optional(),
-    from: z.number().int().min(2016).max(2026).optional(),
-    to: z.number().int().min(2016).max(2026).optional(),
+    from: z
+      .number()
+      .int()
+      .min(MIN_SUPPORTED_YEAR)
+      .max(MAX_SUPPORTED_YEAR)
+      .optional(),
+    to: z
+      .number()
+      .int()
+      .min(MIN_SUPPORTED_YEAR)
+      .max(MAX_SUPPORTED_YEAR)
+      .optional(),
     freq: z.enum(["anual", "mensual"]).optional(),
     source: z.enum(["diario", "mensual"]).optional(),
     filters: FullFiltersZod.optional(),
@@ -228,7 +262,12 @@ export const QuerySeriesArgs = z
 export const ProjectAlertsArgs = z
   .object({
     entity: z.string().min(1),
-    year: z.number().int().min(2016).max(2026).optional(),
+    year: z
+      .number()
+      .int()
+      .min(MIN_SUPPORTED_YEAR)
+      .max(MAX_SUPPORTED_YEAR)
+      .optional(),
     source: z.enum(["diario", "mensual"]).optional(),
     top: z.number().int().min(1).max(50).optional(),
     minPim: z.number().min(0).optional(),
@@ -239,7 +278,12 @@ export const ProjectAlertsArgs = z
 export const GetProjectArgs = z
   .object({
     cui: z.string().min(4).max(8),
-    year: z.number().int().min(2016).max(2026).optional(),
+    year: z
+      .number()
+      .int()
+      .min(MIN_SUPPORTED_YEAR)
+      .max(MAX_SUPPORTED_YEAR)
+      .optional(),
   })
   .strict();
 
@@ -254,7 +298,12 @@ export const ListCatalogArgs = z
 export const ServerStatusArgs = z
   .object({
     full: z.boolean().optional(),
-    year: z.number().int().min(2016).max(2026).optional(),
+    year: z
+      .number()
+      .int()
+      .min(MIN_SUPPORTED_YEAR)
+      .max(MAX_SUPPORTED_YEAR)
+      .optional(),
   })
   .strict();
 
@@ -313,7 +362,11 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
           description:
             "entity_id (ej. 'E.11.011', 'MUNI.300684'), RUC o texto único (ej. 'minsa'). Omitir para Total Nacional.",
         },
-        year: { type: "integer", minimum: 2016, maximum: 2026 },
+        year: {
+          type: "integer",
+          minimum: MIN_SUPPORTED_YEAR,
+          maximum: MAX_SUPPORTED_YEAR,
+        },
         source: { type: "string", enum: ["diario", "mensual"] },
       },
       additionalProperties: false,
@@ -338,7 +391,11 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
           description:
             "entity_id, RUC o texto único (ej. 'minsa'). Omitir para Total Nacional.",
         },
-        year: { type: "integer", minimum: 2016, maximum: 2026 },
+        year: {
+          type: "integer",
+          minimum: MIN_SUPPORTED_YEAR,
+          maximum: MAX_SUPPORTED_YEAR,
+        },
         source: { type: "string", enum: ["diario", "mensual"] },
         by: {
           type: "string",
@@ -349,7 +406,11 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
         scope: { type: "string", enum: ["todo", "actividades", "proyectos"] },
         sort: { type: "string" },
         top: { type: "integer", minimum: 1, maximum: 50 },
-        compareYear: { type: "integer", minimum: 2016, maximum: 2026 },
+        compareYear: {
+          type: "integer",
+          minimum: MIN_SUPPORTED_YEAR,
+          maximum: MAX_SUPPORTED_YEAR,
+        },
       },
       additionalProperties: false,
     },
@@ -374,7 +435,11 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
           minItems: 2,
           maxItems: 10,
         },
-        year: { type: "integer", minimum: 2016, maximum: 2026 },
+        year: {
+          type: "integer",
+          minimum: MIN_SUPPORTED_YEAR,
+          maximum: MAX_SUPPORTED_YEAR,
+        },
         source: { type: "string", enum: ["diario", "mensual"] },
         by: {
           type: "string",
@@ -411,8 +476,16 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
       type: "object",
       properties: {
         entity: { type: "string" },
-        from: { type: "integer", minimum: 2016, maximum: 2026 },
-        to: { type: "integer", minimum: 2016, maximum: 2026 },
+        from: {
+          type: "integer",
+          minimum: MIN_SUPPORTED_YEAR,
+          maximum: MAX_SUPPORTED_YEAR,
+        },
+        to: {
+          type: "integer",
+          minimum: MIN_SUPPORTED_YEAR,
+          maximum: MAX_SUPPORTED_YEAR,
+        },
         freq: { type: "string", enum: ["anual", "mensual"] },
         source: { type: "string", enum: ["diario", "mensual"] },
         filters: FULL_FILTERS_JSON_SCHEMA,
@@ -436,7 +509,11 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
       type: "object",
       properties: {
         entity: { type: "string", minLength: 1 },
-        year: { type: "integer", minimum: 2016, maximum: 2026 },
+        year: {
+          type: "integer",
+          minimum: MIN_SUPPORTED_YEAR,
+          maximum: MAX_SUPPORTED_YEAR,
+        },
         source: { type: "string", enum: ["diario", "mensual"] },
         top: { type: "integer", minimum: 1, maximum: 50 },
         minPim: { type: "number", minimum: 0 },
@@ -462,7 +539,11 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
       type: "object",
       properties: {
         cui: { type: "string", minLength: 4, maxLength: 8 },
-        year: { type: "integer", minimum: 2016, maximum: 2026 },
+        year: {
+          type: "integer",
+          minimum: MIN_SUPPORTED_YEAR,
+          maximum: MAX_SUPPORTED_YEAR,
+        },
       },
       required: ["cui"],
       additionalProperties: false,
@@ -509,7 +590,11 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
       type: "object",
       properties: {
         full: { type: "boolean" },
-        year: { type: "integer", minimum: 2016, maximum: 2026 },
+        year: {
+          type: "integer",
+          minimum: MIN_SUPPORTED_YEAR,
+          maximum: MAX_SUPPORTED_YEAR,
+        },
       },
       additionalProperties: false,
     },

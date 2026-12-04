@@ -58,6 +58,55 @@ export function diasRestantes(iso: string): number | null {
   return Math.max(0, Math.round((endOfYear - current) / 86_400_000));
 }
 
+export function dayOfYear(iso: string): number | null {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const y = Number(m[1]);
+  const current = Date.UTC(y, Number(m[2]) - 1, Number(m[3]));
+  const start = Date.UTC(y, 0, 1);
+  return Math.max(1, Math.round((current - start) / 86_400_000) + 1);
+}
+
+export function fmtPp(delta: number | null | undefined): string {
+  if (delta === null || delta === undefined || !Number.isFinite(delta))
+    return "-";
+  const rounded = Math.round(delta * 10) / 10;
+  return `${rounded >= 0 ? "+" : ""}${rounded.toFixed(1)} pp`;
+}
+
+export interface CierreMetrics {
+  dias: number;
+  transcurridos: number;
+  ritmoNecesarioStr: string;
+  ritmoAnualStr: string;
+  multiplicador: number;
+}
+
+export function cierreMetrics(
+  summary: Pick<SummaryLike, "pim" | "devengado" | "fases"> | null | undefined,
+  asOf: string,
+): CierreMetrics | null {
+  if (!summary?.pim || !summary.fases.saldo_por_devengar) return null;
+  const dias = diasRestantes(asOf);
+  const transcurridos = dayOfYear(asOf);
+  if (!dias || dias <= 0 || !transcurridos || transcurridos <= 0) return null;
+  const saldo = Number(summary.fases.saldo_por_devengar);
+  const devengado = Number(summary.devengado);
+  if (!Number.isFinite(saldo) || !Number.isFinite(devengado) || devengado <= 0)
+    return null;
+  const ritmoNecesario = saldo / dias;
+  const ritmoAnual = devengado / transcurridos;
+  if (!Number.isFinite(ritmoNecesario) || !Number.isFinite(ritmoAnual) || ritmoAnual <= 0)
+    return null;
+  return {
+    dias,
+    transcurridos,
+    ritmoNecesarioStr: fmtMilMillones(ritmoNecesario.toFixed(2)),
+    ritmoAnualStr: fmtMilMillones(ritmoAnual.toFixed(2)),
+    multiplicador: Math.round((ritmoNecesario / ritmoAnual) * 10) / 10,
+  };
+}
+
 /** Exact Peruvian-safe compact unit (NEVER uses ambiguous "MM"): "S/ 303.0 mil M" / "S/ 58.6 mil millones" / "S/ 11.9 mil M" / "S/ 245.3 M" */
 export function fmtMilMillones(
   dec: string | null | undefined,

@@ -126,7 +126,8 @@ export default async function OpenGraphImage() {
                 lineHeight: 1.35,
               }}
             >
-              El presupuesto del Perú al centavo. Web, CLI y MCP.
+              El presupuesto del Perú al centavo. Web citable, CLI y 10 tools
+              MCP.
             </div>
           </div>
 

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { atomicWriteFile } from "./cache.ts";
@@ -86,14 +86,25 @@ export function loadCatalog(
     }
   }
 
-  // Fall back to bundled snapshot in data/catalog-<year>.json or data/catalog-2026.json
-  const exactPath = join(PACKAGE_ROOT, "data", `catalog-${year}.json`);
-  const defaultPath = join(
-    PACKAGE_ROOT,
-    "data",
-    `catalog-${DEFAULT_YEAR}.json`,
-  );
-  const chosen = existsSync(exactPath) ? exactPath : defaultPath;
+  // Fall back cleanly across exact year -> DEFAULT_YEAR -> latest bundled data/catalog-*.json (safe for 2027+ rollover)
+  const dataDir = join(PACKAGE_ROOT, "data");
+  const exactPath = join(dataDir, `catalog-${year}.json`);
+  const defaultPath = join(dataDir, `catalog-${DEFAULT_YEAR}.json`);
+  let chosen = existsSync(exactPath)
+    ? exactPath
+    : existsSync(defaultPath)
+      ? defaultPath
+      : join(dataDir, "catalog-2026.json");
+
+  if (!existsSync(chosen) && existsSync(dataDir)) {
+    const candidates = readdirSync(dataDir)
+      .filter((f) => /^catalog-\d{4}\.json$/.test(f))
+      .sort()
+      .reverse();
+    if (candidates[0]) {
+      chosen = join(dataDir, candidates[0]);
+    }
+  }
 
   if (!existsSync(chosen)) {
     throw new AmigableError({

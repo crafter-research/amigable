@@ -1,7 +1,10 @@
+import { existsSync, readFileSync } from "node:fs";
 import { request as httpsRequest } from "node:https";
+import { join } from "node:path";
 import { rootCertificates } from "node:tls";
+import { PACKAGE_ROOT } from "./catalog.ts";
 import { AmigableError } from "./errors.ts";
-import { formatCentavos, sanitizeLabel } from "./parse.ts";
+import { formatCentavos, parseCentavos, sanitizeLabel } from "./parse.ts";
 import { ENTRUST_OV_TLS_ISSUING_RSA_CA_2_PEM } from "./ssi-ca.ts";
 import { USER_AGENT } from "./transport.ts";
 import type { ExactDecimalString } from "./types.ts";
@@ -24,6 +27,9 @@ export interface SsiProjectFicha {
   uei: string | null;
   uf: string | null;
   opmi: string | null;
+  departamento?: string | null;
+  provincia?: string | null;
+  distrito?: string | null;
   modalidad_ejecucion: string | null;
   beneficiarios: number | null;
   monto_viable: ExactDecimalString | null;
@@ -41,7 +47,7 @@ export interface SsiProjectFicha {
   tiene_expediente_tecnico: boolean | null;
   cierre_registrado: boolean | null;
   ssi_url: string;
-  source_endpoint: typeof SSI_DET_ENDPOINT;
+  source_endpoint: string;
 }
 
 export function buildSsiUrl(cui: string): string {
@@ -66,15 +72,33 @@ function cleanStr(raw: unknown): string | null {
   return s.length > 0 ? s : null;
 }
 
+function toExactCentavos(raw: unknown, allowZero = false): number | null {
+  let str: string | null = null;
+  if (typeof raw === "string") {
+    const cleaned = raw.replace(/,/g, "").trim();
+    if (cleaned.length > 0) str = cleaned;
+  } else if (typeof raw === "number" && Number.isFinite(raw)) {
+    str = raw.toFixed(2);
+  }
+  if (!str) return null;
+  // Normalize scientific or >2 decimal strings cleanly into integer centavos without binary float drift
+  const m = /^(-?)(\d+)(?:\.(\d+))?$/.exec(str);
+  if (!m) return null;
+  const fracRaw = (m[3] ?? "").slice(0, 3);
+  const twoDigits = fracRaw.slice(0, 2).padEnd(2, "0");
+  const thirdDigit = fracRaw.length >= 3 ? Number(fracRaw[2]) : 0;
+  const baseStr = `${m[1]}${m[2]}.${twoDigits}`;
+  let c = parseCentavos(baseStr);
+  if (c === null) return null;
+  if (thirdDigit >= 5) c += c < 0 ? -1 : 1;
+  if (!allowZero && c <= 0) return null;
+  if (allowZero && c < 0) return null;
+  return c;
+}
+
 function toExactDecimal(raw: unknown): ExactDecimalString | null {
-  if (typeof raw === "number" && Number.isFinite(raw) && raw > 0) {
-    return formatCentavos(Math.round(raw * 100));
-  }
-  if (typeof raw === "string" && raw.trim()) {
-    const n = Number(raw.replace(/,/g, "").trim());
-    if (Number.isFinite(n) && n > 0) return formatCentavos(Math.round(n * 100));
-  }
-  return null;
+  const c = toExactCentavos(raw, false);
+  return c !== null ? formatCentavos(c) : null;
 }
 
 function toOptionalNum(raw: unknown): number | null {
@@ -109,33 +133,30 @@ export function parseSsiDetPayload(
   const nombre = cleanStr(r.NOMBRE_INVERSION);
   if (!nombre) return null;
 
-  const montoViableNum = toOptionalNum(r.MTO_VIABLE);
-  const costoActNum = toOptionalNum(r.COSTO_ACTUALIZADO);
-  const devAcumNum = toOptionalNum(r.DEV_ACUMULADO);
+  const montoViableC = toExactCentavos(r.MTO_VIABLE, false);
+  const costoActC = toExactCentavos(r.COSTO_ACTUALIZADO, false);
+  const devAcumC = toExactCentavos(r.DEV_ACUMULADO, true);
   const avanFisRaw = toOptionalNum(r.AVAN_FISICO);
   const benefRaw = toOptionalNum(r.BENEFICIARIO);
 
-  const monto_viable = toExactDecimal(r.MTO_VIABLE);
-  const costo_actualizado = toExactDecimal(r.COSTO_ACTUALIZADO);
+  const monto_viable =
+    montoViableC !== null ? formatCentavos(montoViableC) : null;
+  const costo_actualizado =
+    costoActC !== null ? formatCentavos(costoActC) : null;
   const devengado_acumulado =
-    devAcumNum !== null && devAcumNum >= 0
-      ? formatCentavos(Math.round(devAcumNum * 100))
-      : null;
+    devAcumC !== null ? formatCentavos(devAcumC) : null;
 
   const variacion_costo_pct =
-    montoViableNum !== null &&
-    montoViableNum > 0 &&
-    costoActNum !== null &&
-    costoActNum > 0
-      ? round1(((costoActNum - montoViableNum) / montoViableNum) * 100)
+    montoViableC !== null &&
+    montoViableC > 0 &&
+    costoActC !== null &&
+    costoActC > 0
+      ? round1(((costoActC - montoViableC) / montoViableC) * 100)
       : null;
 
   const avance_financiero_acum_pct =
-    costoActNum !== null &&
-    costoActNum > 0 &&
-    devAcumNum !== null &&
-    devAcumNum >= 0
-      ? round1((devAcumNum / costoActNum) * 100)
+    costoActC !== null && costoActC > 0 && devAcumC !== null && devAcumC >= 0
+      ? round1((devAcumC / costoActC) * 100)
       : null;
 
   const avance_fisico_pct =
@@ -239,6 +260,27 @@ function postFormStrictTls(
   });
 }
 
+let cachedSsiSnapshot: Record<string, SsiProjectFicha> | null | undefined;
+
+function lookupBundledSsiSnapshot(cui: string): SsiProjectFicha | null {
+  if (cachedSsiSnapshot === undefined) {
+    const p = join(PACKAGE_ROOT, "data", "ssi-top-snapshot.json");
+    if (existsSync(p)) {
+      try {
+        const parsed = JSON.parse(readFileSync(p, "utf8")) as {
+          by_cui?: Record<string, SsiProjectFicha>;
+        };
+        cachedSsiSnapshot = parsed.by_cui ?? null;
+      } catch {
+        cachedSsiSnapshot = null;
+      }
+    } else {
+      cachedSsiSnapshot = null;
+    }
+  }
+  return cachedSsiSnapshot?.[cui] ?? null;
+}
+
 export async function fetchSsiProjectFicha(
   rawCui: string,
   opts: {
@@ -258,6 +300,17 @@ export async function fetchSsiProjectFicha(
   }
 
   const isCloud = process.env.VERCEL === "1";
+  // On cloud deployments where ofi5.mef.gob.pe drops datacenter IPs, check the daily
+  // official MEF Datos Abiertos snapshot first for instant verified F12-B data.
+  if (isCloud && !opts.fetchImpl) {
+    const snap = lookupBundledSsiSnapshot(cui);
+    if (snap) return { ok: true, ficha: snap };
+  }
+
+  const customBase = process.env.AMIGABLE_SSI_BASE_URL?.trim();
+  const endpoint = customBase
+    ? `${customBase.replace(/\/$/, "")}/invierteWS/Ssi/traeDetInvSSI`
+    : SSI_DET_ENDPOINT;
   const defaultTimeout = isCloud ? 8_000 : 12_000;
   const timeoutMs = opts.timeoutMs ?? defaultTimeout;
   const maxAttempts = isCloud || opts.fetchImpl ? 1 : 2;
@@ -272,7 +325,7 @@ export async function fetchSsiProjectFicha(
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
-          const res = await opts.fetchImpl(SSI_DET_ENDPOINT, {
+          const res = await opts.fetchImpl(endpoint, {
             method: "POST",
             signal: controller.signal,
             headers: {
@@ -288,7 +341,7 @@ export async function fetchSsiProjectFicha(
           clearTimeout(timer);
         }
       } else {
-        const res = await postFormStrictTls(SSI_DET_ENDPOINT, body, timeoutMs);
+        const res = await postFormStrictTls(endpoint, body, timeoutMs);
         status = res.status;
         text = res.text;
       }
@@ -296,6 +349,8 @@ export async function fetchSsiProjectFicha(
       if (status < 200 || status >= 300) {
         lastReason = `Invierte.pe SSI devolvió HTTP ${status}`;
         if (status >= 500 && attempt < maxAttempts) continue;
+        const fallback = !opts.fetchImpl ? lookupBundledSsiSnapshot(cui) : null;
+        if (fallback) return { ok: true, ficha: fallback };
         return { ok: false, reason: lastReason };
       }
       let json: unknown;
@@ -306,6 +361,8 @@ export async function fetchSsiProjectFicha(
       }
       const ficha = parseSsiDetPayload(cui, json);
       if (!ficha) {
+        const fallback = !opts.fetchImpl ? lookupBundledSsiSnapshot(cui) : null;
+        if (fallback) return { ok: true, ficha: fallback };
         return {
           ok: false,
           reason: `CUI ${cui} sin ficha detallada registrada en Invierte.pe SSI`,
@@ -320,5 +377,7 @@ export async function fetchSsiProjectFicha(
       if (attempt < maxAttempts) continue;
     }
   }
+  const fallback = !opts.fetchImpl ? lookupBundledSsiSnapshot(cui) : null;
+  if (fallback) return { ok: true, ficha: fallback };
   return { ok: false, reason: lastReason };
 }
