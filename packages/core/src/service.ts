@@ -359,12 +359,32 @@ export async function queryBudget(
 
   const executeOnce = async (bypassCache: boolean) => {
     const warnings: WarningItem[] = [];
+    if (resolvedEntity?.historical) {
+      const range = resolvedEntity.active_years
+        ? `${resolvedEntity.active_years[0]}-${resolvedEntity.active_years[1]}`
+        : "años anteriores";
+      const repl = resolvedEntity.replaced_by
+        ? ` Reemplazada por ${resolvedEntity.replaced_by.id}: ${resolvedEntity.replaced_by.note}`
+        : "";
+      warnings.push({
+        code: "HISTORICAL_ENTITY",
+        message: `${resolvedEntity.nombre} (${resolvedEntity.id}) es una entidad histórica (activa en MEF ${range}).${repl}`,
+        details: {
+          id: resolvedEntity.id,
+          active_years: resolvedEntity.active_years ?? null,
+          replaced_by: resolvedEntity.replaced_by ?? null,
+        },
+      });
+    }
     const mainRes = await transport.fetchParsedPage(built.url, {
       year,
       source,
       portalUrl: built.portal_url,
       noCache: bypassCache,
     });
+    if (mainRes.parsed.warnings?.length) {
+      warnings.push(...mainRes.parsed.warnings);
+    }
 
     if (mainRes.parsed.rows.length === 0) {
       throw new AmigableError({
@@ -1653,7 +1673,7 @@ export function getCliSchema(command?: string) {
     ok: true as const,
     schemaVersion: "1" as const,
     name: "amigable",
-    version: "0.1.3",
+    version: "0.1.4",
     reglas_version: REGLAS_VERSION,
     supported_years: [MIN_SUPPORTED_YEAR, MAX_SUPPORTED_YEAR],
     max_psize: MAX_PSIZE,

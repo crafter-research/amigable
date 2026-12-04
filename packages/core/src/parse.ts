@@ -1,6 +1,6 @@
 import { parse } from "node-html-parser";
 import { AmigableError } from "./errors.ts";
-import type { ParsedPage, RawBudgetRow } from "./types.ts";
+import type { ParsedPage, RawBudgetRow, WarningItem } from "./types.ts";
 
 const MONTHS_ES: Record<string, string> = {
   enero: "01",
@@ -244,6 +244,9 @@ export function parseNavegarHtml(html: string, sourceUrl?: string): ParsedPage {
 
   const allTrs = dataTable.querySelectorAll("tr");
   const rows: RawBudgetRow[] = [];
+  const parseWarnings: WarningItem[] = [];
+  const blankPiaCodes: string[] = [];
+  const blankZeroPimCodes: string[] = [];
 
   for (let i = 0; i < allTrs.length; i++) {
     const tr = allTrs[i];
@@ -291,46 +294,72 @@ export function parseNavegarHtml(html: string, sourceUrl?: string): ParsedPage {
       });
     }
 
-    const code = sanitizeText(parts[0] ?? "");
-    const pia_c = parseCentavos(parts[1] ?? "");
-    const pim_c = parseCentavos(parts[2] ?? "");
-    if ((pia_c === null) !== (pim_c === null)) {
+    if (tds.length < 10) {
       throw new AmigableError({
         code: "SCHEMA_DRIFT",
-        message: `Inconsistencia en fila "${code}": solo uno de PIA/PIM vino vacío en grp1.`,
+        message: `Estructura de tabla cambiada: esperadas >=10 celdas <td> en fila "${sanitizeText(parts[0] ?? "")}", encontradas ${tds.length}.`,
+        exitCode: 5,
+        details: { code: sanitizeText(parts[0] ?? ""), td_count: tds.length },
+      });
+    }
+
+    const code = sanitizeText(parts[0] ?? "");
+    let pia_c = parseCentavos(parts[1] ?? "");
+    const pim_c = parseCentavos(parts[2] ?? "");
+    const tdIsBlank = (idx: number) =>
+      (tds[idx]?.text ?? "").replace(/\u00a0/g, " ").trim() === "";
+
+    let piaWasBlankZero = false;
+    if (pia_c === null && pim_c !== null) {
+      // Legitimate MEF historical case (e.g. MIDIS 2020 Juntos/Pensión 65/Contigo):
+      // PIA is empty in both grp1 and visible td[2] because PIA was budgeted under another UE and transferred mid-year.
+      if (!tdIsBlank(2)) {
+        throw new AmigableError({
+          code: "SCHEMA_DRIFT",
+          message: `Inconsistencia en fila "${code}": PIA vacío en grp1 pero celda visible no vacía ("${sanitizeText(tds[2]?.text ?? "")}").`,
+          exitCode: 5,
+          details: {
+            code,
+            pia_raw: parts[1],
+            td_pia: sanitizeText(tds[2]?.text ?? ""),
+          },
+        });
+      }
+      pia_c = 0;
+      piaWasBlankZero = true;
+      blankPiaCodes.push(code);
+    } else if (pia_c !== null && pim_c === null) {
+      throw new AmigableError({
+        code: "SCHEMA_DRIFT",
+        message: `Inconsistencia en fila "${code}": PIM vacío en grp1 mientras PIA tiene valor.`,
         exitCode: 5,
         details: { code, pia_raw: parts[1], pim_raw: parts[2] },
       });
     }
-    const comp_anual_c = parseRequiredCentavos(
-      parts[3] ?? "",
-      "comp_anual",
-      code,
-    );
-    const comp_mensual_c = parseRequiredCentavos(
-      parts[4] ?? "",
-      "comp_mensual",
-      code,
-    );
-    const devengado_c = parseRequiredCentavos(
-      parts[5] ?? "",
-      "devengado",
-      code,
-    );
-    const girado_c = parseRequiredCentavos(parts[6] ?? "", "girado", code);
-    const certificacion_c = parseRequiredCentavos(
-      parts[7] ?? "",
-      "certificacion",
-      code,
-    );
 
-    if (tds.length < 10) {
-      throw new AmigableError({
-        code: "SCHEMA_DRIFT",
-        message: `Estructura de tabla cambiada: esperadas >=10 celdas <td> en fila "${code}", encontradas ${tds.length}.`,
-        exitCode: 5,
-        details: { code, td_count: tds.length },
-      });
+    const blankZeroCols = new Set<string>();
+    const parseExecField = (
+      rawVal: string,
+      fieldName: string,
+      tdIdx: number,
+    ): number => {
+      if (rawVal.trim() === "" && tdIsBlank(tdIdx)) {
+        // Legitimate MEF case (e.g. MIDIS 2020 UE 1690 Progresa, Mancomunidad 360002):
+        // zero execution emitted as blank in BOTH grp1 and visible <td>.
+        // If visible <td> has a number while grp1 is blank, parseRequiredCentavos still throws SCHEMA_DRIFT.
+        blankZeroCols.add(fieldName);
+        return 0;
+      }
+      return parseRequiredCentavos(rawVal, fieldName, code);
+    };
+
+    const comp_anual_c = parseExecField(parts[3] ?? "", "comp_anual", 5);
+    const comp_mensual_c = parseExecField(parts[4] ?? "", "comp_mensual", 6);
+    const devengado_c = parseExecField(parts[5] ?? "", "devengado", 7);
+    const girado_c = parseExecField(parts[6] ?? "", "girado", 8);
+    const certificacion_c = parseExecField(parts[7] ?? "", "certificacion", 4);
+    if (blankZeroCols.size > 0) {
+      blankZeroPimCodes.push(code);
     }
 
     const label = sanitizeLabel(tds[1]?.text ?? "");
@@ -342,18 +371,44 @@ export function parseNavegarHtml(html: string, sourceUrl?: string): ParsedPage {
       col: string;
       centavos: number | null;
       tdIdx: number;
+      skipBlankZero?: boolean;
     }> = [
-      { col: "pia", centavos: pia_c, tdIdx: 2 },
+      { col: "pia", centavos: pia_c, tdIdx: 2, skipBlankZero: piaWasBlankZero },
       { col: "pim", centavos: pim_c, tdIdx: 3 },
-      { col: "certificacion", centavos: certificacion_c, tdIdx: 4 },
-      { col: "comp_anual", centavos: comp_anual_c, tdIdx: 5 },
-      { col: "comp_mensual", centavos: comp_mensual_c, tdIdx: 6 },
-      { col: "devengado", centavos: devengado_c, tdIdx: 7 },
-      { col: "girado", centavos: girado_c, tdIdx: 8 },
+      {
+        col: "certificacion",
+        centavos: certificacion_c,
+        tdIdx: 4,
+        skipBlankZero: blankZeroCols.has("certificacion"),
+      },
+      {
+        col: "comp_anual",
+        centavos: comp_anual_c,
+        tdIdx: 5,
+        skipBlankZero: blankZeroCols.has("comp_anual"),
+      },
+      {
+        col: "comp_mensual",
+        centavos: comp_mensual_c,
+        tdIdx: 6,
+        skipBlankZero: blankZeroCols.has("comp_mensual"),
+      },
+      {
+        col: "devengado",
+        centavos: devengado_c,
+        tdIdx: 7,
+        skipBlankZero: blankZeroCols.has("devengado"),
+      },
+      {
+        col: "girado",
+        centavos: girado_c,
+        tdIdx: 8,
+        skipBlankZero: blankZeroCols.has("girado"),
+      },
     ];
 
     for (const check of visualChecks) {
-      if (check.centavos === null) continue;
+      if (check.centavos === null || check.skipBlankZero) continue;
       const tdText = tds[check.tdIdx]?.text ?? "";
       const tdInt = parseVisibleTdInteger(tdText);
       if (tdInt === null) {
@@ -473,6 +528,21 @@ export function parseNavegarHtml(html: string, sourceUrl?: string): ParsedPage {
     if (cp?.[1]) currentPage = Number(cp[1]);
   }
 
+  if (blankPiaCodes.length > 0) {
+    parseWarnings.push({
+      code: "BLANK_FIELD_ZERO",
+      message: `MEF dejó PIA vacío en ${blankPiaCodes.length} fila(s) con PIM asignado (${blankPiaCodes.slice(0, 6).join(", ")}); se interpreta como PIA = S/ 0.00 (transferencias recibidas durante el año).`,
+      details: { field: "pia", codes: blankPiaCodes },
+    });
+  }
+  if (blankZeroPimCodes.length > 0) {
+    parseWarnings.push({
+      code: "BLANK_FIELD_ZERO",
+      message: `MEF dejó celdas de ejecución vacías en ${blankZeroPimCodes.length} fila(s) con PIM = S/ 0.00 (${blankZeroPimCodes.slice(0, 6).join(", ")}); se interpretan como S/ 0.00.`,
+      details: { field: "execution_zero_pim", codes: blankZeroPimCodes },
+    });
+  }
+
   return {
     as_of: asOf,
     as_of_raw: asOfRaw,
@@ -481,5 +551,6 @@ export function parseNavegarHtml(html: string, sourceUrl?: string): ParsedPage {
     returned_count: rows.length,
     page_size: pageSize,
     current_page: currentPage,
+    ...(parseWarnings.length > 0 ? { warnings: parseWarnings } : {}),
   };
 }

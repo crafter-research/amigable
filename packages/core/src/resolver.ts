@@ -84,20 +84,54 @@ const ACRONYM_MAP: Record<string, string> = {
   mimp: "E.39.039",
   mtpe: "E.12.012",
   midagri: "E.13.013",
+  minagri: "E.13.013",
+  "ministerio de agricultura": "E.13.013",
+  "ministerio de agricultura y riego": "E.13.013",
   produce: "E.38.038",
   mvcs: "E.37.037",
   vivienda: "E.37.037",
   rree: "E.08.008",
   cancilleria: "E.08.008",
   inei: "E.01.002",
-  sis: "E.11.135",
+  servir: "E.01.023",
+  devida: "E.01.012",
+  ceplan: "E.01.016",
+  osiptel: "E.01.019",
+  osinergmin: "E.01.020",
+  sunass: "E.01.021",
+  ositran: "E.01.022",
+  concytec: "E.01.114",
+  indecopi: "E.01.183",
+  sernanp: "E.05.050",
+  oefa: "E.05.051",
+  senace: "E.05.052",
+  igp: "E.05.112",
+  inpe: "E.06.061",
+  sunarp: "E.06.067",
+  migraciones: "E.07.073",
+  proinversion: "E.09.055",
+  sunat: "E.09.057",
+  oece: "E.09.059",
+  osce: "E.09.059",
+  onp: "E.09.095",
+  sunedu: "E.10.118",
+  ipd: "E.10.342",
   ins: "E.11.131",
   susalud: "E.11.134",
-  sunedu: "E.10.118",
-  sunat: "E.09.057",
+  sis: "E.11.135",
+  inen: "E.11.136",
+  senasa: "E.13.160",
+  inia: "E.13.163",
+  ana: "E.13.164",
+  serfor: "E.13.165",
+  indeci: "E.26.006",
   reniec: "E.33.033",
   onpe: "E.32.032",
   jne: "E.31.031",
+  sutran: "E.36.202",
+  atu: "E.36.203",
+  cofopri: "E.37.211",
+  imarpe: "E.38.240",
   contraloria: "E.19.019",
   cgr: "E.19.019",
   "poder judicial": "E.04.004",
@@ -108,6 +142,25 @@ const ACRONYM_MAP: Record<string, string> = {
   defensoria: "E.20.020",
   mml: "MUNI.301250",
   "municipalidad metropolitana de lima": "MUNI.301250",
+  // Programas y Unidades Ejecutoras clave
+  pronied: "UE.1253",
+  "provias nacional": "UE.1078",
+  "pro vias nacional": "UE.1078",
+  "provias descentralizado": "UE.1250",
+  "pro vias descentralizado": "UE.1250",
+  agrorural: "UE.1296",
+  "agro rural": "UE.1296",
+  pronis: "UE.1655",
+  pronabec: "UE.1438",
+  "cuna mas": "UE.1426",
+  foncodes: "UE.1427",
+  juntos: "UE.1428",
+  "pension 65": "UE.1441",
+  "qali warma": "UE.1456",
+  "wasi mikuna": "UE.1456",
+  pae: "UE.1786",
+  pais: "UE.1674",
+  contigo: "UE.1723",
 };
 
 const DEPARTMENT_NAMES_NORM = new Map<string, string>([
@@ -176,6 +229,9 @@ function toCandidate(e: CatalogEntity): EntityCandidate {
     departamento: e.departamento,
     provincia: e.provincia,
     ruc: e.ruc,
+    ...(e.historical ? { historical: true } : {}),
+    ...(e.active_years ? { active_years: e.active_years } : {}),
+    ...(e.replaced_by ? { replaced_by: e.replaced_by } : {}),
     pim_ref: e.pim_ref,
     cli: `amigable budget get --entity ${e.id}`,
   };
@@ -195,9 +251,62 @@ function toResolved(
     departamento: e.departamento,
     provincia: e.provincia,
     ruc: e.ruc,
+    ...(e.historical ? { historical: true } : {}),
+    ...(e.active_years ? { active_years: e.active_years } : {}),
+    ...(e.replaced_by ? { replaced_by: e.replaced_by } : {}),
     resolved_from: resolvedFrom,
     match,
   };
+}
+
+/**
+ * Optimal String Alignment (Damerau-Levenshtein) edit distance with early bailout.
+ * Used exclusively as an offline suggestion fallback when strict search finds 0 candidates.
+ */
+function editDistanceBounded(a: string, b: string, maxDist: number): number {
+  const m = a.length;
+  const n = b.length;
+  if (Math.abs(m - n) > maxDist) return maxDist + 1;
+  if (a === b) return 0;
+  const dp: number[][] = Array.from({ length: m + 1 }, () =>
+    new Array<number>(n + 1).fill(0),
+  );
+  for (let i = 0; i <= m; i++) {
+    const row = dp[i];
+    if (row) row[0] = i;
+  }
+  for (let j = 0; j <= n; j++) {
+    const row0 = dp[0];
+    if (row0) row0[j] = j;
+  }
+  for (let i = 1; i <= m; i++) {
+    const row = dp[i];
+    const prev = dp[i - 1];
+    const prev2 = i > 1 ? dp[i - 2] : undefined;
+    if (!row || !prev) continue;
+    let rowMin = maxDist + 1;
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let val = Math.min(
+        (prev[j] ?? maxDist + 1) + 1,
+        (row[j - 1] ?? maxDist + 1) + 1,
+        (prev[j - 1] ?? maxDist + 1) + cost,
+      );
+      if (prev2 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        val = Math.min(val, (prev2[j - 2] ?? maxDist + 1) + 1);
+      }
+      row[j] = val;
+      if (val < rowMin) rowMin = val;
+    }
+    if (rowMin > maxDist) return maxDist + 1;
+  }
+  return dp[m]?.[n] ?? maxDist + 1;
+}
+
+function maxFuzzyDistForToken(tok: string): number {
+  if (tok.length <= 3) return 0;
+  if (tok.length <= 6) return 1;
+  return 2;
 }
 
 function pimNum(e: CatalogEntity): number {
@@ -297,6 +406,7 @@ export function searchEntities(
   exact_match: ResolvedEntity | null;
   candidates: EntityCandidate[];
   territorial_disambiguation: boolean;
+  fuzzy_match?: boolean;
 } {
   const raw = opts.query.trim();
   const limit = Math.min(Math.max(opts.limit ?? 8, 1), 25);
@@ -512,29 +622,75 @@ export function searchEntities(
 
   const scored: Array<{
     entity: CatalogEntity;
+    allInName: boolean;
     exactPhrase: boolean;
     exactName: boolean;
+    provincialBoost: boolean;
     pim: number;
   }> = [];
+  const wantsDistrital = /\bdistrital\b/.test(expanded);
+  const mentionsMuni = /\bmunicipalidad\b/.test(expanded);
+
   for (const entity of pool) {
-    const hay = expandAbbreviations(
-      normalizeText(`${entity.nombre} ${entity.departamento ?? ""}`),
+    const aliasBlob = entity.historical_aliases?.join(" ") ?? "";
+    const nameNorm = expandAbbreviations(
+      normalizeText(`${entity.nombre} ${aliasBlob}`),
     );
+    const nameCollapsed = nameNorm.replace(/\s+/g, "");
+    const hay = expandAbbreviations(
+      normalizeText(
+        `${entity.nombre} ${aliasBlob} ${entity.departamento ?? ""}`,
+      ),
+    );
+    const hayCollapsed = hay.replace(/\s+/g, "");
     const hayWords = new Set(hay.split(" "));
-    const allMatch = queryTokens.every((tok) => hay.includes(tok));
+
+    const tokenMatches = (tok: string, text: string, collapsed: string) =>
+      text.includes(tok) || (tok.length >= 4 && collapsed.includes(tok));
+
+    const allMatch = queryTokens.every((tok) =>
+      tokenMatches(tok, hay, hayCollapsed),
+    );
     if (!allMatch) continue;
+
+    const allInName = queryTokens.every((tok) =>
+      tokenMatches(tok, nameNorm, nameCollapsed),
+    );
     const exactName =
       expandAbbreviations(normalizeText(entity.nombre)) === expanded;
     const exactPhrase =
-      hay.includes(expanded) || queryTokens.every((t) => hayWords.has(t));
-    scored.push({ entity, exactPhrase, exactName, pim: pimNum(entity) });
+      nameNorm.includes(expanded) ||
+      hay.includes(expanded) ||
+      queryTokens.every((t) => hayWords.has(t));
+    const provincialBoost =
+      mentionsMuni &&
+      !wantsDistrital &&
+      entity.kind === "municipalidad" &&
+      /\b(provincial|metropolitana)\b/.test(nameNorm);
+
+    scored.push({
+      entity,
+      allInName,
+      exactPhrase,
+      exactName,
+      provincialBoost,
+      pim: pimNum(entity),
+    });
   }
 
-  // Prefer exactName matches if present; otherwise sort by exactPhrase then PIM desc (for display ordering ONLY, never silent auto-pick!).
+  // Prefer exactName matches if present; otherwise rank by name-match coverage first
+  // (e.g. "municipalidad de cuzco" puts Municipalidad Provincial del Cuzco ahead of Megantoni),
+  // then exactPhrase, active before historical, provincial boost, then PIM desc (for display ONLY).
   const exactNames = scored.filter((s) => s.exactName);
   const finalPool = exactNames.length > 0 ? exactNames : scored;
   finalPool.sort((a, b) => {
+    if (a.allInName !== b.allInName) return a.allInName ? -1 : 1;
     if (a.exactPhrase !== b.exactPhrase) return a.exactPhrase ? -1 : 1;
+    const aHist = Boolean(a.entity.historical);
+    const bHist = Boolean(b.entity.historical);
+    if (aHist !== bHist) return aHist ? 1 : -1;
+    if (a.provincialBoost !== b.provincialBoost)
+      return a.provincialBoost ? -1 : 1;
     return b.pim - a.pim;
   });
 
@@ -547,9 +703,100 @@ export function searchEntities(
     };
   }
 
+  if (finalPool.length > 0) {
+    return {
+      exact_match: null,
+      candidates: finalPool.slice(0, limit).map((s) => toCandidate(s.entity)),
+      territorial_disambiguation: false,
+    };
+  }
+
+  // 6. Offline typo-tolerant fuzzy fallback (Damerau-Levenshtein) ONLY when strict search finds 0 matches.
+  // SAFETY INVARIANT: fuzzy fallback NEVER returns exact_match (always requires user/agent confirmation).
+  const fuzzyScored = new Map<
+    string,
+    { entity: CatalogEntity; dist: number; pim: number }
+  >();
+
+  // 6a. Check fuzzy match against curated acronyms/institutional full names
+  if (!opts.type && !opts.departamento) {
+    const maxFullDist = expanded.length <= 6 ? 1 : 2;
+    for (const [aliasKey, targetId] of Object.entries(ACRONYM_MAP)) {
+      const d = editDistanceBounded(expanded, aliasKey, maxFullDist);
+      if (d <= maxFullDist) {
+        const ent = catalog.entities.find((e) => e.id === targetId);
+        if (ent) {
+          const prev = fuzzyScored.get(ent.id);
+          if (!prev || d < prev.dist) {
+            fuzzyScored.set(ent.id, { entity: ent, dist: d, pim: pimNum(ent) });
+          }
+        }
+      }
+    }
+  }
+
+  // 6b. Token-level fuzzy match against catalog entities (tolerates 1-2 char typos per token)
+  const fuzzyPool = depCodeFilter ? pool : catalog.entities;
+  for (const entity of fuzzyPool) {
+    if (kindsFilter && !kindsFilter.includes(entity.kind)) continue;
+    const aliasBlob = entity.historical_aliases?.join(" ") ?? "";
+    const entWords = expandAbbreviations(
+      normalizeText(`${entity.nombre} ${aliasBlob}`),
+    )
+      .split(" ")
+      .filter((w) => w.length >= 2 && !STOPWORDS.has(w));
+    if (entWords.length === 0) continue;
+
+    let totalDist = 0;
+    let ok = true;
+    for (const qTok of queryTokens) {
+      const budget = maxFuzzyDistForToken(qTok);
+      let best = budget + 1;
+      for (const eWord of entWords) {
+        if (eWord === qTok || (qTok.length >= 4 && eWord.includes(qTok))) {
+          best = 0;
+          break;
+        }
+        const d = editDistanceBounded(qTok, eWord, budget);
+        if (d < best) best = d;
+        if (best === 0) break;
+      }
+      if (best > budget) {
+        ok = false;
+        break;
+      }
+      totalDist += best;
+    }
+    if (!ok) continue;
+    const prev = fuzzyScored.get(entity.id);
+    if (!prev || totalDist < prev.dist) {
+      fuzzyScored.set(entity.id, {
+        entity,
+        dist: totalDist,
+        pim: pimNum(entity),
+      });
+    }
+  }
+
+  if (fuzzyScored.size > 0) {
+    const rankedFuzzy = [...fuzzyScored.values()].sort((a, b) => {
+      if (a.dist !== b.dist) return a.dist - b.dist;
+      const aHist = Boolean(a.entity.historical);
+      const bHist = Boolean(b.entity.historical);
+      if (aHist !== bHist) return aHist ? 1 : -1;
+      return b.pim - a.pim;
+    });
+    return {
+      exact_match: null,
+      candidates: rankedFuzzy.slice(0, limit).map((s) => toCandidate(s.entity)),
+      territorial_disambiguation: false,
+      fuzzy_match: true,
+    };
+  }
+
   return {
     exact_match: null,
-    candidates: finalPool.slice(0, limit).map((s) => toCandidate(s.entity)),
+    candidates: [],
     territorial_disambiguation: false,
   };
 }

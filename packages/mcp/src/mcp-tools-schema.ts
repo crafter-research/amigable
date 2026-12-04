@@ -6,12 +6,81 @@ export interface ToolDescriptor {
   title: string;
   description: string;
   inputSchema: Record<string, unknown>;
+  outputSchema: Record<string, unknown>;
   annotations: {
     readOnlyHint: true;
     idempotentHint: true;
     openWorldHint: boolean;
   };
 }
+
+const STANDARD_ENVELOPE_OUTPUT_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: {
+    ok: { type: "boolean" },
+    schemaVersion: { type: "string" },
+    command: { type: "string" },
+    entity: { type: ["object", "null"] },
+    summary: { type: ["object", "null"] },
+    rows: { type: "array", items: { type: "object" } },
+    warnings: { type: "array", items: { type: "object" } },
+    provenance: { type: "object" },
+  },
+  required: ["ok", "schemaVersion"],
+};
+
+const SEARCH_ENTITY_OUTPUT_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: {
+    ok: { type: "boolean" },
+    schemaVersion: { type: "string" },
+    catalog_year: { type: "integer" },
+    catalog_as_of: { type: "string" },
+    ruc_matched_count: { type: ["integer", "null"] },
+    exact_match: { type: ["object", "null"] },
+    territorial_disambiguation: { type: "boolean" },
+    fuzzy_match: { type: "boolean" },
+    candidates: { type: "array", items: { type: "object" } },
+  },
+  required: ["ok", "candidates"],
+};
+
+const LIST_CATALOG_OUTPUT_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: {
+    ok: { type: "boolean" },
+    schemaVersion: { type: "string" },
+    kind: { type: "string" },
+    year: { type: "integer" },
+    total: { type: "integer" },
+    items: { type: "array", items: { type: "object" } },
+  },
+  required: ["ok", "kind", "items"],
+};
+
+const SERVER_STATUS_OUTPUT_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: {
+    ok: { type: "boolean" },
+    schemaVersion: { type: "string" },
+    version: { type: "string" },
+    year: { type: "integer" },
+    cutoffs: { type: "object" },
+    catalog: { type: "object" },
+    checks: { type: "array", items: { type: "object" } },
+  },
+  required: ["ok", "version", "cutoffs", "catalog"],
+};
+
+const METHODOLOGY_OUTPUT_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: {
+    id: { type: "string" },
+    uri: { type: "string" },
+    markdown: { type: "string" },
+  },
+  required: ["id", "markdown"],
+};
 
 export const FULL_FILTERS_JSON_SCHEMA = {
   type: "object",
@@ -224,6 +293,7 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
       required: ["query"],
       additionalProperties: false,
     },
+    outputSchema: SEARCH_ENTITY_OUTPUT_SCHEMA,
     annotations: {
       readOnlyHint: true,
       idempotentHint: true,
@@ -248,6 +318,7 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
       },
       additionalProperties: false,
     },
+    outputSchema: STANDARD_ENVELOPE_OUTPUT_SCHEMA,
     annotations: {
       readOnlyHint: true,
       idempotentHint: true,
@@ -282,6 +353,7 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
       },
       additionalProperties: false,
     },
+    outputSchema: STANDARD_ENVELOPE_OUTPUT_SCHEMA,
     annotations: {
       readOnlyHint: true,
       idempotentHint: true,
@@ -323,6 +395,7 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
       required: ["entities"],
       additionalProperties: false,
     },
+    outputSchema: STANDARD_ENVELOPE_OUTPUT_SCHEMA,
     annotations: {
       readOnlyHint: true,
       idempotentHint: true,
@@ -347,6 +420,7 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
       },
       additionalProperties: false,
     },
+    outputSchema: STANDARD_ENVELOPE_OUTPUT_SCHEMA,
     annotations: {
       readOnlyHint: true,
       idempotentHint: true,
@@ -371,6 +445,7 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
       required: ["entity"],
       additionalProperties: false,
     },
+    outputSchema: STANDARD_ENVELOPE_OUTPUT_SCHEMA,
     annotations: {
       readOnlyHint: true,
       idempotentHint: true,
@@ -392,6 +467,7 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
       required: ["cui"],
       additionalProperties: false,
     },
+    outputSchema: STANDARD_ENVELOPE_OUTPUT_SCHEMA,
     annotations: {
       readOnlyHint: true,
       idempotentHint: true,
@@ -417,6 +493,7 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
       required: ["kind"],
       additionalProperties: false,
     },
+    outputSchema: LIST_CATALOG_OUTPUT_SCHEMA,
     annotations: {
       readOnlyHint: true,
       idempotentHint: true,
@@ -436,6 +513,7 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
       },
       additionalProperties: false,
     },
+    outputSchema: SERVER_STATUS_OUTPUT_SCHEMA,
     annotations: {
       readOnlyHint: true,
       idempotentHint: true,
@@ -457,6 +535,7 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
       },
       additionalProperties: false,
     },
+    outputSchema: METHODOLOGY_OUTPUT_SCHEMA,
     annotations: {
       readOnlyHint: true,
       idempotentHint: true,

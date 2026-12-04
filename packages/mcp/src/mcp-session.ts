@@ -68,6 +68,7 @@ export const SERVER_INSTRUCTIONS = [
 export const SERVER_CAPABILITIES = {
   tools: {},
   resources: {},
+  prompts: { listChanged: false },
   extensions: {
     [SKILLS_EXTENSION_ID]: {
       directoryRead: true,

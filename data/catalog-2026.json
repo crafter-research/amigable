@@ -14,7 +14,8 @@
     "mancomunidades": 27,
     "departamentos": 25,
     "categorias": 91,
-    "funciones": 25
+    "funciones": 25,
+    "ejecutoras_historicas": 85
   },
   "integrity": {
     "pliegos_sum_pim_by_sector_c": 17379432505000,
@@ -60006,6 +60007,1640 @@
       "nivel": "M",
       "sec_ejec": "350074",
       "pim_ref": "24600.00"
+    },
+    {
+      "id": "UE.7",
+      "kind": "ejecutora",
+      "code": "7",
+      "label_mef": "001-7: SECRETARIA GENERAL SEDENA",
+      "nombre": "SECRETARIA GENERAL SEDENA",
+      "params": {
+        "1": "E",
+        "4": "7"
+      },
+      "nivel": "E",
+      "sec_ejec": "7",
+      "pim_ref": "7152603.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2016
+      ]
+    },
+    {
+      "id": "UE.49",
+      "kind": "ejecutora",
+      "code": "49",
+      "label_mef": "004-49: MEF-UNIDAD DE COORDINACION DE COOPERACION TECNICA Y FINANCIERA",
+      "nombre": "MEF-UNIDAD DE COORDINACION DE COOPERACION TECNICA Y FINANCIERA",
+      "params": {
+        "1": "E",
+        "4": "49"
+      },
+      "nivel": "E",
+      "sec_ejec": "49",
+      "pim_ref": "0.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2020
+      ],
+      "historical_aliases": [
+        "MEF-UNIDAD DE COORDINACION DE PRESTAMOS SECTORIALES"
+      ]
+    },
+    {
+      "id": "UE.75",
+      "kind": "ejecutora",
+      "code": "75",
+      "label_mef": "020-75: CONSERVATORIO NACIONAL DE MUSICA",
+      "nombre": "CONSERVATORIO NACIONAL DE MUSICA",
+      "params": {
+        "1": "E",
+        "4": "75"
+      },
+      "nivel": "E",
+      "sec_ejec": "75",
+      "pim_ref": "4446687.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2019
+      ]
+    },
+    {
+      "id": "UE.138",
+      "kind": "ejecutora",
+      "code": "138",
+      "label_mef": "022-138: DIRECCION DE SALUD DE LIMA METROPOLITANA",
+      "nombre": "DIRECCION DE SALUD DE LIMA METROPOLITANA",
+      "params": {
+        "1": "E",
+        "4": "138"
+      },
+      "nivel": "E",
+      "sec_ejec": "138",
+      "pim_ref": "48702862.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ],
+      "historical_aliases": [
+        "DIRECCION DE SALUD II LIMA SUR"
+      ]
+    },
+    {
+      "id": "UE.797",
+      "kind": "ejecutora",
+      "code": "797",
+      "label_mef": "301-797: REGION CUSCO-ESCUELA DE BELLAS ARTES DIEGO QUISPE TITO",
+      "nombre": "REGION CUSCO-ESCUELA DE BELLAS ARTES DIEGO QUISPE TITO",
+      "params": {
+        "1": "R",
+        "4": "797"
+      },
+      "nivel": "R",
+      "sec_ejec": "797",
+      "pim_ref": "1081506.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2019
+      ]
+    },
+    {
+      "id": "UE.1151",
+      "kind": "ejecutora",
+      "code": "1151",
+      "label_mef": "043-1151: RED DE SALUD SAN JUAN DE LURIGANCHO",
+      "nombre": "RED DE SALUD SAN JUAN DE LURIGANCHO",
+      "params": {
+        "1": "E",
+        "4": "1151"
+      },
+      "nivel": "E",
+      "sec_ejec": "1151",
+      "pim_ref": "46349238.00",
+      "historical": true,
+      "active_years": [
+        2017,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1152",
+      "kind": "ejecutora",
+      "code": "1152",
+      "label_mef": "044-1152: RED DE SALUD RIMAC - SAN MARTIN DE PORRES - LOS OLIVOS",
+      "nombre": "RED DE SALUD RIMAC - SAN MARTIN DE PORRES - LOS OLIVOS",
+      "params": {
+        "1": "E",
+        "4": "1152"
+      },
+      "nivel": "E",
+      "sec_ejec": "1152",
+      "pim_ref": "42863907.00",
+      "historical": true,
+      "active_years": [
+        2017,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1153",
+      "kind": "ejecutora",
+      "code": "1153",
+      "label_mef": "045-1153: RED DE SALUD TUPAC AMARU",
+      "nombre": "RED DE SALUD TUPAC AMARU",
+      "params": {
+        "1": "E",
+        "4": "1153"
+      },
+      "nivel": "E",
+      "sec_ejec": "1153",
+      "pim_ref": "66239623.00",
+      "historical": true,
+      "active_years": [
+        2017,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1154",
+      "kind": "ejecutora",
+      "code": "1154",
+      "label_mef": "046-1154: RED DE SERVICIOS DE SALUD \" BARRANCO-CHORRILLOS-SURCO\"",
+      "nombre": "RED DE SERVICIOS DE SALUD \" BARRANCO-CHORRILLOS-SURCO\"",
+      "params": {
+        "1": "E",
+        "4": "1154"
+      },
+      "nivel": "E",
+      "sec_ejec": "1154",
+      "pim_ref": "32349320.00",
+      "historical": true,
+      "active_years": [
+        2017,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1155",
+      "kind": "ejecutora",
+      "code": "1155",
+      "label_mef": "047-1155: RED DE SERVICIOS DE SALUD \"SAN JUAN DE MIRAFLORES-VILLA MARIA DEL TRIUNFO\"",
+      "nombre": "RED DE SERVICIOS DE SALUD \"SAN JUAN DE MIRAFLORES-VILLA MARIA DEL TRIUNFO\"",
+      "params": {
+        "1": "E",
+        "4": "1155"
+      },
+      "nivel": "E",
+      "sec_ejec": "1155",
+      "pim_ref": "47185866.00",
+      "historical": true,
+      "active_years": [
+        2017,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1156",
+      "kind": "ejecutora",
+      "code": "1156",
+      "label_mef": "048-1156: RED DE SERVICIOS DE SALUD \"VILLA EL SALVADOR - LURIN -PACHACAMAC-PUCUSANA\"",
+      "nombre": "RED DE SERVICIOS DE SALUD \"VILLA EL SALVADOR - LURIN -PACHACAMAC-PUCUSANA\"",
+      "params": {
+        "1": "E",
+        "4": "1156"
+      },
+      "nivel": "E",
+      "sec_ejec": "1156",
+      "pim_ref": "40131782.00",
+      "historical": true,
+      "active_years": [
+        2017,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1217",
+      "kind": "ejecutora",
+      "code": "1217",
+      "label_mef": "050-1217: HOSPITAL VITARTE",
+      "nombre": "HOSPITAL VITARTE",
+      "params": {
+        "1": "E",
+        "4": "1217"
+      },
+      "nivel": "E",
+      "sec_ejec": "1217",
+      "pim_ref": "74811517.00",
+      "historical": true,
+      "active_years": [
+        2017,
+        2023
+      ]
+    },
+    {
+      "id": "UE.1260",
+      "kind": "ejecutora",
+      "code": "1260",
+      "label_mef": "011-1260: FONDO DE INVERSION EN TELECOMUNICACIONES - FITEL",
+      "nombre": "FONDO DE INVERSION EN TELECOMUNICACIONES - FITEL",
+      "params": {
+        "1": "E",
+        "4": "1260"
+      },
+      "nivel": "E",
+      "sec_ejec": "1260",
+      "pim_ref": "417959188.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2019
+      ]
+    },
+    {
+      "id": "UE.1264",
+      "kind": "ejecutora",
+      "code": "1264",
+      "label_mef": "053-1264: RED DE SALUD LIMA CIUDAD",
+      "nombre": "RED DE SALUD LIMA CIUDAD",
+      "params": {
+        "1": "E",
+        "4": "1264"
+      },
+      "nivel": "E",
+      "sec_ejec": "1264",
+      "pim_ref": "55232276.00",
+      "historical": true,
+      "active_years": [
+        2017,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1284",
+      "kind": "ejecutora",
+      "code": "1284",
+      "label_mef": "113-1284: M.E.- APROLAB II",
+      "nombre": "M.E.- APROLAB II",
+      "params": {
+        "1": "E",
+        "4": "1284"
+      },
+      "nivel": "E",
+      "sec_ejec": "1284",
+      "pim_ref": "70104.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2023
+      ]
+    },
+    {
+      "id": "UE.1315",
+      "kind": "ejecutora",
+      "code": "1315",
+      "label_mef": "123-1315: PROGRAMA DE APOYO A LA REFORMA DEL SECTOR SALUD - PARSALUD",
+      "nombre": "PROGRAMA DE APOYO A LA REFORMA DEL SECTOR SALUD - PARSALUD",
+      "params": {
+        "1": "E",
+        "4": "1315"
+      },
+      "nivel": "E",
+      "sec_ejec": "1315",
+      "pim_ref": "47710868.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2016
+      ]
+    },
+    {
+      "id": "UE.1323",
+      "kind": "ejecutora",
+      "code": "1323",
+      "label_mef": "007-1323: REG. SAN MARTIN - PROCEJA",
+      "nombre": "REG. SAN MARTIN - PROCEJA",
+      "params": {
+        "1": "R",
+        "4": "1323"
+      },
+      "nivel": "R",
+      "sec_ejec": "1323",
+      "pim_ref": "0.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2019
+      ]
+    },
+    {
+      "id": "UE.1338",
+      "kind": "ejecutora",
+      "code": "1338",
+      "label_mef": "012-1338: MTC- AUTORIDAD AUTONOMA DEL SIST. ELECTRICO TRANSP. MASIVO LIMA Y CALLAO- AATE",
+      "nombre": "MTC- AUTORIDAD AUTONOMA DEL SIST. ELECTRICO TRANSP. MASIVO LIMA Y CALLAO- AATE",
+      "params": {
+        "1": "E",
+        "4": "1338"
+      },
+      "nivel": "E",
+      "sec_ejec": "1338",
+      "pim_ref": "836997022.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2020
+      ]
+    },
+    {
+      "id": "UE.1358",
+      "kind": "ejecutora",
+      "code": "1358",
+      "label_mef": "002-1358: MODERNIZACION DE LA GESTION DE LOS RECURSOS HIDRICOS",
+      "nombre": "MODERNIZACION DE LA GESTION DE LOS RECURSOS HIDRICOS",
+      "params": {
+        "1": "E",
+        "4": "1358"
+      },
+      "nivel": "E",
+      "sec_ejec": "1358",
+      "pim_ref": "877031518.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2023
+      ]
+    },
+    {
+      "id": "UE.1439",
+      "kind": "ejecutora",
+      "code": "1439",
+      "label_mef": "009-1439: MEF-SECRETARIA TECNICA DE APOYO A LA COMISION AD HOC CREADA POR LA LEY 29625",
+      "nombre": "MEF-SECRETARIA TECNICA DE APOYO A LA COMISION AD HOC CREADA POR LA LEY 29625",
+      "params": {
+        "1": "E",
+        "4": "1439"
+      },
+      "nivel": "E",
+      "sec_ejec": "1439",
+      "pim_ref": "5950115.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2021
+      ]
+    },
+    {
+      "id": "UE.1444",
+      "kind": "ejecutora",
+      "code": "1444",
+      "label_mef": "004-1444: UNIDAD DE GESTION DEL PROGRAMA DE DESARROLLO ALTERNATIVO SATIPO",
+      "nombre": "UNIDAD DE GESTION DEL PROGRAMA DE DESARROLLO ALTERNATIVO SATIPO",
+      "params": {
+        "1": "E",
+        "4": "1444"
+      },
+      "nivel": "E",
+      "sec_ejec": "1444",
+      "pim_ref": "909167.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2018
+      ]
+    },
+    {
+      "id": "UE.1456",
+      "kind": "ejecutora",
+      "code": "1456",
+      "label_mef": "007-1456: PROGRAMA NACIONAL DE ALIMENTACION ESCOLAR COMUNITARIA WASI MIKUNA",
+      "nombre": "PROGRAMA NACIONAL DE ALIMENTACION ESCOLAR COMUNITARIA WASI MIKUNA",
+      "params": {
+        "1": "E",
+        "4": "1456"
+      },
+      "nivel": "E",
+      "sec_ejec": "1456",
+      "pim_ref": "2315978523.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2025
+      ],
+      "replaced_by": {
+        "id": "UE.1786",
+        "note": "Qali Warma (2016-2024) fue reemplazado por Wasi Mikuna / Programa de Alimentación Escolar (PAE, UE.1786)."
+      },
+      "historical_aliases": [
+        "PROGRAMA NACIONAL DE ALIMENTACION ESCOLAR QALI WARMA",
+        "QALI WARMA",
+        "WASI MIKUNA"
+      ]
+    },
+    {
+      "id": "UE.1511",
+      "kind": "ejecutora",
+      "code": "1511",
+      "label_mef": "010-1511: PROYECTO ESPECIAL JUNTAS DE GOBERNADORES BM/FMI-2015 PERU",
+      "nombre": "PROYECTO ESPECIAL JUNTAS DE GOBERNADORES BM/FMI-2015 PERU",
+      "params": {
+        "1": "E",
+        "4": "1511"
+      },
+      "nivel": "E",
+      "sec_ejec": "1511",
+      "pim_ref": "806205.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2016
+      ]
+    },
+    {
+      "id": "UE.1515",
+      "kind": "ejecutora",
+      "code": "1515",
+      "label_mef": "001-1515: OFICINA NACIONAL DE GOBIERNO INTERIOR",
+      "nombre": "OFICINA NACIONAL DE GOBIERNO INTERIOR",
+      "params": {
+        "1": "E",
+        "4": "1515"
+      },
+      "nivel": "E",
+      "sec_ejec": "1515",
+      "pim_ref": "23832435.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1521",
+      "kind": "ejecutora",
+      "code": "1521",
+      "label_mef": "002-1521: MEJORAMIENTO DE LA CALIDAD DE LA EDUCACION SUPERIOR",
+      "nombre": "MEJORAMIENTO DE LA CALIDAD DE LA EDUCACION SUPERIOR",
+      "params": {
+        "1": "E",
+        "4": "1521"
+      },
+      "nivel": "E",
+      "sec_ejec": "1521",
+      "pim_ref": "12397978.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2018
+      ]
+    },
+    {
+      "id": "UE.1522",
+      "kind": "ejecutora",
+      "code": "1522",
+      "label_mef": "002-1522: FONDO NACIONAL DE DESARROLLO CIENTIFICO, TECNOLOGICO Y DE INNOVACION TECNOLOGICA- FONDECYT",
+      "nombre": "FONDO NACIONAL DE DESARROLLO CIENTIFICO, TECNOLOGICO Y DE INNOVACION TECNOLOGICA- FONDECYT",
+      "params": {
+        "1": "E",
+        "4": "1522"
+      },
+      "nivel": "E",
+      "sec_ejec": "1522",
+      "pim_ref": "1662049.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2022
+      ]
+    },
+    {
+      "id": "UE.1531",
+      "kind": "ejecutora",
+      "code": "1531",
+      "label_mef": "141-1531: RED DE SALUD LIMA NORTE IV",
+      "nombre": "RED DE SALUD LIMA NORTE IV",
+      "params": {
+        "1": "E",
+        "4": "1531"
+      },
+      "nivel": "E",
+      "sec_ejec": "1531",
+      "pim_ref": "20363195.00",
+      "historical": true,
+      "active_years": [
+        2017,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1535",
+      "kind": "ejecutora",
+      "code": "1535",
+      "label_mef": "015-1535: COMISION NACIONAL DE BIENES INCAUTADOS- CONABI",
+      "nombre": "COMISION NACIONAL DE BIENES INCAUTADOS- CONABI",
+      "params": {
+        "1": "E",
+        "4": "1535"
+      },
+      "nivel": "E",
+      "sec_ejec": "1535",
+      "pim_ref": "10447114.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2016
+      ]
+    },
+    {
+      "id": "UE.1548",
+      "kind": "ejecutora",
+      "code": "1548",
+      "label_mef": "001-1548: ADMINISTRACION IGSS ( INSTITUTO DE GESTION DE SERVICIOS DE SALUD)",
+      "nombre": "ADMINISTRACION IGSS ( INSTITUTO DE GESTION DE SERVICIOS DE SALUD)",
+      "params": {
+        "1": "E",
+        "4": "1548"
+      },
+      "nivel": "E",
+      "sec_ejec": "1548",
+      "pim_ref": "19467380.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1551",
+      "kind": "ejecutora",
+      "code": "1551",
+      "label_mef": "002-1551: HOSPITAL NACIONAL ARZOBISPO LOAYZA",
+      "nombre": "HOSPITAL NACIONAL ARZOBISPO LOAYZA",
+      "params": {
+        "1": "E",
+        "4": "1551"
+      },
+      "nivel": "E",
+      "sec_ejec": "1551",
+      "pim_ref": "24585453.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1552",
+      "kind": "ejecutora",
+      "code": "1552",
+      "label_mef": "003-1552: HOSPITAL NACIONAL DOS DE MAYO",
+      "nombre": "HOSPITAL NACIONAL DOS DE MAYO",
+      "params": {
+        "1": "E",
+        "4": "1552"
+      },
+      "nivel": "E",
+      "sec_ejec": "1552",
+      "pim_ref": "24400546.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1553",
+      "kind": "ejecutora",
+      "code": "1553",
+      "label_mef": "004-1553: IGSS- HOSPITAL CAYETANO HEREDIA",
+      "nombre": "IGSS- HOSPITAL CAYETANO HEREDIA",
+      "params": {
+        "1": "E",
+        "4": "1553"
+      },
+      "nivel": "E",
+      "sec_ejec": "1553",
+      "pim_ref": "22496378.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1554",
+      "kind": "ejecutora",
+      "code": "1554",
+      "label_mef": "005-1554: IGSS-HOSPITAL SERGIO BERNALES",
+      "nombre": "IGSS-HOSPITAL SERGIO BERNALES",
+      "params": {
+        "1": "E",
+        "4": "1554"
+      },
+      "nivel": "E",
+      "sec_ejec": "1554",
+      "pim_ref": "10168257.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1555",
+      "kind": "ejecutora",
+      "code": "1555",
+      "label_mef": "019-1555: PROGRAMA NACIONAL DE INNOVACION AGRARIA - PNIA",
+      "nombre": "PROGRAMA NACIONAL DE INNOVACION AGRARIA - PNIA",
+      "params": {
+        "1": "E",
+        "4": "1555"
+      },
+      "nivel": "E",
+      "sec_ejec": "1555",
+      "pim_ref": "120153.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2023
+      ]
+    },
+    {
+      "id": "UE.1559",
+      "kind": "ejecutora",
+      "code": "1559",
+      "label_mef": "006-1559: INSTITUTO NACIONAL DE SALUD MENTAL - IGSS",
+      "nombre": "INSTITUTO NACIONAL DE SALUD MENTAL - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1559"
+      },
+      "nivel": "E",
+      "sec_ejec": "1559",
+      "pim_ref": "4235034.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1560",
+      "kind": "ejecutora",
+      "code": "1560",
+      "label_mef": "007-1560: INSTITUTO NACIONAL DE CIENCIAS NEUROLOGICAS - IGSS",
+      "nombre": "INSTITUTO NACIONAL DE CIENCIAS NEUROLOGICAS - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1560"
+      },
+      "nivel": "E",
+      "sec_ejec": "1560",
+      "pim_ref": "6261310.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1561",
+      "kind": "ejecutora",
+      "code": "1561",
+      "label_mef": "008-1561: INSTITUTO NACIONAL DE OFTALMOLOGIA - IGSS",
+      "nombre": "INSTITUTO NACIONAL DE OFTALMOLOGIA - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1561"
+      },
+      "nivel": "E",
+      "sec_ejec": "1561",
+      "pim_ref": "5858758.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1562",
+      "kind": "ejecutora",
+      "code": "1562",
+      "label_mef": "009-1562: INSTITUTO NACIONAL DE REHABILITACION - IGSS",
+      "nombre": "INSTITUTO NACIONAL DE REHABILITACION - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1562"
+      },
+      "nivel": "E",
+      "sec_ejec": "1562",
+      "pim_ref": "6220993.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1563",
+      "kind": "ejecutora",
+      "code": "1563",
+      "label_mef": "010-1563: INSTITUTO NACIONAL DE SALUD DEL NIÑO - IGSS",
+      "nombre": "INSTITUTO NACIONAL DE SALUD DEL NIÑO - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1563"
+      },
+      "nivel": "E",
+      "sec_ejec": "1563",
+      "pim_ref": "25407477.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1564",
+      "kind": "ejecutora",
+      "code": "1564",
+      "label_mef": "011-1564: INSTITUTO NACIONAL MATERNO PERINATAL - IGSS",
+      "nombre": "INSTITUTO NACIONAL MATERNO PERINATAL - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1564"
+      },
+      "nivel": "E",
+      "sec_ejec": "1564",
+      "pim_ref": "16565342.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1565",
+      "kind": "ejecutora",
+      "code": "1565",
+      "label_mef": "012-1565: HOSPITAL NACIONAL HIPOLITO UNANUE - IGSS",
+      "nombre": "HOSPITAL NACIONAL HIPOLITO UNANUE - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1565"
+      },
+      "nivel": "E",
+      "sec_ejec": "1565",
+      "pim_ref": "19743579.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1566",
+      "kind": "ejecutora",
+      "code": "1566",
+      "label_mef": "013-1566: HOSPITAL HERMILIO VALDIZAN - IGSS",
+      "nombre": "HOSPITAL HERMILIO VALDIZAN - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1566"
+      },
+      "nivel": "E",
+      "sec_ejec": "1566",
+      "pim_ref": "5355702.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1567",
+      "kind": "ejecutora",
+      "code": "1567",
+      "label_mef": "014-1567: HOSPITAL DE APOYO DEPARTAMENTAL MARIA AUXILIADORA - IGSS",
+      "nombre": "HOSPITAL DE APOYO DEPARTAMENTAL MARIA AUXILIADORA - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1567"
+      },
+      "nivel": "E",
+      "sec_ejec": "1567",
+      "pim_ref": "16417714.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1568",
+      "kind": "ejecutora",
+      "code": "1568",
+      "label_mef": "015-1568: HOSPITAL DE APOYO SANTA ROSA - IGSS",
+      "nombre": "HOSPITAL DE APOYO SANTA ROSA - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1568"
+      },
+      "nivel": "E",
+      "sec_ejec": "1568",
+      "pim_ref": "10441741.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1569",
+      "kind": "ejecutora",
+      "code": "1569",
+      "label_mef": "016-1569: HOSPITAL DE EMERGENCIAS CASIMIRO ULLOA - IGSS",
+      "nombre": "HOSPITAL DE EMERGENCIAS CASIMIRO ULLOA - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1569"
+      },
+      "nivel": "E",
+      "sec_ejec": "1569",
+      "pim_ref": "7879751.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1570",
+      "kind": "ejecutora",
+      "code": "1570",
+      "label_mef": "017-1570: HOSPITAL DE EMERGENCIAS PEDIATRICAS - IGSS",
+      "nombre": "HOSPITAL DE EMERGENCIAS PEDIATRICAS - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1570"
+      },
+      "nivel": "E",
+      "sec_ejec": "1570",
+      "pim_ref": "4696938.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1571",
+      "kind": "ejecutora",
+      "code": "1571",
+      "label_mef": "018-1571: HOSPITAL NACIONAL VICTOR LARCO HERRERA - IGSS",
+      "nombre": "HOSPITAL NACIONAL VICTOR LARCO HERRERA - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1571"
+      },
+      "nivel": "E",
+      "sec_ejec": "1571",
+      "pim_ref": "8122934.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1572",
+      "kind": "ejecutora",
+      "code": "1572",
+      "label_mef": "019-1572: HOSPITAL NACIONAL DOCENTE MADRE NIÑO - SAN BARTOLOME - IGSS",
+      "nombre": "HOSPITAL NACIONAL DOCENTE MADRE NIÑO - SAN BARTOLOME - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1572"
+      },
+      "nivel": "E",
+      "sec_ejec": "1572",
+      "pim_ref": "13310856.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1573",
+      "kind": "ejecutora",
+      "code": "1573",
+      "label_mef": "020-1573: HOSPITAL CARLOS LANFRANCO LA HOZ - IGSS",
+      "nombre": "HOSPITAL CARLOS LANFRANCO LA HOZ - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1573"
+      },
+      "nivel": "E",
+      "sec_ejec": "1573",
+      "pim_ref": "4700415.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1574",
+      "kind": "ejecutora",
+      "code": "1574",
+      "label_mef": "021-1574: HOSPITAL \"JOSE AGURTO TELLO DE CHOSICA\" - IGSS",
+      "nombre": "HOSPITAL \"JOSE AGURTO TELLO DE CHOSICA\" - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1574"
+      },
+      "nivel": "E",
+      "sec_ejec": "1574",
+      "pim_ref": "2630041.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1575",
+      "kind": "ejecutora",
+      "code": "1575",
+      "label_mef": "022-1575: RED. DE SALUD SAN JUAN DE LURIGANCHO - IGSS",
+      "nombre": "RED. DE SALUD SAN JUAN DE LURIGANCHO - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1575"
+      },
+      "nivel": "E",
+      "sec_ejec": "1575",
+      "pim_ref": "10161921.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1576",
+      "kind": "ejecutora",
+      "code": "1576",
+      "label_mef": "023-1576: RED. DE SALUD RIMAC - SAN MARTIN DE PORRES - LOS OLIVOS - IGSS",
+      "nombre": "RED. DE SALUD RIMAC - SAN MARTIN DE PORRES - LOS OLIVOS - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1576"
+      },
+      "nivel": "E",
+      "sec_ejec": "1576",
+      "pim_ref": "9742501.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1577",
+      "kind": "ejecutora",
+      "code": "1577",
+      "label_mef": "024-1577: RED. DE SALUD TUPAC AMARU - IGSS",
+      "nombre": "RED. DE SALUD TUPAC AMARU - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1577"
+      },
+      "nivel": "E",
+      "sec_ejec": "1577",
+      "pim_ref": "14426223.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1578",
+      "kind": "ejecutora",
+      "code": "1578",
+      "label_mef": "025-1578: RED. DE SERVICIOS DE SALUD \" BARRANCO-CHORRILLOS-SURCO\" - IGSS",
+      "nombre": "RED. DE SERVICIOS DE SALUD \" BARRANCO-CHORRILLOS-SURCO\" - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1578"
+      },
+      "nivel": "E",
+      "sec_ejec": "1578",
+      "pim_ref": "7842239.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1579",
+      "kind": "ejecutora",
+      "code": "1579",
+      "label_mef": "026-1579: RED. DE SERVICIOS DE SALUD \"SAN JUAN DE MIRAFLORES-VILLA MARIA DEL TRIUNFO\" - IGSS",
+      "nombre": "RED. DE SERVICIOS DE SALUD \"SAN JUAN DE MIRAFLORES-VILLA MARIA DEL TRIUNFO\" - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1579"
+      },
+      "nivel": "E",
+      "sec_ejec": "1579",
+      "pim_ref": "10999889.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1580",
+      "kind": "ejecutora",
+      "code": "1580",
+      "label_mef": "027-1580: RED. DE SERVICIOS DE SALUD \"VILLA EL SALVADOR - LURIN -PACHACAMAC-PUCUSANA\" - IGSS",
+      "nombre": "RED. DE SERVICIOS DE SALUD \"VILLA EL SALVADOR - LURIN -PACHACAMAC-PUCUSANA\" - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1580"
+      },
+      "nivel": "E",
+      "sec_ejec": "1580",
+      "pim_ref": "9881036.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1581",
+      "kind": "ejecutora",
+      "code": "1581",
+      "label_mef": "028-1581: HOSPITAL SAN JUAN DE LURIGANCHO - IGSS",
+      "nombre": "HOSPITAL SAN JUAN DE LURIGANCHO - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1581"
+      },
+      "nivel": "E",
+      "sec_ejec": "1581",
+      "pim_ref": "7027211.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1582",
+      "kind": "ejecutora",
+      "code": "1582",
+      "label_mef": "029-1582: HOSPITAL VITARTE - IGSS",
+      "nombre": "HOSPITAL VITARTE - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1582"
+      },
+      "nivel": "E",
+      "sec_ejec": "1582",
+      "pim_ref": "6344430.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1583",
+      "kind": "ejecutora",
+      "code": "1583",
+      "label_mef": "030-1583: RED DE SALUD LIMA CIUDAD - IGSS",
+      "nombre": "RED DE SALUD LIMA CIUDAD - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1583"
+      },
+      "nivel": "E",
+      "sec_ejec": "1583",
+      "pim_ref": "14770518.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1584",
+      "kind": "ejecutora",
+      "code": "1584",
+      "label_mef": "031-1584: INSTITUTO NACIONAL DE SALUD DEL NIÑO - SAN BORJA - IGSS",
+      "nombre": "INSTITUTO NACIONAL DE SALUD DEL NIÑO - SAN BORJA - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1584"
+      },
+      "nivel": "E",
+      "sec_ejec": "1584",
+      "pim_ref": "19424169.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1585",
+      "kind": "ejecutora",
+      "code": "1585",
+      "label_mef": "032-1585: HOSPITAL DE HUAYCAN - IGSS",
+      "nombre": "HOSPITAL DE HUAYCAN - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1585"
+      },
+      "nivel": "E",
+      "sec_ejec": "1585",
+      "pim_ref": "2666808.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1586",
+      "kind": "ejecutora",
+      "code": "1586",
+      "label_mef": "033-1586: RED DE SALUD LIMA NORTE IV - IGSS",
+      "nombre": "RED DE SALUD LIMA NORTE IV - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1586"
+      },
+      "nivel": "E",
+      "sec_ejec": "1586",
+      "pim_ref": "4176753.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1587",
+      "kind": "ejecutora",
+      "code": "1587",
+      "label_mef": "004-1587: GESTION DE LOS RECURSOS NATURALES",
+      "nombre": "GESTION DE LOS RECURSOS NATURALES",
+      "params": {
+        "1": "E",
+        "4": "1587"
+      },
+      "nivel": "E",
+      "sec_ejec": "1587",
+      "pim_ref": "20546202.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2018
+      ]
+    },
+    {
+      "id": "UE.1592",
+      "kind": "ejecutora",
+      "code": "1592",
+      "label_mef": "002-1592: PROGRAMA DE DESARROLLO FORESTAL SOSTENIBLE, INCLUSIVO Y COMPETITIVO EN LA AMAZONIA PERUANA",
+      "nombre": "PROGRAMA DE DESARROLLO FORESTAL SOSTENIBLE, INCLUSIVO Y COMPETITIVO EN LA AMAZONIA PERUANA",
+      "params": {
+        "1": "E",
+        "4": "1592"
+      },
+      "nivel": "E",
+      "sec_ejec": "1592",
+      "pim_ref": "11210243.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2021
+      ]
+    },
+    {
+      "id": "UE.1605",
+      "kind": "ejecutora",
+      "code": "1605",
+      "label_mef": "312-1605: GOB. REG. HUANUCO - INST. SUP. DE MUSICA PUBLICO DANIEL ALOMIA ROBLES",
+      "nombre": "GOB. REG. HUANUCO - INST. SUP. DE MUSICA PUBLICO DANIEL ALOMIA ROBLES",
+      "params": {
+        "1": "R",
+        "4": "1605"
+      },
+      "nivel": "R",
+      "sec_ejec": "1605",
+      "pim_ref": "0.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2019
+      ]
+    },
+    {
+      "id": "UE.1623",
+      "kind": "ejecutora",
+      "code": "1623",
+      "label_mef": "016-1623: PCM - CENTRO DE ALTOS ESTUDIOS NACIONALES - CAEN",
+      "nombre": "PCM - CENTRO DE ALTOS ESTUDIOS NACIONALES - CAEN",
+      "params": {
+        "1": "E",
+        "4": "1623"
+      },
+      "nivel": "E",
+      "sec_ejec": "1623",
+      "pim_ref": "5609484.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2016
+      ]
+    },
+    {
+      "id": "UE.1629",
+      "kind": "ejecutora",
+      "code": "1629",
+      "label_mef": "121-1629: PROYECTO ESPECIAL PARA LA PREPARACIÓN Y DESARROLLO DE LOS XVIII JUEGOS PANAMERICANOS 2019",
+      "nombre": "PROYECTO ESPECIAL PARA LA PREPARACIÓN Y DESARROLLO DE LOS XVIII JUEGOS PANAMERICANOS 2019",
+      "params": {
+        "1": "E",
+        "4": "1629"
+      },
+      "nivel": "E",
+      "sec_ejec": "1629",
+      "pim_ref": "1837421.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1633",
+      "kind": "ejecutora",
+      "code": "1633",
+      "label_mef": "006-1633: PROGR. NAC. PARA LA PROM. DE OPORTUNIDADES LABORALES \"IMPULSA PERU\"",
+      "nombre": "PROGR. NAC. PARA LA PROM. DE OPORTUNIDADES LABORALES \"IMPULSA PERU\"",
+      "params": {
+        "1": "E",
+        "4": "1633"
+      },
+      "nivel": "E",
+      "sec_ejec": "1633",
+      "pim_ref": "1420499.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2021
+      ]
+    },
+    {
+      "id": "UE.1651",
+      "kind": "ejecutora",
+      "code": "1651",
+      "label_mef": "124-1651: M.E. - OFICINA DE MEDICION DE LA CALIDAD DE LOS APRENDIZAJES",
+      "nombre": "M.E. - OFICINA DE MEDICION DE LA CALIDAD DE LOS APRENDIZAJES",
+      "params": {
+        "1": "E",
+        "4": "1651"
+      },
+      "nivel": "E",
+      "sec_ejec": "1651",
+      "pim_ref": "0.00",
+      "historical": true,
+      "active_years": [
+        2017,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1652",
+      "kind": "ejecutora",
+      "code": "1652",
+      "label_mef": "034-1652: RED DE SALUD LIMA ESTE METROPOLITANA - IGSS",
+      "nombre": "RED DE SALUD LIMA ESTE METROPOLITANA - IGSS",
+      "params": {
+        "1": "E",
+        "4": "1652"
+      },
+      "nivel": "E",
+      "sec_ejec": "1652",
+      "pim_ref": "14601062.00",
+      "historical": true,
+      "active_years": [
+        2016,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1658",
+      "kind": "ejecutora",
+      "code": "1658",
+      "label_mef": "007-1658: PROGR. PARA EL MEJORAMIENTO Y AMPLIAC. DE LOS SERV. DEL CENTRO DE EMPLEO \"FORTALECE PERU\"",
+      "nombre": "PROGR. PARA EL MEJORAMIENTO Y AMPLIAC. DE LOS SERV. DEL CENTRO DE EMPLEO \"FORTALECE PERU\"",
+      "params": {
+        "1": "E",
+        "4": "1658"
+      },
+      "nivel": "E",
+      "sec_ejec": "1658",
+      "pim_ref": "23334302.00",
+      "historical": true,
+      "active_years": [
+        2017,
+        2023
+      ]
+    },
+    {
+      "id": "UE.1669",
+      "kind": "ejecutora",
+      "code": "1669",
+      "label_mef": "013-1669: PROYECTO ESPECIAL PARA LA PREPARACION Y DESARROLLO DE LOS XVIII JUEGOS PANAMERICANOS 2019",
+      "nombre": "PROYECTO ESPECIAL PARA LA PREPARACION Y DESARROLLO DE LOS XVIII JUEGOS PANAMERICANOS 2019",
+      "params": {
+        "1": "E",
+        "4": "1669"
+      },
+      "nivel": "E",
+      "sec_ejec": "1669",
+      "pim_ref": "78631359.00",
+      "historical": true,
+      "active_years": [
+        2017,
+        2023
+      ]
+    },
+    {
+      "id": "UE.1673",
+      "kind": "ejecutora",
+      "code": "1673",
+      "label_mef": "147-1673: RED DE SALUD LIMA ESTE METROPOLITANA",
+      "nombre": "RED DE SALUD LIMA ESTE METROPOLITANA",
+      "params": {
+        "1": "E",
+        "4": "1673"
+      },
+      "nivel": "E",
+      "sec_ejec": "1673",
+      "pim_ref": "62659142.00",
+      "historical": true,
+      "active_years": [
+        2017,
+        2017
+      ]
+    },
+    {
+      "id": "UE.1677",
+      "kind": "ejecutora",
+      "code": "1677",
+      "label_mef": "017-1677: AUTORIDAD PARA LA RECONSTRUCCION CON CAMBIOS - RCC",
+      "nombre": "AUTORIDAD PARA LA RECONSTRUCCION CON CAMBIOS - RCC",
+      "params": {
+        "1": "E",
+        "4": "1677"
+      },
+      "nivel": "E",
+      "sec_ejec": "1677",
+      "pim_ref": "4532795677.00",
+      "historical": true,
+      "active_years": [
+        2017,
+        2023
+      ]
+    },
+    {
+      "id": "UE.1681",
+      "kind": "ejecutora",
+      "code": "1681",
+      "label_mef": "005-1681: PROGRAMA NACIONAL DE INNOVACION EN PESCA Y ACUICULTURA",
+      "nombre": "PROGRAMA NACIONAL DE INNOVACION EN PESCA Y ACUICULTURA",
+      "params": {
+        "1": "E",
+        "4": "1681"
+      },
+      "nivel": "E",
+      "sec_ejec": "1681",
+      "pim_ref": "1900641.00",
+      "historical": true,
+      "active_years": [
+        2017,
+        2024
+      ]
+    },
+    {
+      "id": "UE.1690",
+      "kind": "ejecutora",
+      "code": "1690",
+      "label_mef": "009-1690: MIDIS - PROGRESA",
+      "nombre": "MIDIS - PROGRESA",
+      "params": {
+        "1": "E",
+        "4": "1690"
+      },
+      "nivel": "E",
+      "sec_ejec": "1690",
+      "pim_ref": "0.00",
+      "historical": true,
+      "active_years": [
+        2019,
+        2020
+      ],
+      "replaced_by": {
+        "id": "E.40.040",
+        "note": "MIDIS - Progresa consolidó temporalmente el PIA 2020 de Pensión 65, Juntos y Contigo; desde 2021 cada programa ejecuta en su propia UE."
+      }
+    },
+    {
+      "id": "UE.1708",
+      "kind": "ejecutora",
+      "code": "1708",
+      "label_mef": "402-1708: GOB. REG. DEL DPTO. DE MADRE DE DIOS - REDES DE SALUD PERIFERICAS",
+      "nombre": "GOB. REG. DEL DPTO. DE MADRE DE DIOS - REDES DE SALUD PERIFERICAS",
+      "params": {
+        "1": "R",
+        "4": "1708"
+      },
+      "nivel": "R",
+      "sec_ejec": "1708",
+      "pim_ref": "7260869.00",
+      "historical": true,
+      "active_years": [
+        2018,
+        2021
+      ]
+    },
+    {
+      "id": "UE.1713",
+      "kind": "ejecutora",
+      "code": "1713",
+      "label_mef": "018-1713: MEJORAMIENTO DE SERVICIOS A CIUDADANOS Y EMPRESAS",
+      "nombre": "MEJORAMIENTO DE SERVICIOS A CIUDADANOS Y EMPRESAS",
+      "params": {
+        "1": "E",
+        "4": "1713"
+      },
+      "nivel": "E",
+      "sec_ejec": "1713",
+      "pim_ref": "866244.00",
+      "historical": true,
+      "active_years": [
+        2019,
+        2025
+      ]
+    },
+    {
+      "id": "UE.1722",
+      "kind": "ejecutora",
+      "code": "1722",
+      "label_mef": "019-1722: BICENTENARIO DE LA INDEPENDENCIA DEL PERU",
+      "nombre": "BICENTENARIO DE LA INDEPENDENCIA DEL PERU",
+      "params": {
+        "1": "E",
+        "4": "1722"
+      },
+      "nivel": "E",
+      "sec_ejec": "1722",
+      "pim_ref": "0.00",
+      "historical": true,
+      "active_years": [
+        2020,
+        2021
+      ]
+    },
+    {
+      "id": "UE.1726",
+      "kind": "ejecutora",
+      "code": "1726",
+      "label_mef": "148-1726: HOSPITAL EMERGENCIA ATE VITARTE",
+      "nombre": "HOSPITAL EMERGENCIA ATE VITARTE",
+      "params": {
+        "1": "E",
+        "4": "1726"
+      },
+      "nivel": "E",
+      "sec_ejec": "1726",
+      "pim_ref": "100712436.00",
+      "historical": true,
+      "active_years": [
+        2020,
+        2023
+      ]
+    },
+    {
+      "id": "UE.1732",
+      "kind": "ejecutora",
+      "code": "1732",
+      "label_mef": "005-1732: PROGRAMA MEJORAMIENTO DE LOS SERVICIOS DE JUSTICIA EN MATERIA PENAL EN EL PERU - PMSJMPP",
+      "nombre": "PROGRAMA MEJORAMIENTO DE LOS SERVICIOS DE JUSTICIA EN MATERIA PENAL EN EL PERU - PMSJMPP",
+      "params": {
+        "1": "E",
+        "4": "1732"
+      },
+      "nivel": "E",
+      "sec_ejec": "1732",
+      "pim_ref": "23209485.00",
+      "historical": true,
+      "active_years": [
+        2021,
+        2025
+      ]
+    },
+    {
+      "id": "UE.1749",
+      "kind": "ejecutora",
+      "code": "1749",
+      "label_mef": "021-1749: PROYECTO ESPECIAL LEGADO",
+      "nombre": "PROYECTO ESPECIAL LEGADO",
+      "params": {
+        "1": "E",
+        "4": "1749"
+      },
+      "nivel": "E",
+      "sec_ejec": "1749",
+      "pim_ref": "21857248.00",
+      "historical": true,
+      "active_years": [
+        2023,
+        2025
+      ]
+    },
+    {
+      "id": "UE.1752",
+      "kind": "ejecutora",
+      "code": "1752",
+      "label_mef": "003-1752: MACRORREGION DE CONTROL NORTE",
+      "nombre": "MACRORREGION DE CONTROL NORTE",
+      "params": {
+        "1": "E",
+        "4": "1752"
+      },
+      "nivel": "E",
+      "sec_ejec": "1752",
+      "pim_ref": "9217.00",
+      "historical": true,
+      "active_years": [
+        2024,
+        2025
+      ]
+    },
+    {
+      "id": "UE.1753",
+      "kind": "ejecutora",
+      "code": "1753",
+      "label_mef": "004-1753: MACRORREGION DE CONTROL CENTRO",
+      "nombre": "MACRORREGION DE CONTROL CENTRO",
+      "params": {
+        "1": "E",
+        "4": "1753"
+      },
+      "nivel": "E",
+      "sec_ejec": "1753",
+      "pim_ref": "13753.00",
+      "historical": true,
+      "active_years": [
+        2024,
+        2025
+      ]
+    },
+    {
+      "id": "UE.1754",
+      "kind": "ejecutora",
+      "code": "1754",
+      "label_mef": "005-1754: MACRORREGION DE CONTROL SUR",
+      "nombre": "MACRORREGION DE CONTROL SUR",
+      "params": {
+        "1": "E",
+        "4": "1754"
+      },
+      "nivel": "E",
+      "sec_ejec": "1754",
+      "pim_ref": "2046.00",
+      "historical": true,
+      "active_years": [
+        2024,
+        2025
+      ]
     }
   ],
   "dimensions": {

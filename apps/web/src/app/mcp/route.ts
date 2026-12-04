@@ -15,3 +15,7 @@ export async function GET(req: Request) {
 export async function DELETE(req: Request) {
   return handleMcpWebRequest(req);
 }
+
+export async function OPTIONS(req: Request) {
+  return handleMcpWebRequest(req);
+}

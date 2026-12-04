@@ -31,10 +31,18 @@ function isRequestId(value: unknown): value is string | number {
   );
 }
 
+const CORS_HEADERS: Record<string, string> = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "POST, DELETE, OPTIONS",
+  "access-control-allow-headers":
+    "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+  "access-control-expose-headers": "Mcp-Session-Id, MCP-Protocol-Version",
+};
+
 function jsonRpcResponse(payload: unknown, status = 200): Response {
   return new Response(JSON.stringify(payload), {
     status,
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...CORS_HEADERS },
   });
 }
 
@@ -44,6 +52,13 @@ function jsonRpcResponse(payload: unknown, status = 200): Response {
  * Mounted directly in Next.js (`apps/web/src/app/mcp/route.ts`) and local `amigable mcp --http`.
  */
 export async function handleMcpWebRequest(req: Request): Promise<Response> {
+  if (req.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: { ...CORS_HEADERS, "access-control-max-age": "86400" },
+    });
+  }
+
   if (req.method === "GET") {
     return new Response(
       JSON.stringify({
@@ -55,20 +70,25 @@ export async function handleMcpWebRequest(req: Request): Promise<Response> {
         status: 405,
         headers: {
           "content-type": "application/json",
-          allow: "POST, DELETE",
+          allow: "POST, DELETE, OPTIONS",
+          ...CORS_HEADERS,
         },
       },
     );
   }
 
   if (req.method === "DELETE") {
-    return new Response(null, { status: 204 });
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
 
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "METHOD_NOT_ALLOWED" }), {
       status: 405,
-      headers: { "content-type": "application/json", allow: "POST, DELETE" },
+      headers: {
+        "content-type": "application/json",
+        allow: "POST, DELETE, OPTIONS",
+        ...CORS_HEADERS,
+      },
     });
   }
 

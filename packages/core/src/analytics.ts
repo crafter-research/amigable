@@ -672,6 +672,35 @@ export async function querySeries(input: QuerySeriesInput): Promise<
         });
       }
     }
+
+    // Warn when the trailing monthly point is an in-progress partial month compared YoY against a full month
+    const lastPt = series[series.length - 1];
+    if (lastPt && lastPt.mes !== null && lastPt.yoy_devengado_pct !== null) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(lastPt.as_of);
+      if (m) {
+        const cutYr = Number(m[1]);
+        const cutMo = Number(m[2]);
+        const cutDay = Number(m[3]);
+        const daysInMonth = new Date(Date.UTC(cutYr, cutMo, 0)).getUTCDate();
+        if (
+          cutYr === lastPt.year &&
+          cutMo === lastPt.mes &&
+          cutDay < daysInMonth
+        ) {
+          warnings.push({
+            code: "PARTIAL_MONTH_YOY",
+            message: `El mes ${lastPt.period} está en curso (corte ${lastPt.as_of}, día ${cutDay} de ${daysInMonth}); su variación YoY (${lastPt.yoy_devengado_pct}%) compara días parciales contra el mes completo de ${lastPt.year - 1}.`,
+            details: {
+              period: lastPt.period,
+              as_of: lastPt.as_of,
+              day: cutDay,
+              days_in_month: daysInMonth,
+              yoy_devengado_pct: lastPt.yoy_devengado_pct,
+            },
+          });
+        }
+      }
+    }
   }
 
   if (!lastPageRes) {

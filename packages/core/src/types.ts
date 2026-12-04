@@ -72,6 +72,7 @@ export interface ParsedPage {
   returned_count: number;
   page_size: number | null;
   current_page: number | null;
+  warnings?: WarningItem[];
 }
 
 export interface PhaseGaps {
@@ -164,6 +165,10 @@ export interface CatalogEntity {
   provincia?: string;
   ruc?: string;
   pim_ref?: ExactDecimalString;
+  historical?: boolean;
+  active_years?: [number, number];
+  replaced_by?: { id: string; note: string };
+  historical_aliases?: string[];
 }
 
 export interface CatalogDimItem {
@@ -184,6 +189,7 @@ export interface CatalogSnapshot {
     ejecutoras_nacionales: number;
     pliegos_regionales: number;
     ejecutoras_regionales: number;
+    ejecutoras_historicas?: number;
     municipalidades: number;
     mancomunidades: number;
     departamentos: number;
@@ -213,6 +219,9 @@ export interface ResolvedEntity {
   departamento?: string;
   provincia?: string;
   ruc?: string;
+  historical?: boolean;
+  active_years?: [number, number];
+  replaced_by?: { id: string; note: string };
   resolved_from: string;
   match: "exact_id" | "sec_ejec" | "ubigeo" | "ruc" | "alias" | "unique_search";
 }
@@ -225,6 +234,9 @@ export interface EntityCandidate {
   departamento?: string;
   provincia?: string;
   ruc?: string;
+  historical?: boolean;
+  active_years?: [number, number];
+  replaced_by?: { id: string; note: string };
   pim_ref?: ExactDecimalString;
   cli: string;
 }
@@ -235,6 +247,9 @@ export interface WarningItem {
     | "TOTAL_MISMATCH"
     | "AVANCE_DRIFT"
     | "YTD_VS_FULL_YEAR"
+    | "PARTIAL_MONTH_YOY"
+    | "BLANK_FIELD_ZERO"
+    | "HISTORICAL_ENTITY"
     | "CATALOG_STALE"
     | "RAW_QUERY"
     | "REST_UNAVAILABLE"

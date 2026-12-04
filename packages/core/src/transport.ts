@@ -5,7 +5,7 @@ import { parseNavegarHtml } from "./parse.ts";
 import { BASE_ORIGIN, pathsForSource } from "./query.ts";
 import type { ParsedPage, SourceFeed } from "./types.ts";
 
-export const AMIGABLE_VERSION = "0.1.3";
+export const AMIGABLE_VERSION = "0.1.4";
 export const USER_AGENT = `amigable/${AMIGABLE_VERSION} (+https://github.com/crafter-research/amigable)`;
 const MAX_BODY_BYTES = 25 * 1024 * 1024;
 
@@ -85,6 +85,46 @@ async function readTextBounded(
     });
   }
   return text;
+}
+
+export interface StoredEvidenceRecord {
+  body_sha256: string;
+  url: string;
+  portal_url: string | null;
+  as_of: string;
+  fetched_at: string;
+  html: string;
+}
+
+const MAX_EVIDENCE_LRU = 32;
+const evidenceLru = new Map<string, StoredEvidenceRecord>();
+
+export function recordEvidenceHtml(rec: StoredEvidenceRecord): void {
+  if (evidenceLru.has(rec.body_sha256)) {
+    evidenceLru.delete(rec.body_sha256);
+  }
+  evidenceLru.set(rec.body_sha256, rec);
+  if (evidenceLru.size > MAX_EVIDENCE_LRU) {
+    const oldest = evidenceLru.keys().next().value;
+    if (oldest) evidenceLru.delete(oldest);
+  }
+}
+
+export function getEvidenceBySha256(
+  sha256: string,
+): StoredEvidenceRecord | null {
+  const key = sha256.trim().toLowerCase();
+  if (!/^[a-f0-9]{64}$/.test(key)) return null;
+  return evidenceLru.get(key) ?? null;
+}
+
+export function listRecentEvidence(): Array<
+  Omit<StoredEvidenceRecord, "html"> & { size_bytes: number }
+> {
+  return [...evidenceLru.values()].reverse().map(({ html, ...meta }) => ({
+    ...meta,
+    size_bytes: Buffer.byteLength(html, "utf8"),
+  }));
 }
 
 const defaultCache = new DiskCache();
@@ -305,6 +345,14 @@ export class MefTransport {
             },
           });
         }
+        recordEvidenceHtml({
+          body_sha256: hit.body_sha256,
+          url,
+          portal_url: opts.portalUrl ?? null,
+          as_of: parsed.as_of,
+          fetched_at: hit.fetched_at,
+          html: hit.html,
+        });
         return {
           url,
           html: hit.html,
@@ -350,6 +398,14 @@ export class MefTransport {
       };
       this.cache.setPage(entry);
     }
+    recordEvidenceHtml({
+      body_sha256,
+      url,
+      portal_url: opts.portalUrl ?? null,
+      as_of: parsed.as_of,
+      fetched_at,
+      html,
+    });
     return {
       url,
       html,

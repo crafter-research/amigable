@@ -7,10 +7,12 @@ import {
   compareEntities,
   defaultTransport,
   getAvance,
+  getEvidenceBySha256,
   getMethodologyDoc,
   getProjectAlerts,
   getProjectByCui,
   listCatalogDimension,
+  listRecentEvidence,
   loadCatalog,
   parseCentavos,
   queryBudget,
@@ -18,6 +20,7 @@ import {
   runDoctor,
   searchEntities,
 } from "../../core/src/index.ts";
+import { PROMPT_CATALOG, buildPromptMessages } from "./mcp-prompts.ts";
 import {
   LIST_TTL_MS,
   type McpSession,
@@ -212,17 +215,35 @@ async function callTool(
           ruc_matched_count: catalog.ruc_matched_count ?? null,
           exact_match: res.exact_match,
           territorial_disambiguation: res.territorial_disambiguation,
+          fuzzy_match: Boolean(res.fuzzy_match),
           candidates: res.candidates,
+        };
+        const fmtTags = (item: {
+          kind: string;
+          ruc?: string;
+          historical?: boolean;
+          active_years?: [number, number];
+        }) => {
+          const tags = [item.kind];
+          if (item.ruc) tags.push(`RUC ${item.ruc}`);
+          if (item.historical) {
+            tags.push(
+              item.active_years
+                ? `histórica ${item.active_years[0]}-${item.active_years[1]}`
+                : "histórica",
+            );
+          }
+          return tags.join(", ");
         };
         const lines = res.exact_match
           ? [
-              `Coincidencia única: \`${escapeMd(res.exact_match.id)}\` | ${escapeMd(res.exact_match.nombre)} (${res.exact_match.kind}${res.exact_match.ruc ? `, RUC ${res.exact_match.ruc}` : ""})`,
+              `Coincidencia única: \`${escapeMd(res.exact_match.id)}\` | ${escapeMd(res.exact_match.nombre)} (${fmtTags(res.exact_match)})${res.exact_match.replaced_by ? `\n- Nota histórica: ${escapeMd(res.exact_match.replaced_by.note)}` : ""}`,
             ]
           : [
-              `Candidatos para "${escapeMd(parsed.data.query)}" (${res.candidates.length}):`,
+              `${res.fuzzy_match ? "Sugerencias por similitud (errata detectada; confirma el entity_id)" : "Candidatos"} para "${escapeMd(parsed.data.query)}" (${res.candidates.length}):`,
               ...res.candidates.map(
                 (c) =>
-                  `- \`${escapeMd(c.id)}\` (${c.kind}${c.ruc ? `, RUC ${c.ruc}` : ""}): ${escapeMd(c.nombre)}`,
+                  `- \`${escapeMd(c.id)}\` (${fmtTags(c)}): ${escapeMd(c.nombre)}${c.replaced_by ? ` [reemplazada por ${escapeMd(c.replaced_by.id)}]` : ""}`,
               ),
             ];
         return {
@@ -630,9 +651,16 @@ export async function dispatchMcpRequest(
     }
 
     case "resources/list": {
+      const recentEvidence = listRecentEvidence().map((ev) => ({
+        uri: `amigable://evidence/${ev.body_sha256}`,
+        name: `evidence-${ev.body_sha256.slice(0, 12)}`,
+        description: `HTML crudo verificable MEF (corte ${ev.as_of}, ${ev.size_bytes} bytes, sha256=${ev.body_sha256})`,
+        mimeType: "text/html",
+      }));
       const resources = [
         ...LEGACY_RESOURCES.map(({ docId: _docId, ...rest }) => rest),
         ...listAllSkillResources(),
+        ...recentEvidence,
       ];
       const payload: Record<string, unknown> = {
         resources,
@@ -643,6 +671,19 @@ export async function dispatchMcpRequest(
       return session.wrapResult(context, payload);
     }
 
+    case "resources/templates/list": {
+      const resourceTemplates = [
+        {
+          uriTemplate: "amigable://evidence/{sha256}",
+          name: "mef-raw-evidence",
+          description:
+            "HTML crudo original de MEF Consulta Amigable cuyo SHA-256 coincide con provenance.body_sha256 (verificación independiente OCI).",
+          mimeType: "text/html",
+        },
+      ];
+      return session.wrapResult(context, { resourceTemplates });
+    }
+
     case "resources/read": {
       if (!isObject(params) || typeof params.uri !== "string") {
         throw new ProtocolError(
@@ -651,6 +692,33 @@ export async function dispatchMcpRequest(
         );
       }
       const uri = params.uri;
+      if (uri.startsWith("amigable://evidence/")) {
+        const hash = uri.slice("amigable://evidence/".length);
+        const rec = getEvidenceBySha256(hash);
+        if (!rec) {
+          throw new ProtocolError(
+            -32602,
+            `Evidencia no encontrada en memoria reciente para sha256 "${hash}". Ejecuta primero la consulta o usa CLI --evidence-dir para guardar recibos persistentes.`,
+            { uri, sha256: hash },
+          );
+        }
+        return session.wrapResult(context, {
+          contents: [
+            {
+              uri,
+              mimeType: "text/html",
+              text: rec.html,
+              _meta: {
+                body_sha256: rec.body_sha256,
+                url: rec.url,
+                portal_url: rec.portal_url,
+                as_of: rec.as_of,
+                fetched_at: rec.fetched_at,
+              },
+            },
+          ],
+        });
+      }
       const skillFile = readSkillResource(uri);
       if (skillFile) {
         return session.wrapResult(context, {
@@ -688,6 +756,32 @@ export async function dispatchMcpRequest(
       }
       const children = readSkillDirectory(params.uri);
       return session.wrapResult(context, { resources: children });
+    }
+
+    case "prompts/list": {
+      const payload: Record<string, unknown> = {
+        prompts: PROMPT_CATALOG,
+        ...(context.era === "modern"
+          ? { ttlMs: LIST_TTL_MS, cacheScope: "public" }
+          : {}),
+      };
+      return session.wrapResult(context, payload);
+    }
+
+    case "prompts/get": {
+      if (!isObject(params) || typeof params.name !== "string") {
+        throw new ProtocolError(
+          -32602,
+          "prompts/get requires string params.name",
+        );
+      }
+      const rawArgs = isObject(params.arguments) ? params.arguments : {};
+      const strArgs: Record<string, string> = {};
+      for (const [k, v] of Object.entries(rawArgs)) {
+        if (typeof v === "string") strArgs[k] = v;
+      }
+      const built = buildPromptMessages(params.name, strArgs);
+      return session.wrapResult(context, built);
     }
 
     case "skills/list": {
