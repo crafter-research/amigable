@@ -1,4 +1,6 @@
 import { SiteHeader } from "@/components/SiteHeader";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -52,6 +54,8 @@ export default function RootLayout({
       <body className="min-h-screen antialiased font-sans bg-paper text-ink selection:bg-accent-tint">
         <SiteHeader />
         {children}
+        <Analytics />
+        <SpeedInsights sampleRate={0.1} softNavs={false} />
       </body>
     </html>
   );

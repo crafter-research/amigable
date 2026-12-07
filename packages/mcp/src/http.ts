@@ -1,6 +1,12 @@
 import { createServer } from "node:http";
 import { dispatchMcpRequest } from "./mcp-dispatch.ts";
 import { McpSession, ProtocolError, isObject } from "./mcp-session.ts";
+import {
+  recordMcpCircuitBreakerSpan,
+  startMcpMessageTelemetry,
+} from "./mcp-telemetry.ts";
+
+export { recordMcpCircuitBreakerSpan };
 
 const MAX_BODY_BYTES = 1 * 1024 * 1024; // 1 MB cap
 
@@ -166,6 +172,7 @@ export async function handleMcpWebRequest(req: Request): Promise<Response> {
 
   // Client notifications (e.g. notifications/initialized, notifications/cancelled) -> 202 Accepted
   if (!Object.hasOwn(msg, "id") || msg.id === undefined) {
+    startMcpMessageTelemetry(req, msg).recordNotification();
     return new Response(null, { status: 202 });
   }
 
@@ -185,13 +192,16 @@ export async function handleMcpWebRequest(req: Request): Promise<Response> {
 
   const id = msg.id;
   const session = new McpSession();
+  const telemetry = startMcpMessageTelemetry(req, msg);
   try {
     const result = await dispatchMcpRequest(session, msg.method, msg.params, {
       signal: req.signal,
     });
+    telemetry.recordResult(result);
     return jsonRpcResponse({ jsonrpc: "2.0", id, result }, 200);
   } catch (err) {
     if (err instanceof ProtocolError) {
+      telemetry.recordJsonRpcError(err.code);
       return jsonRpcResponse(
         {
           jsonrpc: "2.0",
@@ -204,6 +214,14 @@ export async function handleMcpWebRequest(req: Request): Promise<Response> {
         },
         200,
       );
+    }
+    if (
+      req.signal.aborted ||
+      (err instanceof Error && err.name === "AbortError")
+    ) {
+      telemetry.recordCancelled();
+    } else {
+      telemetry.recordJsonRpcError(-32603);
     }
     return jsonRpcResponse(
       {

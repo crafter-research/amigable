@@ -2,7 +2,10 @@ import {
   getCircuitRetryAfterSec,
   isUpstreamCircuitOpen,
 } from "@/lib/server/guard";
-import { handleMcpWebRequest } from "@amigable/mcp/http";
+import {
+  handleMcpWebRequest,
+  recordMcpCircuitBreakerSpan,
+} from "@amigable/mcp/http";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -62,6 +65,7 @@ export async function POST(req: Request) {
       txt.includes('"project_alerts"') ||
       txt.includes('"get_project"')
     ) {
+      recordMcpCircuitBreakerSpan(req, txt);
       return NextResponse.json(
         {
           jsonrpc: "2.0",
