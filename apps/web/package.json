@@ -1,6 +1,6 @@
 {
   "name": "@amigable/web",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "private": true,
   "scripts": {
     "dev": "next dev --port 3000",
@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@crafter/telemetry": "^0.1.0",
     "@modelcontextprotocol/sdk": "^1.12.1",
     "@opentelemetry/api": "^1.10.0",
     "@opentelemetry/api-logs": "^0.223.0",

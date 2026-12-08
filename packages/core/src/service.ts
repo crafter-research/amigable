@@ -1835,7 +1835,7 @@ export function getCliSchema(command?: string) {
     ok: true as const,
     schemaVersion: "1" as const,
     name: "amigable",
-    version: "0.1.9",
+    version: "0.1.10",
     reglas_version: REGLAS_VERSION,
     supported_years: [MIN_SUPPORTED_YEAR, MAX_SUPPORTED_YEAR],
     max_psize: MAX_PSIZE,

@@ -5,6 +5,7 @@
     "": {
       "name": "@amigable/web",
       "dependencies": {
+        "@crafter/telemetry": "^0.1.0",
         "@modelcontextprotocol/sdk": "^1.12.1",
         "@opentelemetry/api": "^1.10.0",
         "@opentelemetry/api-logs": "^0.223.0",
@@ -29,6 +30,8 @@
   },
   "packages": {
     "@alloc/quick-lru": ["@alloc/quick-lru@5.3.0", "", {}, "sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA=="],
+
+    "@crafter/telemetry": ["@crafter/telemetry@0.1.0", "", { "peerDependencies": { "@opentelemetry/api": ">=1.9.0", "@vercel/otel": ">=2.0.0", "next": ">=15.0.0" }, "optionalPeers": ["@opentelemetry/api", "@vercel/otel", "next"] }, "sha512-iXpruQ44wXS0TGAqRriE2V9TP9RR4ovglID73gch3Pys/7UzqXLz1xQ9zWOM6t+/86Ugm9cbnsjk/7z0J6wsFw=="],
 
     "@emnapi/runtime": ["@emnapi/runtime@1.11.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA=="],
 

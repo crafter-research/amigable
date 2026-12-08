@@ -1,35 +1,30 @@
-import { type Configuration, registerOTel } from "@vercel/otel";
+import type { Instrumentation } from "next";
 
-type SpanProcessorOrName = NonNullable<Configuration["spanProcessors"]>[number];
-
-const REDACTED_ATTRIBUTES = ["http.user_agent", "http.referer"] as const;
-
-class RedactRequestHeadersSpanProcessor {
-  onStart(span: { attributes: Record<string, unknown> }): void {
-    for (const key of REDACTED_ATTRIBUTES) {
-      delete span.attributes[key];
-    }
-  }
-
-  onEnd(): void {}
-
-  forceFlush(): Promise<void> {
-    return Promise.resolve();
-  }
-
-  shutdown(): Promise<void> {
-    return Promise.resolve();
+export async function register(): Promise<void> {
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { registerCrafterTelemetry } = await import(
+      "@crafter/telemetry/next"
+    );
+    registerCrafterTelemetry({
+      serviceName: process.env.VERCEL_PROJECT_NAME ?? "amigable",
+    });
   }
 }
 
-export function register(): void {
-  const spanProcessors: SpanProcessorOrName[] = [
-    new RedactRequestHeadersSpanProcessor() as unknown as SpanProcessorOrName,
-    "auto",
-  ];
-
-  registerOTel({
-    serviceName: process.env.VERCEL_PROJECT_NAME ?? "amigable",
-    spanProcessors,
-  });
-}
+export const onRequestError: Instrumentation.onRequestError = async (
+  err,
+  request,
+  context,
+) => {
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { createOnRequestError } = await import("@crafter/telemetry/next");
+    const handler = createOnRequestError({
+      app: "amigable",
+      repo: "crafter-research/amigable",
+      release: process.env.VERCEL_GIT_COMMIT_SHA,
+      ingestUrl: process.env.CRAFTER_TELEMETRY_INGEST_URL,
+      ingestToken: process.env.CRAFTER_TELEMETRY_INGEST_TOKEN,
+    });
+    await handler(err, request, context);
+  }
+};

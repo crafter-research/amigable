@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de `amigable` (CLI, servidor MCP y web `https://amigable.crafter.ing`). Cada release publicado en `main` genera automáticamente un GitHub Release y actualiza `https://amigable.crafter.ing/changelog`.
 
+## [0.1.10] - 2026-12-08
+
+### Observabilidad MCP y web
+
+- **Vercel MCP Observability (OpenTelemetry `SERVER` spans sin dependencias nuevas en el CLI):** `packages/mcp/src/mcp-telemetry.ts` emite spans estándar `mcp.method.name`, `gen_ai.operation.name`, `gen_ai.tool.name` y `gen_ai.prompt.name` (solo registrados), `vercel.rpc.client.name` acotado, `vercel.rpc.outcome`, `error.type` mapeado desde `AmigableErrorCode`, `rpc.response.status_code` y links SEP-414 (`traceparent`/`tracestate`), incluyendo rechazos del circuit breaker MEF (`api_error` / `upstream_blocked`).
+- **Instrumentación web con `@crafter/telemetry/next` + Web Analytics y Speed Insights:** `apps/web/src/instrumentation.ts` registra `@vercel/otel` con redacción de `http.user_agent`/`http.referer` y despacha errores de servidor (`onRequestError`) hacia el control plane RSI; `apps/web/src/app/layout.tsx` integra `<Analytics />` y `<SpeedInsights sampleRate={0.1} softNavs={false} />`.
+
 ## [0.1.9] - 2026-12-04
 
 ### Novedades y correcciones
