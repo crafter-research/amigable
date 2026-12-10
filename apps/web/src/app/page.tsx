@@ -1,6 +1,5 @@
 import { CierreBoard } from "@/components/CierreBoard";
 import { ConnectStrip } from "@/components/ConnectStrip";
-import { CopyCommand } from "@/components/CopyCommand";
 import { FreshnessBadge } from "@/components/FreshnessBadge";
 import { HeroSearch } from "@/components/HeroSearch";
 import { PipelineBar } from "@/components/PipelineBar";
@@ -191,12 +190,12 @@ export default function HomePage() {
               >
                 Ver ranking del cierre
               </a>
-              <CopyCommand
-                command="npx amigable avance minsa"
-                variant="dark"
-                size="sm"
-                className="w-full sm:w-auto"
-              />
+              <Link
+                href="/conectar"
+                className="inline-flex h-11 px-5 items-center justify-center rounded-control border border-rule-strong bg-paper-card text-[14px] font-medium text-ink hover:border-accent hover:text-accent transition-colors"
+              >
+                Úsalo en Claude o ChatGPT →
+              </Link>
             </div>
 
             <p className="text-[13px] text-ink-3">
@@ -290,7 +289,7 @@ export default function HomePage() {
             <span aria-hidden="true">·</span>
             <span>5 errores silenciosos bloqueados</span>
             <span aria-hidden="true">·</span>
-            <span>Web, CLI y 10 tools MCP</span>
+            <span>Web, CLI y MCP para Claude y ChatGPT</span>
           </div>
         </div>
       </section>

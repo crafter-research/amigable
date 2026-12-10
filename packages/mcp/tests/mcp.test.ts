@@ -16,7 +16,7 @@ async function setupPair() {
 }
 
 describe("amigable MCP server", () => {
-  test("exposes exactly 7 read-only tools and 4 methodology/catalog resources", async () => {
+  test("exposes 7 read-only tools + submit_feedback and 4 methodology/catalog resources", async () => {
     const { client, server } = await setupPair();
     try {
       const tools = await client.listTools();
@@ -29,9 +29,12 @@ describe("amigable MCP server", () => {
         "query_budget",
         "query_series",
         "search_entity",
+        "submit_feedback",
       ]);
       for (const tool of tools.tools) {
-        expect(tool.annotations?.readOnlyHint).toBe(true);
+        expect(tool.annotations?.readOnlyHint).toBe(
+          tool.name !== "submit_feedback",
+        );
       }
 
       const resources = await client.listResources();

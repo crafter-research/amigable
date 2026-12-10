@@ -27,6 +27,7 @@ export type AmigableErrorCode =
   | "CURSOR_STALE"
   | "BUDGET_EXCEEDED"
   | "EXPORT_NOT_FOUND"
+  | "CONFIRMATION_REQUIRED"
   | "INTERNAL_ERROR";
 
 export type ExitCode = 0 | 1 | 2 | 3 | 4 | 5;

@@ -2,8 +2,10 @@ import type { z } from "zod";
 import {
   AMIGABLE_VERSION,
   AmigableError,
+  type AmigableErrorCode,
   DEFAULT_YEAR,
   type ExportDescriptor,
+  type NextStep,
   type TidyBudgetRow,
   type WarningItem,
   compareEntities,
@@ -25,7 +27,9 @@ import {
   querySeriesByDimension,
   runDoctor,
   searchEntities,
+  suggestClosest,
 } from "../../core/src/index.ts";
+import { type FeedbackHandler, runSubmitFeedback } from "./mcp-feedback.ts";
 import { PROMPT_CATALOG, buildPromptMessages } from "./mcp-prompts.ts";
 import {
   LIST_TTL_MS,
@@ -54,14 +58,112 @@ import {
   QuerySeriesArgs,
   SearchEntityArgs,
   ServerStatusArgs,
+  SubmitFeedbackArgs,
   TOOL_CATALOG,
 } from "./mcp-tools-schema.ts";
 
 export { TOOL_CATALOG, type ToolDescriptor } from "./mcp-tools-schema.ts";
+export type { FeedbackHandler } from "./mcp-feedback.ts";
 
 export interface DispatchRuntime {
   signal?: AbortSignal;
   onProgress?: (message: string) => void;
+  /** Receives sanitized submit_feedback payloads; defaults to HTTPS relay. */
+  feedbackHandler?: FeedbackHandler;
+}
+
+/** Tool-result `_meta` key carrying the failing parameter path (never values). */
+export const ERROR_PARAM_META_KEY = "pe.crafter.amigable/error_param";
+
+const SAFE_PARAM_SEGMENT_RX = /^[A-Za-z_][A-Za-z0-9_]{0,40}$/;
+const SAFE_PARAM_PATH_RX = /^[A-Za-z_(][A-Za-z0-9_.,*()]{0,199}$/;
+const YEAR_ARG_KEYS = ["year", "compareYear", "from", "to"] as const;
+
+const PARAM_BY_CODE: Partial<Record<AmigableErrorCode, string>> = {
+  INVALID_DIMENSION: "by",
+  UNSUPPORTED_YEAR: "year",
+  INVALID_SORT: "sort",
+  INVALID_CUI: "cui",
+  ENTITY_NOT_FOUND: "entity",
+  AMBIGUOUS_ENTITY: "entity",
+  ENTITY_NOT_IN_SOURCE: "entity",
+  CURSOR_STALE: "cursor",
+  MISSING_PARENT_FILTER: "filters",
+  UNKNOWN_ALIAS: "filters",
+  AMBIGUOUS_ALIAS: "filters",
+  CONFIRMATION_REQUIRED: "user_confirmed",
+};
+
+function safeParamPath(path: ReadonlyArray<string | number>): string {
+  if (path.length === 0) return "(root)";
+  return path
+    .map((seg) =>
+      typeof seg === "number"
+        ? String(seg)
+        : SAFE_PARAM_SEGMENT_RX.test(seg)
+          ? seg
+          : "*",
+    )
+    .join(".");
+}
+
+function paramsFromZodError(zodError: z.ZodError): string {
+  const out: string[] = [];
+  for (const issue of zodError.issues) {
+    if (issue.code === "unrecognized_keys") {
+      for (const key of issue.keys) {
+        out.push(safeParamPath([...issue.path, key]));
+      }
+    } else {
+      out.push(safeParamPath(issue.path));
+    }
+  }
+  return [...new Set(out)].slice(0, 5).join(",").slice(0, 200);
+}
+
+function allowedKeysAt(
+  toolName: string,
+  path: ReadonlyArray<string | number>,
+): string[] | undefined {
+  const tool = TOOL_CATALOG.find((t) => t.name === toolName);
+  let node: unknown = tool?.inputSchema;
+  for (const seg of path) {
+    if (!isObject(node) || !isObject(node.properties)) return undefined;
+    node = node.properties[String(seg)];
+  }
+  return isObject(node) && isObject(node.properties)
+    ? Object.keys(node.properties)
+    : undefined;
+}
+
+/**
+ * Unambiguous, lossless coercions applied before strict validation:
+ * compare_year -> compareYear, "2026" -> 2026, "minsa,minedu" -> ["minsa","minedu"].
+ */
+export function coerceToolArgs(name: string, raw: unknown): unknown {
+  if (!isObject(raw)) return raw;
+  let out: Record<string, unknown> = { ...raw };
+  if (
+    name === "query_budget" &&
+    Object.hasOwn(out, "compare_year") &&
+    !Object.hasOwn(out, "compareYear")
+  ) {
+    const { compare_year: compareYear, ...rest } = out;
+    out = { ...rest, compareYear };
+  }
+  for (const key of YEAR_ARG_KEYS) {
+    const value = out[key];
+    if (typeof value === "string" && /^\s*\d{4}\s*$/.test(value)) {
+      out[key] = Number(value.trim());
+    }
+  }
+  if (name === "compare_entities" && typeof out.entities === "string") {
+    out.entities = out.entities
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  return out;
 }
 
 const LEGACY_RESOURCES = [
@@ -142,6 +244,16 @@ function invalidInputResult(
 ): Record<string, unknown> {
   const issues = zodError.issues.map((i) => {
     const path = i.path.length > 0 ? i.path.join(".") : "(raíz)";
+    if (i.code === "unrecognized_keys") {
+      const allowed = allowedKeysAt(toolName, i.path) ?? [];
+      const hints = i.keys
+        .map((k) => {
+          const close = suggestClosest(k, allowed, 3);
+          return close ? `"${k}" → ¿quisiste decir "${close}"?` : undefined;
+        })
+        .filter(Boolean);
+      return `${path}: claves no admitidas ${i.keys.map((k) => `"${k}"`).join(", ")}${hints.length > 0 ? ` (${hints.join("; ")})` : ""}${allowed.length > 0 ? `. Claves válidas: ${allowed.join(", ")}` : ""}`;
+    }
     return `${path}: ${i.message}`;
   });
   return toolErrorResult(
@@ -149,23 +261,81 @@ function invalidInputResult(
       code: "INVALID_PARAMS",
       message: `Argumentos inválidos para ${toolName}: ${issues.join("; ")}`,
       exitCode: 2,
-      details: { tool: toolName, issues: zodError.issues },
+      details: {
+        tool: toolName,
+        param: paramsFromZodError(zodError),
+        issues: zodError.issues,
+      },
     }),
+    toolName,
   );
 }
 
-function toolErrorResult(err: unknown): Record<string, unknown> {
+function errorParamFor(err: AmigableError, toolName?: string): string {
+  const fromDetails = err.details?.param;
+  let param =
+    typeof fromDetails === "string" && SAFE_PARAM_PATH_RX.test(fromDetails)
+      ? fromDetails
+      : (PARAM_BY_CODE[err.code] ?? "");
+  if (toolName === "compare_entities" && param === "entity") {
+    param = "entities";
+  }
+  return param;
+}
+
+function feedbackHintStep(toolName: string, code: string): NextStep {
+  return {
+    why:
+      code === "ENTITY_NOT_FOUND"
+        ? "Si la entidad existe y sigue sin aparecer tras 2 búsquedas distintas, pide confirmación al usuario y repórtalo a los mantenedores"
+        : "Si estás seguro de que debería haber datos (misma entidad/año/source), pide confirmación al usuario y repórtalo a los mantenedores",
+    cli: `amigable feedback --type data_quality --tool ${toolName} --error-code ${code} --dry-run "<qué esperabas y qué obtuviste>"`,
+    mcp: {
+      tool: "submit_feedback",
+      arguments: {
+        type: "data_quality",
+        tool: toolName,
+        error_code: code,
+        note: "<qué esperabas y qué obtuviste, sin datos personales>",
+        user_confirmed: false,
+        dry_run: true,
+      },
+    },
+  };
+}
+
+function toolErrorResult(
+  err: unknown,
+  toolName?: string,
+): Record<string, unknown> {
   if (err instanceof AmigableError) {
     const body = err.toJSON();
+    const nextSteps: NextStep[] = body.nextSteps.map((step) =>
+      err.code === "INVALID_DIMENSION" &&
+      step.mcp?.tool === "query_budget" &&
+      (toolName === "compare_entities" || toolName === "query_series")
+        ? { ...step, mcp: { ...step.mcp, tool: toolName } }
+        : step,
+    );
+    if (
+      toolName &&
+      toolName !== "submit_feedback" &&
+      (err.code === "ENTITY_NOT_FOUND" || err.code === "EMPTY_RESULT")
+    ) {
+      nextSteps.push(feedbackHintStep(toolName, err.code));
+    }
+    const finalBody = { ...body, nextSteps };
+    const param = errorParamFor(err, toolName);
     return {
       isError: true,
       content: [
         {
           type: "text",
-          text: `[${err.code}] ${err.message}\n${JSON.stringify(body, null, 2)}`,
+          text: `[${err.code}] ${err.message}\n${JSON.stringify(finalBody, null, 2)}`,
         },
       ],
-      structuredContent: body as unknown as Record<string, unknown>,
+      structuredContent: finalBody as unknown as Record<string, unknown>,
+      ...(param ? { _meta: { [ERROR_PARAM_META_KEY]: param } } : {}),
     };
   }
   const msg = err instanceof Error ? err.message : String(err);
@@ -201,10 +371,11 @@ async function callTool(
   runtime: DispatchRuntime,
 ): Promise<Record<string, unknown>> {
   assertNotAborted(runtime.signal);
+  const args = coerceToolArgs(name, rawArgs ?? {});
   try {
     switch (name) {
       case "search_entity": {
-        const parsed = SearchEntityArgs.safeParse(rawArgs ?? {});
+        const parsed = SearchEntityArgs.safeParse(args);
         if (!parsed.success) return invalidInputResult(name, parsed.error);
         const catalog = loadCatalog(DEFAULT_YEAR);
         const res = searchEntities(catalog, {
@@ -266,7 +437,7 @@ async function callTool(
       }
 
       case "get_overview": {
-        const parsed = GetOverviewArgs.safeParse(rawArgs ?? {});
+        const parsed = GetOverviewArgs.safeParse(args);
         if (!parsed.success) return invalidInputResult(name, parsed.error);
         const res = await getAvance({
           entity: parsed.data.entity,
@@ -326,7 +497,7 @@ async function callTool(
       }
 
       case "query_budget": {
-        const parsed = QueryBudgetArgs.safeParse(rawArgs ?? {});
+        const parsed = QueryBudgetArgs.safeParse(args);
         if (!parsed.success) return invalidInputResult(name, parsed.error);
 
         // 2D Cross-tab: by = [dimA, dimB]
@@ -498,7 +669,7 @@ async function callTool(
       }
 
       case "compare_entities": {
-        const parsed = CompareEntitiesArgs.safeParse(rawArgs ?? {});
+        const parsed = CompareEntitiesArgs.safeParse(args);
         if (!parsed.success) return invalidInputResult(name, parsed.error);
         const res = await compareEntities({
           ...parsed.data,
@@ -546,7 +717,7 @@ async function callTool(
       }
 
       case "query_series": {
-        const parsed = QuerySeriesArgs.safeParse(rawArgs ?? {});
+        const parsed = QuerySeriesArgs.safeParse(args);
         if (!parsed.success) return invalidInputResult(name, parsed.error);
 
         if (parsed.data.by) {
@@ -641,7 +812,7 @@ async function callTool(
       }
 
       case "project_alerts": {
-        const parsed = ProjectAlertsArgs.safeParse(rawArgs ?? {});
+        const parsed = ProjectAlertsArgs.safeParse(args);
         if (!parsed.success) return invalidInputResult(name, parsed.error);
         const res = await getProjectAlerts({
           ...parsed.data,
@@ -682,7 +853,7 @@ async function callTool(
       }
 
       case "get_project": {
-        const parsed = GetProjectArgs.safeParse(rawArgs ?? {});
+        const parsed = GetProjectArgs.safeParse(args);
         if (!parsed.success) return invalidInputResult(name, parsed.error);
         const res = await getProjectByCui(parsed.data);
         assertNotAborted(runtime.signal);
@@ -729,7 +900,7 @@ async function callTool(
       }
 
       case "list_catalog": {
-        const parsed = ListCatalogArgs.safeParse(rawArgs ?? {});
+        const parsed = ListCatalogArgs.safeParse(args);
         if (!parsed.success) return invalidInputResult(name, parsed.error);
         const res = listCatalogDimension(
           parsed.data.kind,
@@ -758,7 +929,7 @@ async function callTool(
       }
 
       case "server_status": {
-        const parsed = ServerStatusArgs.safeParse(rawArgs ?? {});
+        const parsed = ServerStatusArgs.safeParse(args);
         if (!parsed.success) return invalidInputResult(name, parsed.error);
         const year = parsed.data.year ?? DEFAULT_YEAR;
         const doctor = await runDoctor({ full: parsed.data.full, year });
@@ -810,7 +981,7 @@ async function callTool(
       }
 
       case "get_methodology": {
-        const parsed = GetMethodologyArgs.safeParse(rawArgs ?? {});
+        const parsed = GetMethodologyArgs.safeParse(args);
         if (!parsed.success) return invalidInputResult(name, parsed.error);
         const doc = getMethodologyDoc(parsed.data.doc);
         return {
@@ -819,13 +990,22 @@ async function callTool(
         };
       }
 
+      case "submit_feedback": {
+        const parsed = SubmitFeedbackArgs.safeParse(args);
+        if (!parsed.success) return invalidInputResult(name, parsed.error);
+        return await runSubmitFeedback(parsed.data, runtime.feedbackHandler);
+      }
+
       default:
-        throw new ProtocolError(-32602, `Unknown tool: ${name}`, { name });
+        throw new ProtocolError(-32602, `Unknown tool: ${name}`, {
+          name,
+          param: "name",
+        });
     }
   } catch (err) {
     if (err instanceof ProtocolError) throw err;
     if (runtime.signal?.aborted) throw err;
-    return toolErrorResult(err);
+    return toolErrorResult(err, name);
   }
 }
 

@@ -4,6 +4,7 @@ export * from "./catalog.ts";
 export * from "./dimensions.ts";
 export * from "./errors.ts";
 export * from "./export-store.ts";
+export * from "./feedback.ts";
 export * from "./panel.ts";
 export * from "./parse.ts";
 export * from "./query.ts";

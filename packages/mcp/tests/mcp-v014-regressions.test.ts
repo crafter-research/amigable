@@ -167,10 +167,10 @@ describe("v0.1.4 regressions: fuzzy typos, provias, aliases, Cusco ranking, hist
     expect(res.warnings.some((w) => w.code === "PARTIAL_MONTH_YOY")).toBe(true);
   });
 
-  test("MCP exposes outputSchema on all 10 tools, prompts/list+get, verifiable amigable://evidence/{sha256}, and CORS headers", async () => {
+  test("MCP exposes outputSchema on all 11 tools (10 de consulta + submit_feedback), prompts/list+get, verifiable amigable://evidence/{sha256}, and CORS headers", async () => {
     const session = new McpSession();
 
-    // 1. outputSchema on all 10 tools
+    // 1. outputSchema on all 11 tools
     const list = await dispatchMcpRequest(session, "tools/list", {
       _meta: MODERN_META,
     });
@@ -178,7 +178,7 @@ describe("v0.1.4 regressions: fuzzy typos, provias, aliases, Cusco ranking, hist
       name: string;
       outputSchema?: Record<string, unknown>;
     }>;
-    expect(tools.length).toBe(10);
+    expect(tools.length).toBe(11);
     for (const t of tools) {
       expect(t.outputSchema?.type).toBe("object");
     }

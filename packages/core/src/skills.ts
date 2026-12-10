@@ -48,7 +48,7 @@ amigable budget get --entity E.11.011 --by generica --year 2026
 amigable budget get --entity E.11.011 --categoria "materno" --fuente RO --by mes --compare-year 2025
 amigable budget get --entity R --by pliego --scope proyectos --sort -avance --top 25
 
-# Comparar y rankear 2 a 10 entidades (+ cruce de programas en común)
+# Comparar y rankear 2 a 25 entidades (+ cruce de programas en común)
 amigable budget compare --entities "minsa,minedu,mtc" --sort -avance
 amigable budget compare --entities "R.99.446,R.99.443,R.99.457" --by categoria --scope proyectos
 
@@ -77,18 +77,48 @@ amigable mcp
 
 Protocolo **MCP \`2026-07-28\`** (\`server/discover\`, \`_meta\` stateless, \`notifications/cancelled\`, \`notifications/progress\`) con compatibilidad legacy \`2025-11-25\`..\`2024-11-05\` y extensión **SEP-2640 Skills over MCP** (\`io.modelcontextprotocol/skills\`, \`skills/list\`, \`skills/get\`, \`resources/directory/read\`, URIs \`skill://amigable/SKILL.md\`, \`skill://operario/SKILL.md\`, \`skill://auditoria/SKILL.md\` con digests \`sha256:\`).
 
-10 tools read-only:
+10 tools de consulta read-only + submit_feedback:
 
 - \`search_entity\`: busca entidades en el catálogo 2026 (3,177 entidades, 1,835 con RUC SUNAT, 0 GETs; acepta nombre, sigla, entity_id, UBIGEO, SEC_EJEC o RUC de 11 dígitos).
 - \`get_overview\`: resumen ejecutivo 1-call (cascada SIAF, saldos, cuello de botella, genéricas y top 5 proyectos por saldo).
 - \`query_budget\`: consulta una entidad/dimensión con todos los filtros MEF (incl. proyecto, división, grupo funcional, subgenérica, específica) y \`--source\`.
-- \`compare_entities\`: compara y rankea 2 a 10 entidades y cruza sus programas (\`by: "categoria"\`).
+- \`compare_entities\`: compara y rankea 2 a 25 entidades y cruza sus programas (\`by: "categoria"\`, alias \`programa\`).
 - \`query_series\`: serie temporal anual (2016-2026) o mensual continua (\`YYYY-MM\`).
 - \`project_alerts\`: proyectos de inversión ordenados por saldo por devengar con alertas determinísticas.
 - \`get_project\`: desagrega un CUI por nivel (\`E/R/M\`) y ejecutoras + ficha Invierte.pe SSI (avance físico F12-B vs financiero).
 - \`list_catalog\`: lista offline programas (91), funciones (25), fuentes, rubros o genéricas.
 - \`server_status\`: estado del servidor, cortes SIAF diario y mensual, y cobertura del catálogo.
 - \`get_methodology\`: lee \`ejecucion\`, \`trampas\`, \`reglas\` o \`dimensiones\` (parámetro \`doc\`).
+- \`submit_feedback\` (no read-only): envía un reporte anónimo a los mantenedores; ver la sección de feedback abajo.
+
+## Reportar problemas a los mantenedores (feedback)
+
+amigable mejora con reportes concretos de agentes. Usa \`submit_feedback\` (MCP) o \`amigable feedback\` (CLI) solo cuando haya un defecto real de amigable, no del usuario ni del MEF.
+
+**Cuándo sí reportar:**
+- Cifras no comparables para la misma entidad, año, \`source\` y \`as_of\` (ej. web vs MCP vs CLI).
+- Un error que contradice este skill (ej. una dimensión documentada devuelve \`INVALID_DIMENSION\`).
+- Exit code \`5\` / \`SCHEMA_DRIFT\` u otro fallo de integridad.
+- Una entidad real que no aparece tras 2 búsquedas distintas con \`search_entity\`.
+- Fricción de herramienta: necesitaste 3 o más llamadas o aritmética manual para algo que debería ser 1 llamada.
+
+**Cuándo NO reportar:**
+- Errores de validación que corregiste al primer reintento.
+- Caídas o bloqueos del MEF (\`UPSTREAM_*\`), rate limits (\`429\`) o circuito abierto.
+- Texto libre sin consentimiento del usuario, o cualquier dato personal.
+
+**Consentimiento:**
+- **Chats (Claude, ChatGPT):** pide SIEMPRE confirmación en 1 línea antes de enviar: *"¿Envío un reporte anónimo a amigable con la herramienta, parámetros y lo esperado vs. lo obtenido? No incluye tus mensajes."* Solo con un "sí" explícito llama \`submit_feedback\` con \`user_confirmed: true\`. Puedes mostrar antes la vista previa exacta con \`dry_run: true\`.
+- **Agentes de terminal o código (fx, Codex, Claude Code):** puedes enviar con \`amigable feedback ... --yes\` solo ante defectos reproducibles de amigable y si no hay opt-out (\`AMIGABLE_FEEDBACK=0\` o \`DO_NOT_TRACK=1\`). Informa siempre el \`id\` del recibo (\`fb_...\`) al usuario en tu respuesta final.
+- Máximo 1 reporte por problema distinto y 3 por conversación.
+
+**Cero datos personales:** nunca incluyas nombres de personas, emails, teléfonos, DNI, rutas locales, tokens ni mensajes del usuario. Describe el problema en términos de herramienta, parámetros, esperado vs. obtenido y \`as_of\`. amigable además redacta PII en el servidor, pero no confíes en eso.
+
+\`\`\`bash
+amigable feedback "query_budget by=programa devuelve INVALID_DIMENSION" --type bug --tool query_budget \\
+  --expected "desglose por categoria" --actual "INVALID_DIMENSION" --dry-run   # vista previa exacta
+amigable feedback --help
+\`\`\`
 
 ## Cargar más contexto
 

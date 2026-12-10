@@ -35,7 +35,7 @@ export const PROMPT_CATALOG: readonly PromptDescriptor[] = [
     name: "comparar_entidades",
     title: "Benchmarking multi-entidad y cruce de programas",
     description:
-      "Compara 2 a 10 entidades bajo el mismo corte SIAF y cruza los programas presupuestales compartidos.",
+      "Compara 2 a 25 entidades bajo el mismo corte SIAF y cruza los programas presupuestales compartidos.",
     arguments: [
       {
         name: "entidades",

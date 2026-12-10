@@ -1,3 +1,4 @@
+import { clientIpFrom, mcpFeedbackHandler } from "@/lib/server/feedback-relay";
 import {
   getCircuitRetryAfterSec,
   isUpstreamCircuitOpen,
@@ -10,10 +11,15 @@ import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const preferredRegion = ["gru1"];
-export const maxDuration = 30;
+// Headroom above query_series p95 (~25.5s) on Vercel Pro.
+export const maxDuration = 60;
 export const dynamic = "force-dynamic";
 
 const MAX_MCP_BODY_BYTES = 64 * 1024; // 64 KiB cap on public cloud endpoint
+
+// Synthetic-probe detection only affects telemetry; rate limits (middleware),
+// body caps and the circuit breaker below apply to every request equally.
+const SYNTHETIC_POLICY = "drop" as const;
 
 export async function POST(req: Request) {
   const cl = Number(req.headers.get("content-length") ?? "0");
@@ -65,7 +71,9 @@ export async function POST(req: Request) {
       txt.includes('"project_alerts"') ||
       txt.includes('"get_project"')
     ) {
-      recordMcpCircuitBreakerSpan(req, txt);
+      recordMcpCircuitBreakerSpan(req, txt, {
+        syntheticPolicy: SYNTHETIC_POLICY,
+      });
       return NextResponse.json(
         {
           jsonrpc: "2.0",
@@ -93,17 +101,24 @@ export async function POST(req: Request) {
     headers: req.headers,
     body: buf,
   });
-  return handleMcpWebRequest(forwarded);
+  return handleMcpWebRequest(forwarded, {
+    feedbackHandler: mcpFeedbackHandler(clientIpFrom(req)),
+    syntheticPolicy: SYNTHETIC_POLICY,
+  });
 }
 
 export async function GET(req: Request) {
-  return handleMcpWebRequest(req);
+  const accept = req.headers.get("accept") ?? "";
+  if (accept.includes("text/html") && !accept.includes("text/event-stream")) {
+    return NextResponse.redirect(new URL("/conectar", req.url), 307);
+  }
+  return handleMcpWebRequest(req, { syntheticPolicy: SYNTHETIC_POLICY });
 }
 
 export async function DELETE(req: Request) {
-  return handleMcpWebRequest(req);
+  return handleMcpWebRequest(req, { syntheticPolicy: SYNTHETIC_POLICY });
 }
 
 export async function OPTIONS(req: Request) {
-  return handleMcpWebRequest(req);
+  return handleMcpWebRequest(req, { syntheticPolicy: SYNTHETIC_POLICY });
 }

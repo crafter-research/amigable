@@ -16,6 +16,12 @@ import {
   searchEntities,
 } from "../../core/src/index.ts";
 import type { AmigableEnvelope } from "../../core/src/types.ts";
+import { type FeedbackHandler, runSubmitFeedback } from "./mcp-feedback.ts";
+import {
+  COMPARE_MAX_ENTITIES,
+  SUBMIT_FEEDBACK_DESCRIPTION,
+  SubmitFeedbackArgs,
+} from "./mcp-tools-schema.ts";
 
 function decToHuman(dec: string | null): string {
   if (dec === null) return "n/a";
@@ -119,10 +125,12 @@ function errorResult(err: unknown) {
   };
 }
 
-export function createAmigableMcpServer(): McpServer {
+export function createAmigableMcpServer(
+  opts: { feedbackHandler?: FeedbackHandler } = {},
+): McpServer {
   const server = new McpServer({
     name: "amigable-presupuesto-peru",
-    version: "0.1.10",
+    version: "0.2.0",
   });
 
   // 4 MCP resources (single source of truth from methodology/*.md)
@@ -479,16 +487,15 @@ export function createAmigableMcpServer(): McpServer {
   server.registerTool(
     "compare_entities",
     {
-      title: "Comparar y rankear 2 a 10 entidades y sus programas (MEF)",
-      description:
-        "Compara entre 2 y 10 entidades publicas lado a lado en el mismo corte SIAF (rankeadas por avance, PIM, devengado o saldo) y opcionalmente cruza sus programas/categorias presupuestales o genericas en comun.",
+      title: `Comparar y rankear 2 a ${COMPARE_MAX_ENTITIES} entidades y sus programas (MEF)`,
+      description: `Compara entre 2 y ${COMPARE_MAX_ENTITIES} entidades publicas lado a lado en el mismo corte SIAF (rankeadas por avance, PIM, devengado o saldo) y opcionalmente cruza sus programas/categorias presupuestales o genericas en comun.`,
       inputSchema: {
         entities: z
           .array(z.string().min(1))
           .min(2)
-          .max(10)
+          .max(COMPARE_MAX_ENTITIES)
           .describe(
-            "Lista de 2 a 10 entity_id o nombres unicos (ej. ['minsa','minedu','mtc'])",
+            `Lista de 2 a ${COMPARE_MAX_ENTITIES} entity_id o nombres unicos (ej. ['minsa','minedu','mtc'])`,
           ),
         year: z
           .number()
@@ -502,17 +509,10 @@ export function createAmigableMcpServer(): McpServer {
           .optional()
           .describe("Fuente MEF: diario o mensual"),
         by: z
-          .enum([
-            "categoria",
-            "funcion",
-            "generica",
-            "fuente",
-            "rubro",
-            "ubicacion",
-          ])
+          .string()
           .optional()
           .describe(
-            "Opcional: cruzar matriz por programa/categoria, funcion, generica, fuente o rubro",
+            "Opcional: cruzar matriz por categoria (programa), funcion, generica, fuente, rubro o ubicacion",
           ),
         filters: z
           .object({
@@ -664,6 +664,34 @@ export function createAmigableMcpServer(): McpServer {
           content: [{ type: "text", text: lines.join("\n") }],
           structuredContent: res as unknown as Record<string, unknown>,
           _meta: { "pe.crafter.amigable/provenance": res.provenance },
+        };
+      } catch (err) {
+        return errorResult(err);
+      }
+    },
+  );
+
+  server.registerTool(
+    "submit_feedback",
+    {
+      title: "Reportar un problema de amigable a los mantenedores (anonimo)",
+      description: SUBMIT_FEEDBACK_DESCRIPTION,
+      inputSchema: SubmitFeedbackArgs.shape,
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+    },
+    async (args) => {
+      try {
+        return (await runSubmitFeedback(
+          args,
+          opts.feedbackHandler,
+        )) as unknown as {
+          content: Array<{ type: "text"; text: string }>;
+          structuredContent?: Record<string, unknown>;
         };
       } catch (err) {
         return errorResult(err);

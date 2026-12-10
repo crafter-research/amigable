@@ -1,5 +1,10 @@
 import { z } from "zod";
 import {
+  DIMENSION_KEYS,
+  FEEDBACK_IMPACTS,
+  FEEDBACK_LIMITS,
+  FEEDBACK_TOOL_NAMES,
+  FEEDBACK_TYPES,
   MAX_SUPPORTED_YEAR,
   METHODOLOGY_DOCS,
   MIN_SUPPORTED_YEAR,
@@ -12,11 +17,32 @@ export interface ToolDescriptor {
   inputSchema: Record<string, unknown>;
   outputSchema: Record<string, unknown>;
   annotations: {
-    readOnlyHint: true;
-    idempotentHint: true;
+    readOnlyHint: boolean;
+    destructiveHint?: boolean;
+    idempotentHint: boolean;
     openWorldHint: boolean;
   };
 }
+
+/** Core hard cap enforced by compareEntities (packages/core/src/analytics.ts). */
+export const COMPARE_MAX_ENTITIES = 25;
+
+export const COMPARE_BY_DIMENSIONS = [
+  "categoria",
+  "funcion",
+  "generica",
+  "fuente",
+  "rubro",
+  "ubicacion",
+] as const;
+
+const BY_CONTEXT_RULE =
+  "No uses una dimensión ya fijada por la entidad (ej. entity municipalidad + by=municipalidad, o pliego + by=pliego).";
+
+const BY_ALIAS_HINT =
+  "Acepta alias en español: programa→categoria, unidad ejecutora→ejecutora, region→departamento, plurales y tildes.";
+
+export const BY_DIMENSIONS_DESCRIPTION = `Dimensiones válidas: ${DIMENSION_KEYS.join(", ")}. ${BY_ALIAS_HINT} ${BY_CONTEXT_RULE}`;
 
 const STANDARD_ENVELOPE_OUTPUT_SCHEMA: Record<string, unknown> = {
   type: "object",
@@ -192,6 +218,20 @@ export const GetOverviewArgs = z
   })
   .strict();
 
+const SUBMIT_FEEDBACK_OUTPUT_SCHEMA: Record<string, unknown> = {
+  type: "object",
+  properties: {
+    ok: { type: "boolean" },
+    schemaVersion: { type: "string" },
+    dry_run: { type: "boolean" },
+    id: { type: "string" },
+    status: { type: "string" },
+    count: { type: "integer" },
+    payload: { type: "object" },
+  },
+  required: ["ok"],
+};
+
 export const QueryBudgetArgs = z
   .object({
     entity: z.string().optional(),
@@ -223,7 +263,7 @@ export const QueryBudgetArgs = z
 
 export const CompareEntitiesArgs = z
   .object({
-    entities: z.array(z.string().min(1)).min(2).max(25),
+    entities: z.array(z.string().min(1)).min(2).max(COMPARE_MAX_ENTITIES),
     year: z
       .number()
       .int()
@@ -231,16 +271,7 @@ export const CompareEntitiesArgs = z
       .max(MAX_SUPPORTED_YEAR)
       .optional(),
     source: z.enum(["diario", "mensual"]).optional(),
-    by: z
-      .enum([
-        "categoria",
-        "funcion",
-        "generica",
-        "fuente",
-        "rubro",
-        "ubicacion",
-      ])
-      .optional(),
+    by: z.string().min(1).optional(),
     filters: FullFiltersZod.optional(),
     scope: z.enum(["todo", "actividades", "proyectos"]).optional(),
     sort: z.string().optional(),
@@ -334,6 +365,27 @@ export const GetMethodologyArgs = z
     doc: z.enum(["ejecucion", "trampas", "reglas", "dimensiones"]).optional(),
   })
   .strict();
+
+export const SubmitFeedbackArgs = z
+  .object({
+    type: z.enum(FEEDBACK_TYPES),
+    note: z.string().min(FEEDBACK_LIMITS.noteMin).max(FEEDBACK_LIMITS.noteMax),
+    tool: z.enum(FEEDBACK_TOOL_NAMES).optional(),
+    task: z.string().max(FEEDBACK_LIMITS.taskMax).optional(),
+    expected: z.string().max(FEEDBACK_LIMITS.expectedMax).optional(),
+    actual: z.string().max(FEEDBACK_LIMITS.actualMax).optional(),
+    impact: z.enum(FEEDBACK_IMPACTS).optional(),
+    query_context: z.record(z.unknown()).optional(),
+    error_code: z.string().max(64).optional(),
+    as_of: z.string().max(40).optional(),
+    model: z.string().max(80).optional(),
+    user_confirmed: z.boolean(),
+    dry_run: z.boolean().optional(),
+  })
+  .strict();
+
+export const SUBMIT_FEEDBACK_DESCRIPTION =
+  "Envía un reporte anónimo a los mantenedores de amigable cuando detectes un defecto real de amigable (cifras no comparables con igual entidad/año/source/as_of, error que contradice el skill, exit 5 / SCHEMA_DRIFT, entidad real faltante tras 2 búsquedas, o fricción de herramienta). En chats pide antes confirmación en 1 línea al usuario y envía solo con user_confirmed: true; usa dry_run: true para mostrar la vista previa exacta. Campos enviados: schema, app, appVersion, surface, type, tool, note, task, expected, actual, impact, queryContext (solo parámetros conocidos del tool, sanitizados), errorCode, asOf, model, userConfirmed. No incluye mensajes del usuario ni datos personales: emails, teléfonos, DNI, URLs no MEF, tokens y rutas locales se redactan. No reportes errores de validación corregidos al reintentar, caídas del MEF (UPSTREAM_*) ni rate limits. Máximo 1 reporte por problema y 3 por conversación.";
 
 export const TOOL_CATALOG: readonly ToolDescriptor[] = [
   {
@@ -429,8 +481,7 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
               maxItems: 2,
             },
           ],
-          description:
-            "Dimensión 1D (generica, fuente, rubro, funcion, division, grupo_funcional, categoria, proyecto, meta [con cantidad/unidad/avance físico], subgenerica, especifica, mes, trimestre, nivel, sector, pliego, ejecutora, municipalidad, departamento, provincia, ubicacion) o cruce 2D en formato largo ej. ['pliego','generica'].",
+          description: `Dimensión 1D o cruce 2D en formato largo (ej. ['pliego','generica']); 'meta' incluye cantidad/unidad/avance físico. ${BY_DIMENSIONS_DESCRIPTION}`,
         },
         filters: FULL_FILTERS_JSON_SCHEMA,
         scope: { type: "string", enum: ["todo", "actividades", "proyectos"] },
@@ -464,6 +515,8 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
           type: "integer",
           minimum: MIN_SUPPORTED_YEAR,
           maximum: MAX_SUPPORTED_YEAR,
+          description:
+            "Año a comparar (con by='mes' genera curva acumulada y brecha en pp). También se acepta compare_year.",
         },
       },
       additionalProperties: false,
@@ -477,9 +530,8 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
   },
   {
     name: "compare_entities",
-    title: "Comparar y rankear 2 a 10 entidades y sus programas (MEF)",
-    description:
-      "Compara entre 2 y 10 entidades públicas lado a lado bajo el mismo corte SIAF y opcionalmente cruza sus programas presupuestales, funciones o genéricas en común.",
+    title: `Comparar y rankear 2 a ${COMPARE_MAX_ENTITIES} entidades y sus programas (MEF)`,
+    description: `Compara entre 2 y ${COMPARE_MAX_ENTITIES} entidades públicas lado a lado bajo el mismo corte SIAF y opcionalmente cruza sus programas presupuestales, funciones o genéricas en común.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -487,7 +539,8 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
           type: "array",
           items: { type: "string", minLength: 1 },
           minItems: 2,
-          maxItems: 25,
+          maxItems: COMPARE_MAX_ENTITIES,
+          description: `2 a ${COMPARE_MAX_ENTITIES} entity_id, RUC o nombres únicos (ej. ['minsa','minedu']). También se acepta un texto separado por comas ('minsa,minedu').`,
         },
         year: {
           type: "integer",
@@ -497,14 +550,8 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
         source: { type: "string", enum: ["diario", "mensual"] },
         by: {
           type: "string",
-          enum: [
-            "categoria",
-            "funcion",
-            "generica",
-            "fuente",
-            "rubro",
-            "ubicacion",
-          ],
+          description: `Dimensión común para cruzar: ${COMPARE_BY_DIMENSIONS.join(", ")} (acepta alias como programa→categoria o genéricas→generica).`,
+          examples: [...COMPARE_BY_DIMENSIONS],
         },
         filters: FULL_FILTERS_JSON_SCHEMA,
         scope: { type: "string", enum: ["todo", "actividades", "proyectos"] },
@@ -544,8 +591,7 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
         source: { type: "string", enum: ["diario", "mensual"] },
         by: {
           type: "string",
-          description:
-            "Desglose opcional en formato panel largo (pliego, ejecutora, generica, categoria, funcion, fuente, rubro, meta, etc.) en una sola llamada.",
+          description: `Desglose opcional en formato panel largo en una sola llamada. ${BY_DIMENSIONS_DESCRIPTION}`,
         },
         cursor: {
           type: "string",
@@ -706,6 +752,82 @@ export const TOOL_CATALOG: readonly ToolDescriptor[] = [
       readOnlyHint: true,
       idempotentHint: true,
       openWorldHint: false,
+    },
+  },
+  {
+    name: "submit_feedback",
+    title: "Reportar un problema de amigable a los mantenedores (anónimo)",
+    description: SUBMIT_FEEDBACK_DESCRIPTION,
+    inputSchema: {
+      type: "object",
+      properties: {
+        type: {
+          type: "string",
+          enum: [...FEEDBACK_TYPES],
+          description:
+            "data_quality (cifras dudosas), bug, friction (herramienta incómoda) o feature.",
+        },
+        note: {
+          type: "string",
+          minLength: FEEDBACK_LIMITS.noteMin,
+          maxLength: FEEDBACK_LIMITS.noteMax,
+          description:
+            "Descripción técnica del problema (sin datos personales ni mensajes del usuario).",
+        },
+        tool: {
+          type: "string",
+          enum: [...FEEDBACK_TOOL_NAMES],
+          description: "Tool de consulta involucrado.",
+        },
+        task: {
+          type: "string",
+          maxLength: FEEDBACK_LIMITS.taskMax,
+          description: "Qué intentabas lograr, en 1 línea.",
+        },
+        expected: {
+          type: "string",
+          maxLength: FEEDBACK_LIMITS.expectedMax,
+        },
+        actual: { type: "string", maxLength: FEEDBACK_LIMITS.actualMax },
+        impact: {
+          type: "string",
+          enum: [...FEEDBACK_IMPACTS],
+          description: "Default: minor.",
+        },
+        query_context: {
+          type: "object",
+          description:
+            "Argumentos del tool que falló (entity, year, by, filters, etc.). Se descartan claves desconocidas y textos largos.",
+        },
+        error_code: {
+          type: "string",
+          description: "Código de error devuelto (ej. INVALID_DIMENSION).",
+        },
+        as_of: {
+          type: "string",
+          description: "provenance.as_of de la respuesta involucrada.",
+        },
+        model: { type: "string", description: "Modelo del agente (opcional)." },
+        user_confirmed: {
+          type: "boolean",
+          description:
+            "true solo si el usuario aceptó explícitamente el envío. Si es false (y no es dry_run) no se envía nada.",
+        },
+        dry_run: {
+          type: "boolean",
+          description:
+            "true devuelve la vista previa exacta del payload sanitizado sin enviarlo.",
+        },
+      },
+      required: ["type", "note", "user_confirmed"],
+      additionalProperties: false,
+    },
+    outputSchema: SUBMIT_FEEDBACK_OUTPUT_SCHEMA,
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
     },
   },
 ];

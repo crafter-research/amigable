@@ -221,12 +221,12 @@ describe("QA regressions: totals, dimension guards, strict MCP validation, RUC, 
   test("Bug 3 & 4: MCP strict validation returns isError (not -32602), EsSalud nextSteps uses doc, and RUC resolves offline", async () => {
     const session = new McpSession();
 
-    // 1. tools/list now advertises 10 tools with titles
+    // 1. tools/list advertises 10 query tools + submit_feedback with titles
     const list = await dispatchMcpRequest(session, "tools/list", {
       _meta: MODERN_META,
     });
     const tools = list.tools as Array<{ name: string; title: string }>;
-    expect(tools.length).toBe(10);
+    expect(tools.length).toBe(11);
     expect(tools.map((t) => t.name)).toContain("get_overview");
     expect(tools.map((t) => t.name)).toContain("list_catalog");
     expect(tools.map((t) => t.name)).toContain("server_status");

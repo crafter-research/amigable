@@ -297,40 +297,175 @@ export function validateYear(year: number): void {
   }
 }
 
+export const DIMENSION_KEYS = Object.keys(DIMENSIONS) as DimensionKey[];
+
+// Ambiguous terms (entidad, partida, inversion) are intentionally NOT aliased:
+// they map to several MEF dimensions or collide with genérica aliases.
+export const DIMENSION_ALIASES: Readonly<Record<string, DimensionKey>> = {
+  programa: "categoria",
+  programas: "categoria",
+  programa_presupuestal: "categoria",
+  programas_presupuestales: "categoria",
+  pp: "categoria",
+  categorias: "categoria",
+  categoria_presupuestal: "categoria",
+  cat: "categoria",
+  unidad_ejecutora: "ejecutora",
+  unidades_ejecutoras: "ejecutora",
+  ue: "ejecutora",
+  ejecutoras: "ejecutora",
+  pliegos: "pliego",
+  sectores: "sector",
+  funciones: "funcion",
+  func: "funcion",
+  divisiones: "division",
+  division_funcional: "division",
+  grupo: "grupo_funcional",
+  grupos: "grupo_funcional",
+  grupos_funcionales: "grupo_funcional",
+  genericas: "generica",
+  generica_gasto: "generica",
+  generica_de_gasto: "generica",
+  gen: "generica",
+  subgenericas: "subgenerica",
+  sub_generica: "subgenerica",
+  sub_genericas: "subgenerica",
+  subgen: "subgenerica",
+  especificas: "especifica",
+  esp: "especifica",
+  fuentes: "fuente",
+  fuente_financiamiento: "fuente",
+  fuente_de_financiamiento: "fuente",
+  ff: "fuente",
+  rubros: "rubro",
+  proyectos: "proyecto",
+  obras: "proyecto",
+  proyectos_inversion: "proyecto",
+  proyectos_de_inversion: "proyecto",
+  proy: "proyecto",
+  cui: "proyecto",
+  metas: "meta",
+  meta_fisica: "meta",
+  sec_func: "meta",
+  meses: "mes",
+  mensual: "mes",
+  trimestres: "trimestre",
+  trimestral: "trimestre",
+  trim: "trimestre",
+  departamentos: "departamento",
+  region: "departamento",
+  regiones: "departamento",
+  dep: "departamento",
+  dpto: "departamento",
+  provincias: "provincia",
+  municipalidades: "municipalidad",
+  municipios: "municipalidad",
+  distritos: "municipalidad",
+  muni: "municipalidad",
+  mancomunidades: "mancomunidad",
+  nivel_gobierno: "nivel",
+  nivel_de_gobierno: "nivel",
+  niveles: "nivel",
+  gobierno: "nivel",
+  territorio: "ubicacion",
+};
+
+export function normalizeDimensionInput(raw: string): string {
+  return raw
+    .trim()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[\s-]+/g, "_")
+    .toLowerCase();
+}
+
+export function levenshtein(a: string, b: string): number {
+  if (a === b) return 0;
+  if (a.length === 0) return b.length;
+  if (b.length === 0) return a.length;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const curr = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(
+        (prev[j] ?? 0) + 1,
+        (curr[j - 1] ?? 0) + 1,
+        (prev[j - 1] ?? 0) + cost,
+      );
+    }
+    prev = curr;
+  }
+  return prev[b.length] ?? Math.max(a.length, b.length);
+}
+
+/**
+ * Closest candidate within `maxDistance` edits (default: 1 for inputs of
+ * <= 4 chars, otherwise 2). Returns undefined when nothing is close enough.
+ */
+export function suggestClosest(
+  input: string,
+  candidates: readonly string[],
+  maxDistance?: number,
+): string | undefined {
+  const limit = maxDistance ?? (input.length <= 4 ? 1 : 2);
+  let best: { value: string; dist: number } | undefined;
+  for (const candidate of candidates) {
+    const dist = levenshtein(input, candidate);
+    if (dist > limit) continue;
+    if (!best || dist < best.dist) best = { value: candidate, dist };
+  }
+  return best?.value;
+}
+
+export function suggestDimensionKey(raw: string): DimensionKey | undefined {
+  const norm = normalizeDimensionInput(raw);
+  const hit = suggestClosest(norm, [
+    ...DIMENSION_KEYS,
+    ...Object.keys(DIMENSION_ALIASES),
+  ]);
+  if (!hit) return undefined;
+  return hit in DIMENSIONS
+    ? (hit as DimensionKey)
+    : DIMENSION_ALIASES[hit as keyof typeof DIMENSION_ALIASES];
+}
+
 export function parseDimensionKey(input: string): DimensionKey {
-  const norm = input.trim().toLowerCase();
+  const norm = normalizeDimensionInput(input);
   if (norm in DIMENSIONS) {
     return norm as DimensionKey;
   }
-  const shortcuts: Record<string, DimensionKey> = {
-    metas: "meta",
-    meta_fisica: "meta",
-    sec_func: "meta",
-    region: "departamento",
-    regiones: "departamento",
-    dep: "departamento",
-    dpto: "departamento",
-    muni: "municipalidad",
-    proy: "proyecto",
-    cui: "proyecto",
-    cat: "categoria",
-    func: "funcion",
-    gen: "generica",
-    subgen: "subgenerica",
-    esp: "especifica",
-    territorio: "ubicacion",
-    trim: "trimestre",
-  };
-  const mapped = shortcuts[norm];
+  const mapped = DIMENSION_ALIASES[norm];
   if (mapped) return mapped;
+  const suggestion = suggestDimensionKey(input);
   throw new AmigableError({
     code: "INVALID_DIMENSION",
-    message: `Dimensión desconocida: "${input}".`,
+    message: suggestion
+      ? `Dimensión desconocida: "${input}". ¿Quisiste decir "${suggestion}"?`
+      : `Dimensión desconocida: "${input}". Usa una de: ${DIMENSION_KEYS.join(", ")}.`,
     exitCode: 2,
     details: {
       input,
-      valid_dimensions: Object.keys(DIMENSIONS),
+      param: "by",
+      ...(suggestion ? { suggestion } : {}),
+      valid_dimensions: DIMENSION_KEYS,
     },
+    nextSteps: [
+      ...(suggestion
+        ? [
+            {
+              why: `Reintentar con la dimensión sugerida "${suggestion}"`,
+              cli: `amigable budget get --by ${suggestion}`,
+              mcp: { tool: "query_budget", arguments: { by: suggestion } },
+            },
+          ]
+        : []),
+      {
+        why: "Ver las dimensiones válidas y sus alias",
+        cli: "amigable methodology dimensiones",
+        mcp: { tool: "get_methodology", arguments: { doc: "dimensiones" } },
+      },
+    ],
   });
 }
 

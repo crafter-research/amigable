@@ -1,22 +1,30 @@
 #!/usr/bin/env node
 import { writeFileSync } from "node:fs";
+import { createInterface } from "node:readline/promises";
 import { Command } from "commander";
 import {
   AMIGABLE_VERSION,
   AmigableError,
   DEFAULT_YEAR,
+  FEEDBACK_IMPACTS,
+  FEEDBACK_TOOL_NAMES,
+  FEEDBACK_TYPES,
+  type FeedbackInput,
   buildNavegarQuery,
   compareEntities,
   defaultTransport,
+  feedbackEndpoint,
   getAvance,
   getBundledSkill,
   getCliSchema,
   getMethodologyDoc,
   getProjectAlerts,
   getProjectByCui,
+  isFeedbackDisabled,
   listBundledSkills,
   listCatalogDimension,
   loadCatalog,
+  normalizeFeedbackInput,
   parseDimensionKey,
   parseSortSpec,
   queryBudget,
@@ -25,6 +33,7 @@ import {
   resolveEntityOrThrow,
   runDoctor,
   searchEntities,
+  submitFeedbackToEndpoint,
   syncCatalogSnapshot,
 } from "../../core/src/index.ts";
 import type {
@@ -207,6 +216,7 @@ Ejemplos rápidos:
   $ amigable skills get core
   $ amigable doctor --full
   $ amigable mcp
+  $ amigable feedback --help
 `,
   );
 
@@ -512,11 +522,11 @@ budgetCmd
 budgetCmd
   .command("compare")
   .description(
-    "Compara 2 a 10 entidades lado a lado y cruza sus programas/dimensiones (--by categoria|generica|funcion)",
+    "Compara 2 a 25 entidades lado a lado y cruza sus programas/dimensiones (--by categoria|generica|funcion)",
   )
   .requiredOption(
     "--entities <csv>",
-    "Lista de 2 a 10 entidades separadas por coma (ej. 'minsa,minedu,mtc' o IDs)",
+    "Lista de 2 a 25 entidades separadas por coma (ej. 'minsa,minedu,mtc' o IDs)",
   )
   .option("-y, --year <year>", "Año fiscal 2016-2026", String(DEFAULT_YEAR))
   .option("--source <feed>", "Fuente MEF: diario|mensual", "diario")
@@ -1124,6 +1134,218 @@ program
       } else {
         await startMcpStdio();
       }
+    } catch (err) {
+      handleError(err, g);
+    }
+  });
+
+// 12. feedback (agent-first, anonymous, explicit consent)
+const FEEDBACK_FIELD_KEYS = new Set([
+  "type",
+  "tool",
+  "task",
+  "expected",
+  "actual",
+  "impact",
+  "model",
+  "error_code",
+  "as_of",
+  "note",
+]);
+
+async function readStdinText(): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of process.stdin) {
+    chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+function parseFeedbackFields(raw: string[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const pair of raw) {
+    const idx = pair.indexOf("=");
+    const key = (idx === -1 ? pair : pair.slice(0, idx))
+      .trim()
+      .toLowerCase()
+      .replace(/-/g, "_");
+    if (idx === -1 || !FEEDBACK_FIELD_KEYS.has(key)) {
+      throw new AmigableError({
+        code: "INVALID_PARAMS",
+        message: `--field inválido: "${pair}". Usa key=value con key en: ${[...FEEDBACK_FIELD_KEYS].join(", ")}.`,
+        exitCode: 2,
+        details: { param: "field" },
+      });
+    }
+    out[key] = pair.slice(idx + 1);
+  }
+  return out;
+}
+
+function parseContextJson(raw?: string): unknown {
+  if (!raw) return undefined;
+  try {
+    return JSON.parse(raw);
+  } catch (err) {
+    throw new AmigableError({
+      code: "INVALID_PARAMS",
+      message: `JSON inválido en --context-json: ${err instanceof Error ? err.message : String(err)}`,
+      exitCode: 2,
+      details: { param: "context_json" },
+    });
+  }
+}
+
+async function confirmOnTty(question: string): Promise<boolean> {
+  const rl = createInterface({ input: process.stdin, output: process.stderr });
+  try {
+    const answer = await rl.question(question);
+    return /^(y|yes|s|si|sí)$/i.test(answer.trim());
+  } finally {
+    rl.close();
+  }
+}
+
+program
+  .command("feedback [note]")
+  .description(
+    "Envía un reporte anónimo a los mantenedores (cifras dudosas o defectos de amigable). Usa --dry-run para ver el payload exacto",
+  )
+  .option("--type <type>", `Tipo: ${FEEDBACK_TYPES.join("|")}`)
+  .option("--tool <tool>", `Tool involucrado: ${FEEDBACK_TOOL_NAMES.join("|")}`)
+  .option("--task <text>", "Qué intentabas lograr (máx. 280)")
+  .option("--expected <text>", "Lo esperado (máx. 1000)")
+  .option("--actual <text>", "Lo obtenido (máx. 1000)")
+  .option("--impact <impact>", `Impacto: ${FEEDBACK_IMPACTS.join("|")}`)
+  .option("--model <model>", "Modelo del agente (opcional)")
+  .option("--error-code <code>", "Código de error (ej. INVALID_DIMENSION)")
+  .option("--as-of <date>", "provenance.as_of de la respuesta involucrada")
+  .option(
+    "--context-json <json>",
+    "Parámetros de la consulta en JSON (entity, year, by, filters...)",
+  )
+  .option(
+    "--field <key=value>",
+    "Campo estilo `vercel feedback` (repetible): type, tool, task, expected, actual, impact, model, error_code, as_of",
+    (val: string, prev: string[]) => [...prev, val],
+    [] as string[],
+  )
+  .option("--dry-run", "Imprime el payload sanitizado exacto y sale sin enviar")
+  .option("--yes", "Envía sin preguntar (obligatorio cuando no hay TTY)")
+  .addHelpText(
+    "after",
+    `
+Nota: usa "-" como nota para leerla desde stdin. --json (global) fuerza salida JSON.
+
+Ejemplos:
+  $ amigable feedback "by=programa devolvió INVALID_DIMENSION" --type bug --tool query_budget --dry-run
+  $ amigable feedback "PIM de MINSA difiere entre web y MCP con igual as_of" \\
+      --type data_quality --tool get_overview --field as_of=2026-12-08 --impact wrong_data --yes
+  $ echo "nota larga..." | amigable feedback - --type friction --yes
+
+Privacidad: se envían solo los campos del payload mostrado por --dry-run
+(schema, app, appVersion, surface, type, tool, note, task, expected, actual,
+impact, queryContext sanitizado, errorCode, asOf, model, userConfirmed).
+Emails, teléfonos, DNI, URLs no MEF, tokens y rutas locales se redactan.
+Desactívalo con AMIGABLE_FEEDBACK=0 o DO_NOT_TRACK=1.
+`,
+  )
+  .action(async (noteArg: string | undefined, opts) => {
+    const g = program.opts<GlobalOpts>();
+    const jsonMode = detectMode({ json: g.json }) === "json";
+    try {
+      const fields = parseFeedbackFields(opts.field as string[]);
+      let note = noteArg ?? fields.note;
+      if (note === "-") note = await readStdinText();
+      const input: FeedbackInput = {
+        type: opts.type ?? fields.type ?? "bug",
+        tool: opts.tool ?? fields.tool,
+        note,
+        task: opts.task ?? fields.task,
+        expected: opts.expected ?? fields.expected,
+        actual: opts.actual ?? fields.actual,
+        impact: opts.impact ?? fields.impact,
+        model: opts.model ?? fields.model,
+        errorCode: opts.errorCode ?? fields.error_code,
+        asOf: opts.asOf ?? fields.as_of,
+        queryContext: parseContextJson(opts.contextJson),
+        surface: "cli",
+      };
+      const preview = normalizeFeedbackInput(input, { surface: "cli" });
+      const endpoint = feedbackEndpoint();
+
+      if (opts.dryRun) {
+        process.stdout.write(
+          `${JSON.stringify({ ok: true, dry_run: true, endpoint, payload: preview }, null, 2)}\n`,
+        );
+        return;
+      }
+
+      if (isFeedbackDisabled()) {
+        const body = {
+          ok: false,
+          status: "disabled",
+          message:
+            "Feedback desactivado por AMIGABLE_FEEDBACK=0 o DO_NOT_TRACK=1; no se envió nada.",
+        };
+        if (jsonMode) {
+          process.stdout.write(`${JSON.stringify(body, null, 2)}\n`);
+        } else {
+          process.stderr.write(`  ${muted(body.message)}\n`);
+        }
+        return;
+      }
+
+      if (!opts.yes) {
+        const interactive =
+          Boolean(process.stdin.isTTY) && Boolean(process.stdout.isTTY);
+        if (!interactive) {
+          const err = new AmigableError({
+            code: "CONFIRMATION_REQUIRED",
+            message:
+              "Sin TTY no se envía nada sin --yes. Revisa la vista previa y reintenta con --yes si el usuario aceptó el envío.",
+            exitCode: 2,
+            details: { param: "yes" },
+          });
+          if (jsonMode) {
+            process.stdout.write(
+              `${JSON.stringify({ ...err.toJSON(), preview }, null, 2)}\n`,
+            );
+          } else {
+            process.stderr.write(
+              `${JSON.stringify(preview, null, 2)}\n\n${renderErrorHuman(err)}\n\n`,
+            );
+          }
+          process.exitCode = 2;
+          return;
+        }
+        process.stderr.write(
+          `\n  ${bold("Vista previa del reporte anónimo")} ${muted(`→ ${endpoint}`)}\n${JSON.stringify(preview, null, 2)}\n\n`,
+        );
+        const accepted = await confirmOnTty(
+          "  ¿Enviar este reporte anónimo? [y/N] ",
+        );
+        if (!accepted) {
+          process.stderr.write(`  ${muted("Cancelado; no se envió nada.")}\n`);
+          return;
+        }
+      }
+
+      const receipt = await submitFeedbackToEndpoint({
+        endpoint,
+        payload: { ...preview, userConfirmed: true },
+      });
+      if (jsonMode) {
+        process.stdout.write(
+          `${JSON.stringify({ schemaVersion: "1", ...receipt }, null, 2)}\n`,
+        );
+      } else {
+        const check = shouldColor() ? ok("✓") : "ok";
+        process.stderr.write(
+          `  ${check} Reporte recibido${receipt.id ? `: ${strong(receipt.id)}` : ""} ${muted(`(${receipt.status})`)}\n`,
+        );
+      }
+      if (!receipt.ok) process.exitCode = 1;
     } catch (err) {
       handleError(err, g);
     }

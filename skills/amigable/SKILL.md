@@ -34,3 +34,4 @@ No pegues el contenido de esos comandos de vuelta en este `SKILL.md`: mantener u
 - **Solo lectura, proyecto no oficial:** nunca modifica el SIAF; cita siempre `provenance.as_of` y `provenance.portal_url`.
 - **Introspección viva:** usa `amigable schema` para flags/códigos y `amigable entity search` / `amigable catalog list` para resolver nombres sin llamadas de red.
 - **Exit code `5`:** error de integridad (`PARSE_MISMATCH`, `SCHEMA_DRIFT`, `INCOMPLETE_PAGINATION`, `MIXED_CUTOFF`); no reportes cifras si aparece.
+- **Feedback:** ante cifras no comparables o defectos de amigable, sigue la sección «Reportar problemas» en `amigable skills get core` (`submit_feedback` en MCP o `amigable feedback --help` en CLI).

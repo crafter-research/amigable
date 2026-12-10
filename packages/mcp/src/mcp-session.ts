@@ -63,6 +63,7 @@ export const SERVER_INSTRUCTIONS = [
   "Consulta presupuesto público del Perú (MEF Consulta Amigable / SIAF, 2016-2026) con centavos exactos y validación fail-closed. Proyecto independiente y no oficial de Crafter Research.",
   "Lee la guía operativa del servidor en skill://amigable/SKILL.md (o skill://operario/SKILL.md y skill://auditoria/SKILL.md) usando skills/list, skills/get y resources/read.",
   "Usa siempre search_entity antes de consultar montos; nunca adivines códigos de entidad ni sumes montos manualmente.",
+  "Si detectas un defecto real de amigable (cifras no comparables, error que contradice el skill, SCHEMA_DRIFT), sigue la sección «Reportar problemas» del skill y usa submit_feedback; en chats pide antes confirmación en 1 línea al usuario.",
 ].join(" ");
 
 export const SERVER_CAPABILITIES = {

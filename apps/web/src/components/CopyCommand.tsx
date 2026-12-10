@@ -7,6 +7,9 @@ interface CopyCommandProps {
   variant?: "dark" | "light";
   size?: "sm" | "md";
   className?: string;
+  /** Prompt glyph before the text; pass null to hide it (e.g. for URLs). */
+  prefix?: string | null;
+  label?: string;
 }
 
 export function CopyCommand({
@@ -14,6 +17,8 @@ export function CopyCommand({
   variant = "dark",
   size = "md",
   className = "",
+  prefix = "$",
+  label = "Copiar comando",
 }: CopyCommandProps) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
@@ -32,14 +37,15 @@ export function CopyCommand({
   };
 
   const isDark = variant === "dark";
-  const heightCls = size === "sm" ? "h-9 px-3 text-xs" : "h-12 px-4 text-[13px]";
+  const heightCls =
+    size === "sm" ? "h-9 px-3 text-xs" : "h-12 px-4 text-[13px]";
 
   return (
     <div className={`inline-flex flex-col min-w-0 max-w-full ${className}`}>
       <button
         type="button"
         onClick={handleCopy}
-        aria-label={`Copiar comando: ${command}`}
+        aria-label={`${label}: ${command}`}
         className={`group relative flex items-center justify-between gap-3 w-full rounded-control border font-mono transition-colors cursor-pointer ${heightCls} ${
           isDark
             ? "border-[#2D2A26] bg-[#181715] text-[#ECE8E1] hover:border-[#49443E]"
@@ -47,12 +53,16 @@ export function CopyCommand({
         }`}
       >
         <span className="flex items-center gap-2 min-w-0 overflow-hidden">
-          <span
-            aria-hidden="true"
-            className={isDark ? "text-[#3DBB85] shrink-0" : "text-accent shrink-0"}
-          >
-            $
-          </span>
+          {prefix ? (
+            <span
+              aria-hidden="true"
+              className={
+                isDark ? "text-[#3DBB85] shrink-0" : "text-accent shrink-0"
+              }
+            >
+              {prefix}
+            </span>
+          ) : null}
           <code className="truncate select-all text-left">{command}</code>
         </span>
 
@@ -118,7 +128,7 @@ export function CopyCommand({
       </button>
       <span className="sr-only" aria-live="polite">
         {status === "copied"
-          ? "Comando copiado al portapapeles"
+          ? "Copiado al portapapeles"
           : status === "failed"
             ? "No se pudo copiar automáticamente; selecciona el comando manualmente"
             : ""}

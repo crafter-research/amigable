@@ -15,6 +15,14 @@ const nextConfig: NextConfig = {
       "./src/assets/fonts/**",
     ],
   },
+  async rewrites() {
+    return [
+      {
+        source: "/.well-known/mcp/server-card.json",
+        destination: "/api/server-card",
+      },
+    ];
+  },
   webpack(config) {
     config.resolve.modules = [
       resolve(process.cwd(), "node_modules"),

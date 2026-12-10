@@ -2,6 +2,17 @@
 
 Todos los cambios relevantes de `amigable` (CLI, servidor MCP y web `https://amigable.crafter.ing`). Cada release publicado en `main` genera automáticamente un GitHub Release y actualiza `https://amigable.crafter.ing/changelog`.
 
+## [0.2.0] - 2026-12-10
+
+### Agregado
+- Onboarding sin terminal en `https://amigable.crafter.ing/conectar` (guías en 2 pasos para Claude y ChatGPT, botón 1-clic para Cursor, 5 preguntas copiables por perfil), redirect `GET /mcp` en navegador hacia `/conectar` y `/.well-known/mcp/server-card.json`.
+- Sistema de feedback agent-first: tool MCP `submit_feedback` (con consentimiento explícito `user_confirmed: true`, redacción de PII y modo `dry_run`), comando CLI `amigable feedback` (`--field`, `--dry-run`, `--yes`) y relay firmado `POST /api/feedback`.
+- Sección proactiva «Reportar problemas a los mantenedores» en el skill empaquetado (`amigable skills get core` y `skill://amigable/SKILL.md`), `SERVER_INSTRUCTIONS`, `skills/amigable/SKILL.md` y `CONTRIBUTING.md`.
+
+### Mejorado
+- Normalización NFD (sin tildes, espacios/guiones, plurales y alias como `programa`, `unidad_ejecutora`, `genericas`, `region`) con sugerencias `did_you_mean` en `parseDimensionKey`, fuente única `DIMENSION_KEYS`, coerción de años/listas en `compare_entities` (límite unificado 2 a 25) y atributo OTel `amigable.error.param`.
+- Filtro de probes sintéticos (`isSyntheticRequest`, `syntheticPolicy: "drop"`) y `maxDuration = 60` en `/mcp`.
+
 ## [0.1.10] - 2026-12-08
 
 ### Observabilidad MCP y web

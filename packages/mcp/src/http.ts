@@ -1,12 +1,33 @@
 import { createServer } from "node:http";
 import { dispatchMcpRequest } from "./mcp-dispatch.ts";
+import type { FeedbackHandler } from "./mcp-feedback.ts";
 import { McpSession, ProtocolError, isObject } from "./mcp-session.ts";
 import {
+  ERROR_PARAM_ATTRIBUTE,
+  type SyntheticPolicy,
+  isSyntheticRequest,
   recordMcpCircuitBreakerSpan,
   startMcpMessageTelemetry,
 } from "./mcp-telemetry.ts";
 
-export { recordMcpCircuitBreakerSpan };
+export { isSyntheticRequest, recordMcpCircuitBreakerSpan };
+export type { FeedbackHandler, SyntheticPolicy };
+
+export interface McpWebRequestOptions {
+  /** In-process relay for submit_feedback (remote MCP); defaults to HTTPS relay. */
+  feedbackHandler?: FeedbackHandler;
+  /** Analytics-only handling of synthetic probes (default "drop"). */
+  syntheticPolicy?: SyntheticPolicy;
+}
+
+function protocolErrorParam(
+  err: ProtocolError,
+): Record<string, string> | undefined {
+  const param = isObject(err.data) ? err.data.param : undefined;
+  return typeof param === "string"
+    ? { [ERROR_PARAM_ATTRIBUTE]: param }
+    : undefined;
+}
 
 const MAX_BODY_BYTES = 1 * 1024 * 1024; // 1 MB cap
 
@@ -57,7 +78,11 @@ function jsonRpcResponse(payload: unknown, status = 200): Response {
  * (server/discover, stateless _meta, SEP-2640 Skills over MCP) and legacy 2025-11-25..2024-11-05.
  * Mounted directly in Next.js (`apps/web/src/app/mcp/route.ts`) and local `amigable mcp --http`.
  */
-export async function handleMcpWebRequest(req: Request): Promise<Response> {
+export async function handleMcpWebRequest(
+  req: Request,
+  opts: McpWebRequestOptions = {},
+): Promise<Response> {
+  const telemetryOpts = { syntheticPolicy: opts.syntheticPolicy };
   if (req.method === "OPTIONS") {
     return new Response(null, {
       status: 204,
@@ -172,7 +197,7 @@ export async function handleMcpWebRequest(req: Request): Promise<Response> {
 
   // Client notifications (e.g. notifications/initialized, notifications/cancelled) -> 202 Accepted
   if (!Object.hasOwn(msg, "id") || msg.id === undefined) {
-    startMcpMessageTelemetry(req, msg).recordNotification();
+    startMcpMessageTelemetry(req, msg, telemetryOpts).recordNotification();
     return new Response(null, { status: 202 });
   }
 
@@ -192,16 +217,21 @@ export async function handleMcpWebRequest(req: Request): Promise<Response> {
 
   const id = msg.id;
   const session = new McpSession();
-  const telemetry = startMcpMessageTelemetry(req, msg);
+  const telemetry = startMcpMessageTelemetry(req, msg, telemetryOpts);
   try {
     const result = await dispatchMcpRequest(session, msg.method, msg.params, {
       signal: req.signal,
+      feedbackHandler: opts.feedbackHandler,
     });
     telemetry.recordResult(result);
     return jsonRpcResponse({ jsonrpc: "2.0", id, result }, 200);
   } catch (err) {
     if (err instanceof ProtocolError) {
-      telemetry.recordJsonRpcError(err.code);
+      telemetry.recordJsonRpcError(
+        err.code,
+        undefined,
+        protocolErrorParam(err),
+      );
       return jsonRpcResponse(
         {
           jsonrpc: "2.0",

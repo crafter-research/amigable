@@ -32,7 +32,7 @@ amigable entity search "san miguel, lima"
 amigable entity search "cusco"
 
 # Consultas cruzadas y curva mensual interanual
-# Comparar 2 a 10 entidades lado a lado y cruzar programas en común
+# Comparar 2 a 25 entidades lado a lado y cruzar programas en común
 amigable budget compare --entities "minsa,minedu,mtc" --by categoria
 
 # Series temporales filtrables (anual 2016-2026 o mensual continua YYYY-MM)
@@ -63,7 +63,7 @@ amigable budget get --entity E.11.011 --by generica --evidence-dir ./evidencia-o
 amigable doctor --full
 ```
 
-## Servidor MCP (10 tools read-only, protocolo 2026-07-28 + SEP-2640 Skills over MCP)
+## Servidor MCP (10 tools de consulta + submit_feedback, protocolo 2026-07-28 + SEP-2640 Skills over MCP)
 
 ```bash
 amigable mcp                  # stdio (Claude Desktop, Cursor, Codex, fx)
@@ -72,6 +72,8 @@ amigable mcp --http --port 8787
 # Remoto (cero instalación)
 claude mcp add --transport http amigable https://amigable.crafter.ing/mcp
 ```
+
+Sin terminal: abre [amigable.crafter.ing/conectar](https://amigable.crafter.ing/conectar) y pega `https://amigable.crafter.ing/mcp` como conector en Claude, ChatGPT o Cursor (gratis, sin cuenta ni API key).
 
 Configuración MCP (`stdio`):
 
@@ -86,7 +88,8 @@ Configuración MCP (`stdio`):
 }
 ```
 
-Tools expuestas (`readOnlyHint: true`): `search_entity` (con RUC oficial SUNAT en 1,835 entidades), `get_overview`, `query_budget`, `compare_entities`, `query_series`, `project_alerts`, `get_project` (SIAF + Invierte.pe SSI), `list_catalog`, `server_status`, `get_methodology`.
+Tools de consulta (`readOnlyHint: true`): `search_entity` (con RUC oficial SUNAT en 1,835 entidades), `get_overview`, `query_budget`, `compare_entities`, `query_series`, `project_alerts`, `get_project` (SIAF + Invierte.pe SSI), `list_catalog`, `server_status`, `get_methodology`.
+`submit_feedback` (`readOnlyHint: false`): reporte anónimo a los mantenedores, solo con `user_confirmed: true` (o `dry_run: true` para la vista previa). Equivalente CLI: `amigable feedback --help`. Opt-out: `AMIGABLE_FEEDBACK=0` o `DO_NOT_TRACK=1`.
 Skills over MCP (SEP-2640): `skill://amigable/SKILL.md`, `skill://operario/SKILL.md`, `skill://auditoria/SKILL.md` (`skills/list`, `skills/get`, `resources/directory/read`).
 Resources legacy: `amigable://methodology/ejecucion`, `amigable://methodology/trampas`, `amigable://methodology/reglas`, `amigable://catalog/dimensiones`.
 

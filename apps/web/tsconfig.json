@@ -18,7 +18,9 @@
     "paths": {
       "@/*": ["./src/*"],
       "@amigable/core": ["../../packages/core/src/index.ts"],
-      "@amigable/mcp/http": ["../../packages/mcp/src/http.ts"]
+      "@amigable/mcp/http": ["../../packages/mcp/src/http.ts"],
+      "@amigable/mcp/session": ["../../packages/mcp/src/mcp-session.ts"],
+      "@amigable/mcp/tools": ["../../packages/mcp/src/mcp-tools-schema.ts"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],

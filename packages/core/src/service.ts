@@ -1702,7 +1702,7 @@ export function getCliSchema(command?: string) {
     },
     "budget compare": {
       description:
-        "Compara 2 a 10 entidades lado a lado (rankeadas por avance, PIM, devengado o saldo) y cruza sus programas/dimensiones en común (--by categoria|generica|funcion|fuente|rubro).",
+        "Compara 2 a 25 entidades lado a lado (rankeadas por avance, PIM, devengado o saldo) y cruza sus programas/dimensiones en común (--by categoria|generica|funcion|fuente|rubro).",
       args: [],
       flags: [
         "--entities",
@@ -1835,7 +1835,7 @@ export function getCliSchema(command?: string) {
     ok: true as const,
     schemaVersion: "1" as const,
     name: "amigable",
-    version: "0.1.10",
+    version: "0.2.0",
     reglas_version: REGLAS_VERSION,
     supported_years: [MIN_SUPPORTED_YEAR, MAX_SUPPORTED_YEAR],
     max_psize: MAX_PSIZE,
