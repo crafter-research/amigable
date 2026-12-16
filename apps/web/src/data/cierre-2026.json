@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-15T10:13:16.871Z",
+  "generated_at": "2026-12-16T06:02:53.581Z",
   "year": 2026,
-  "as_of": "2026-12-13",
-  "datos_abiertos_last_modified": "Sun, 13 Dec 2026 19:01:21 GMT",
+  "as_of": "2026-12-14",
+  "datos_abiertos_last_modified": "Tue, 15 Dec 2026 19:01:58 GMT",
   "totals": {
     "gores_summary": {
       "pia": "59460754465.00",
@@ -1797,17 +1797,6 @@
       "brecha_pp": 47.1
     },
     {
-      "cui": "2522560",
-      "nombre": "MEJORAMIENTO Y AMPLIACION DEL SERVICIO DE AGUA POTABLE Y ALCANTARILLADO SANITARIO EN LAS LOCALIDADES DE ILABAYA, MIRAVE Y TICAPAMPA, DISTRITO DE ILABAYA, PROVINCIA DE JORGE BASADRE, DEPARTAMENTO DE TACNA",
-      "entidad": "MUNICIPALIDAD DISTRITAL DE ILABAYA",
-      "departamento": "TACNA",
-      "pim_anio": "30834914.00",
-      "costo_actualizado": "64735704.19",
-      "avance_financiero_acum_pct": 87,
-      "avance_fisico_pct": 40.2,
-      "brecha_pp": 46.8
-    },
-    {
       "cui": "2633909",
       "nombre": "MEJORAMIENTO DEL SERVICIO DE PRÁCTICA DEPORTIVA Y/O RECREATIVA EN EL ESTADIO MUNICIPAL   DISTRITO DE VICTOR LARCO HERRERA DE LA PROVINCIA DE TRUJILLO DEL DEPARTAMENTO DE LA LIBERTAD",
       "entidad": "MUNICIPALIDAD DISTRITAL DE VICTOR LARCO HERRERA",
@@ -1863,17 +1852,6 @@
       "brecha_pp": 45.8
     },
     {
-      "cui": "2613179",
-      "nombre": "ADQUISICION DE TOMOGRAFO COMPUTARIZADO MULTICORTE, EQUIPO ECOGRAFO, EQUIPO DE RAYOS X DIGITAL Y DENSITOMETRO ADEMÁS DE OTROS ACTIVOS EN EL(LA) HOSPITAL HIPOLITO UNANUE DE TACNA  DISTRITO DE TACNA, PROVINCIA TACNA, DEPARTAMENTO TACNA",
-      "entidad": "GOBIERNO REGIONAL TACNA",
-      "departamento": "TACNA",
-      "pim_anio": "15051894.00",
-      "costo_actualizado": "26432233.71",
-      "avance_financiero_acum_pct": 46.3,
-      "avance_fisico_pct": 2.4,
-      "brecha_pp": 43.9
-    },
-    {
       "cui": "2558508",
       "nombre": "MEJORAMIENTO DE LOS SERVICIOS DE AGUA POTABLE Y ALCANTARILLADO DE LA URBANIZACIÓN MIRAFLORES 1RA Y 2DA ETAPA DEL  DISTRITO DE CHICLAYO - PROVINCIA DE CHICLAYO - DEPARTAMENTO DE LAMBAYEQUE",
       "entidad": "MUNICIPALIDAD PROVINCIAL DE CHICLAYO",
@@ -1916,6 +1894,28 @@
       "avance_financiero_acum_pct": 74.5,
       "avance_fisico_pct": 31.5,
       "brecha_pp": 43
+    },
+    {
+      "cui": "2648499",
+      "nombre": "MEJORAMIENTO Y AMPLIACION DEL SERVICIO DE AGUA POTABLE URBANO Y MEJORAMIENTO Y AMPLIACION DEL SERVICIO DE ALCANTARILLADO EN EL RADIO URBANO DEL   DISTRITO DE CCATCA DE LA PROVINCIA DE QUISPICANCHI DEL DEPARTAMENTO DE CUSCO",
+      "entidad": "MUNICIPALIDAD DISTRITAL DE CCATCA",
+      "departamento": "CUSCO",
+      "pim_anio": "13625876.00",
+      "costo_actualizado": "22303044.80",
+      "avance_financiero_acum_pct": 61.1,
+      "avance_fisico_pct": 18.5,
+      "brecha_pp": 42.6
+    },
+    {
+      "cui": "2145976",
+      "nombre": "CONSTRUCCION DEL COMPLEJO RECREACIONAL TEMATICO EN LA APV CACHIMAYO-LA PLANICIE, DISTRITO DE SAN SEBASTIAN - CUSCO - CUSCO",
+      "entidad": "MUNICIPALIDAD DISTRITAL DE SAN SEBASTIAN",
+      "departamento": "CUSCO",
+      "pim_anio": "11777687.00",
+      "costo_actualizado": "23983908.08",
+      "avance_financiero_acum_pct": 77.6,
+      "avance_fisico_pct": 35,
+      "brecha_pp": 42.6
     }
   ]
 }
